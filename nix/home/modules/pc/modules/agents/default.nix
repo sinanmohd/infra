@@ -149,7 +149,10 @@ in
   programs.opencode = {
     enable = true;
     package = pkgsSinan.opencode;
-    tui.theme = "system";
+    cli.theme = {
+      name = "system";
+      mode = "system";
+    };
     inherit context;
     skills = ./skills;
   };
