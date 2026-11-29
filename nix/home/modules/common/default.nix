@@ -9,10 +9,14 @@ let
   username = config.global.userdata.name;
   wrap = inputsSinan.wrap.packages.${pkgs.stdenv.hostPlatform.system}.wrap;
   # NOTE: nixpak git can't see ~/.cache/nix/gitv3
-  nix = pkgs.writeShellScriptBin "nix" ''
-    export PATH="${lib.makeBinPath [ pkgs.git ]}:$PATH"
-    exec ${lib.getExe pkgs.nix} "$@"
-  '';
+  withRawGit =
+    name: target:
+    pkgs.writeShellScriptBin name ''
+      export PATH="${lib.makeBinPath [ pkgs.git ]}:$PATH"
+      exec ${target} "$@"
+    '';
+  nix = withRawGit "nix" (lib.getExe pkgs.nix);
+  nixos-rebuild = withRawGit "nixos-rebuild" "/run/current-system/sw/bin/nixos-rebuild";
 in
 {
   imports = [
@@ -48,6 +52,7 @@ in
 
     packages = with pkgs; [
       nix
+      nixos-rebuild
       unzip
       curl
       file
