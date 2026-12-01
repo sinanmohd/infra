@@ -139,7 +139,15 @@ let
 in
 {
   options.sinan.k8s = {
-    enable = lib.mkEnableOption "Kubernetes with root and leaf certs from the cert toolkit";
+    enable = lib.mkEnableOption ''
+      Kubernetes with root and leaf certs from the cert toolkit, and Cilium
+      from its upstream chart as the CNI and kube-proxy replacement, with
+      Hubble, in place of flannel and kube-proxy.
+
+      Without kube-proxy the agents reach the apiserver directly: through
+      `sinan.k8s.kubeVip.address` when kube-vip is enabled, which stays up
+      when a master goes down, otherwise through the first of
+      `sinan.k8s.etcdMembers` alone, which is not highly available'';
 
     openFirewall = lib.mkOption {
       type = lib.types.bool;
@@ -171,7 +179,7 @@ in
     ipv6 = {
       enable = lib.mkEnableOption ''
         dual-stack, IPv4 first, so pods and Services get an IPv6 address too.
-        Needs Cilium, and every node an IPv6 address, set both in
+        Every node needs an IPv6 address, set both of its addresses in
         `services.kubernetes.kubelet.nodeIp` as `<ipv4>,<ipv6>`'';
 
       podCidr = lib.mkOption {
@@ -211,12 +219,26 @@ in
     };
   };
 
+  # NOTE: upstream addonManager.addons uses shallow-merged attrs
+  options.services.kubernetes.addonManager.addons = lib.mkOption {
+    apply =
+      addons:
+      if cfg.enable && addons ? coredns-deploy then
+        lib.recursiveUpdate addons {
+          coredns-deploy.spec.template.spec.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution =
+            [
+              {
+                labelSelector.matchLabels.k8s-app = "kube-dns";
+                topologyKey = "kubernetes.io/hostname";
+              }
+            ];
+        }
+      else
+        addons;
+  };
+
   config = lib.mkIf cfg.enable {
     assertions = [
-      {
-        assertion = cfg.ipv6.enable -> cfg.cilium.enable;
-        message = "sinan.k8s.ipv6 needs sinan.k8s.cilium, flannel and kube-proxy are IPv4 only here";
-      }
       {
         assertion = !options.services.kubernetes.masterAddress.isDefined;
         message = ''
@@ -375,26 +397,6 @@ in
               };
             };
           })
-
-          (lib.mkIf k8sCfg.proxy.enable {
-            proxyClient = {
-              commonName = "system:kube-proxy";
-              sops = {
-                owner = "root";
-                restartUnits = [ "kube-proxy.service" ];
-              };
-            };
-          })
-
-          (lib.mkIf k8sCfg.flannel.enable {
-            flannelClient = {
-              commonName = "flannel-client";
-              sops = {
-                owner = "root";
-                restartUnits = [ "flannel.service" ];
-              };
-            };
-          })
         ];
       };
 
@@ -546,13 +548,7 @@ in
         };
       };
 
-      proxy = lib.mkIf k8sCfg.proxy.enable {
-        kubeconfig = clientCert k8sCa.leaves.proxyClient;
-      };
-    };
-
-    services.flannel = lib.mkIf k8sCfg.flannel.enable {
-      kubeconfig = mkKubeconfig "flannel" k8sCa.leaves.flannelClient;
+      addons.dns.replicas = lib.mkIf (lib.length cfg.etcdMembers == 1) (lib.mkDefault 1);
     };
 
     services.etcd = lib.mkIf isMaster ({
@@ -631,7 +627,6 @@ in
       "L+ /root/.kube/config - - - - /etc/kubernetes/cluster-admin.kubeconfig"
     ];
 
-    # NOTE: upstream already opens the flannel ports
     networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall (
       lib.optionals isMaster [
         k8sCfg.apiserver.securePort

@@ -59,10 +59,8 @@ let
       expected = {
         cas = [ "kubernetes" ];
         leaves = [
-          "flannelClient"
           "kubelet"
           "kubeletClient"
-          "proxyClient"
         ];
       };
     };

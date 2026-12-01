@@ -109,6 +109,7 @@ let
     ipam.mode = "kubernetes";
     rollOutCiliumPods = true;
     image = imageValues images.cilium;
+    l2announcements.enabled = true;
 
     # NOTE: without kube-proxy the kubernetes service ip only works once the
     # agent runs, so it needs the apiserver directly
@@ -149,29 +150,20 @@ let
       tls.auto.method = "cronJob";
     };
   }
-  // lib.optionalAttrs kubeVipCfg.enable {
-    # NOTE: kube-vip-cloud-provider hands out the LoadBalancer addresses
-    defaultLBServiceIPAM = "none";
-  }
-  // lib.optionalAttrs config.sinan.k8s.ipv6.enable {
-    ipv6.enabled = true;
-  };
+  // lib.optionalAttrs config.sinan.k8s.ipv6.enable (
+    {
+      ipv6.enabled = true;
+    }
+    // lib.optionalAttrs (cfg.loadBalancer.interface != null) {
+      extraConfig = {
+        enable-ipv6-ndp = "true";
+        ipv6-mcast-device = cfg.loadBalancer.interface;
+      };
+    }
+  );
 in
 {
   options.sinan.k8s.cilium = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = ''
-        Whether to run Cilium from its upstream chart as the CNI and kube-proxy
-        replacement, with Hubble, in place of flannel and kube-proxy.
-
-        Without kube-proxy the agents reach the apiserver directly: through
-        `sinan.k8s.kubeVip.address` when kube-vip is enabled, which stays
-        up when a master goes down, otherwise through the first of
-        `sinan.k8s.etcdMembers` alone, which is not highly available.
-      '';
-    };
     values = lib.mkOption {
       type = lib.types.attrsOf lib.types.anything;
       default = { };
@@ -184,18 +176,126 @@ in
         replace the module's list as a whole.
       '';
     };
+
+    loadBalancer = {
+      interface = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "eth0";
+        description = ''
+          Interface Cilium announces LoadBalancer addresses on, and listens
+          for IPv6 NDP multicast on when `sinan.k8s.ipv6.enable` is set.
+          When null, all detected devices are used.
+        '';
+      };
+
+      blocks = lib.mkOption {
+        type = lib.types.listOf (lib.types.attrsOf lib.types.str);
+        default = [ ];
+        example = [
+          {
+            start = "192.168.1.200";
+            stop = "192.168.1.250";
+          }
+          {
+            cidr = "2001:db8::/112";
+          }
+        ];
+        description = ''
+          IP blocks of the `CiliumLoadBalancerIPPool`, each either
+          `{ cidr = "..."; }` or `{ start = "..."; stop = "..."; }`
+        '';
+      };
+    };
   };
 
-  config = lib.mkIf (config.sinan.k8s.enable && cfg.enable) {
+  config = lib.mkIf config.sinan.k8s.enable {
+    assertions = [
+      {
+        assertion =
+          cfg.loadBalancer.blocks != [ ] && config.sinan.k8s.ipv6.enable
+          -> cfg.loadBalancer.interface != null;
+        message = "sinan.k8s.cilium.loadBalancer.interface must be set when sinan.k8s.ipv6.enable and blocks are set";
+      }
+    ];
+
     services.kubernetes = {
-      # NOTE: applied as cluster admin, the chart holds ClusterRoles the addon
-      # manager may not grant
-      addonManager.bootstrapAddons = libSinan.mkChartAddons {
-        name = "cilium";
-        namespace = "kube-system";
-        inherit chart;
-        kubeVersion = "v${k8sCfg.package.version}";
-        values = lib.recursiveUpdate values cfg.values;
+      addonManager = {
+        bootstrapAddons = lib.mkMerge [
+          (libSinan.mkChartAddons {
+            name = "cilium";
+            namespace = "kube-system";
+            inherit chart;
+            kubeVersion = "v${k8sCfg.package.version}";
+            values = lib.recursiveUpdate values cfg.values;
+          })
+          (lib.mkIf (cfg.loadBalancer.blocks != [ ]) {
+            cilium-lb-addon-manager-cr = {
+              apiVersion = "rbac.authorization.k8s.io/v1";
+              kind = "ClusterRole";
+              metadata.name = "system:kube-addon-manager:cilium-lb";
+              rules = [
+                {
+                  apiGroups = [ "cilium.io" ];
+                  resources = [
+                    "ciliumloadbalancerippools"
+                    "ciliuml2announcementpolicies"
+                  ];
+                  verbs = [
+                    "get"
+                    "list"
+                    "watch"
+                    "create"
+                    "update"
+                    "patch"
+                    "delete"
+                  ];
+                }
+              ];
+            };
+            cilium-lb-addon-manager-crb = {
+              apiVersion = "rbac.authorization.k8s.io/v1";
+              kind = "ClusterRoleBinding";
+              metadata.name = "system:kube-addon-manager:cilium-lb";
+              roleRef = {
+                apiGroup = "rbac.authorization.k8s.io";
+                kind = "ClusterRole";
+                name = "system:kube-addon-manager:cilium-lb";
+              };
+              subjects = [
+                {
+                  kind = "User";
+                  name = "system:kube-addon-manager";
+                }
+              ];
+            };
+          })
+        ];
+        addons = lib.mkIf (cfg.loadBalancer.blocks != [ ]) {
+          cilium-lb-ip-pool = {
+            apiVersion = "cilium.io/v2";
+            kind = "CiliumLoadBalancerIPPool";
+            metadata = {
+              name = "default";
+              labels."addonmanager.kubernetes.io/mode" = "Reconcile";
+            };
+            spec.blocks = cfg.loadBalancer.blocks;
+          };
+          cilium-l2-announcement-policy = {
+            apiVersion = "cilium.io/v2alpha1";
+            kind = "CiliumL2AnnouncementPolicy";
+            metadata = {
+              name = "default";
+              labels."addonmanager.kubernetes.io/mode" = "Reconcile";
+            };
+            spec = {
+              loadBalancerIPs = true;
+            }
+            // lib.optionalAttrs (cfg.loadBalancer.interface != null) {
+              interfaces = [ "^${lib.escapeRegex cfg.loadBalancer.interface}$" ];
+            };
+          };
+        };
       };
 
       flannel.enable = false;

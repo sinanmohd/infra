@@ -32,14 +32,24 @@ let
         enable = true;
         openFirewall = true;
         ipv6.enable = true;
-        cilium.enable = true;
+        cilium.loadBalancer = {
+          interface = "eth1";
+          blocks = [
+            {
+              start = "192.168.1.${toString loadBalancerRange.first}";
+              stop = "192.168.1.${toString loadBalancerRange.last}";
+            }
+            {
+              start = "2001:db8:1::${toString loadBalancerRange.first}";
+              stop = "2001:db8:1::${toString loadBalancerRange.last}";
+            }
+          ];
+        };
         kubeVip = {
           enable = true;
           address = k8sApiIpHA;
           addressIpv6 = k8sApiIpv6HA;
           interface = "eth1";
-          loadBalancerRange = "192.168.1.${toString loadBalancerRange.first}-192.168.1.${toString loadBalancerRange.last}";
-          loadBalancerRangeIpv6 = "2001:db8:1::${toString loadBalancerRange.first}-2001:db8:1::${toString loadBalancerRange.last}";
         };
       };
       sinan.certToolkit = {
@@ -215,6 +225,14 @@ let
 
           with subtest("every pod is ready or has succeeded"):
               retry(all_pods_ready)
+              coredns_nodes = master1.succeed(
+                  "kubectl --namespace kube-system get pods --selector k8s-app=kube-dns"
+                  " --output jsonpath='{.items[*].spec.nodeName}'"
+              ).split()
+              if len(machines) == 1:
+                  assert len(coredns_nodes) == 1, coredns_nodes
+              else:
+                  assert len(coredns_nodes) == 2 and len(set(coredns_nodes)) == 2, coredns_nodes
 
 
           with subtest("the apiserver answers on both virtual ips"):
@@ -249,6 +267,17 @@ let
               ).split()
 
 
+          def l2_lease_holder(machine: BaseMachine) -> str:
+              """The node holding Cilium's L2 announcement lease for coredns-health"""
+              rc, out = machine.execute(
+                  "kubectl --namespace kube-system get lease cilium-l2announce-kube-system.coredns-health"
+                  " --output jsonpath='{.spec.holderIdentity}'"
+              )
+              if rc != 0:
+                  return ""
+              return out.strip()
+
+
           with subtest("a LoadBalancer service gets an ip of each family from the pools"):
               dual_stack_service("coredns-health", "LoadBalancer")
               retry(lambda _: len(load_balancer_ips(master1)) == 2)
@@ -258,6 +287,7 @@ let
               assert ipv4.startswith("192.168.1.")
               assert ${toString loadBalancerRange.first} <= int(ipv4.rsplit(".", 1)[1]) <= ${toString loadBalancerRange.last}
               assert ipv6.startswith("2001:db8:1::")
+              retry(lambda _: l2_lease_holder(master1) in {m.name for m in machines})
               for machine in machines:
                   for address in lb_addresses:
                       machine.wait_until_succeeds(f"curl --silent --fail {url(address, 10054)}/health")
@@ -293,16 +323,19 @@ let
                   assert isinstance(holder, QemuMachine)
                   holder.crash()
                   survivors = [master for master in masters if master is not holder]
+                  surviving_machines = [machine for machine in machines if machine is not holder]
+                  surviving_names = {machine.name for machine in surviving_machines}
 
                   for address in ["${k8sApiIpHA}", "[${k8sApiIpv6HA}]"]:
                       survivors[0].wait_until_succeeds(
                           f"kubectl --server https://{address}:6443 get --raw /healthz | grep ok"
                       )
 
-                  # NOTE: the LoadBalancer ip from the subtest above moves to a
-                  # survivor once its lease expires, check that
-                  for address in lb_addresses:
-                      retry(lambda _: any(holds(master, address) for master in survivors))
+                  # NOTE: loadbalancer stays reachable
+                  retry(lambda _: l2_lease_holder(survivors[0]) in surviving_names)
+                  for machine in surviving_machines:
+                      for address in lb_addresses:
+                          machine.wait_until_succeeds(f"curl --silent --fail --max-time 2 {url(address, 10054)}/health")
 
                   # NOTE: the agents reach the apiserver through the virtual ip,
                   # every survivor has to reconnect once it moves, cilium-dbg
