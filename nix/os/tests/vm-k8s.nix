@@ -32,18 +32,34 @@ let
         enable = true;
         openFirewall = true;
         ipv6.enable = true;
-        cilium.loadBalancer = {
-          interface = "eth1";
-          blocks = [
-            {
-              start = "192.168.1.${toString loadBalancerRange.first}";
-              stop = "192.168.1.${toString loadBalancerRange.last}";
-            }
-            {
-              start = "2001:db8:1::${toString loadBalancerRange.first}";
-              stop = "2001:db8:1::${toString loadBalancerRange.last}";
-            }
-          ];
+        cilium = {
+          loadBalancer = {
+            interface = "eth1";
+            blocks = [
+              {
+                start = "192.168.1.${toString loadBalancerRange.first}";
+                stop = "192.168.1.${toString loadBalancerRange.last}";
+              }
+              {
+                start = "2001:db8:1::${toString loadBalancerRange.first}";
+                stop = "2001:db8:1::${toString loadBalancerRange.last}";
+              }
+            ];
+          };
+          values = {
+            routingMode = "native";
+            autoDirectNodeRoutes = true;
+            ipv4NativeRoutingCIDR = config.sinan.k8s.ipv4.podCidr;
+            ipv6NativeRoutingCIDR = config.sinan.k8s.ipv6.podCidr;
+
+            loadBalancer = {
+              mode = "dsr";
+              dsrDispatch = "opt";
+              algorithm = "maglev";
+            };
+            maglev.hashSeed = "clPxrNefZal62Max";
+            pmtuDiscovery.enabled = true;
+          };
         };
         kubeVip = {
           enable = lib.mkDefault true;
