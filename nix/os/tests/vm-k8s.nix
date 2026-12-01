@@ -46,7 +46,7 @@ let
           ];
         };
         kubeVip = {
-          enable = true;
+          enable = lib.mkDefault true;
           address = k8sApiIpHA;
           addressIpv6 = k8sApiIpv6HA;
           interface = "eth1";
@@ -235,11 +235,12 @@ let
                   assert len(coredns_nodes) == 2 and len(set(coredns_nodes)) == 2, coredns_nodes
 
 
-          with subtest("the apiserver answers on both virtual ips"):
-              for address in ["${k8sApiIpHA}", "[${k8sApiIpv6HA}]"]:
-                  master1.wait_until_succeeds(
-                      f"kubectl --server https://{address}:6443 get --raw /healthz | grep ok"
-                  )
+          if ${if nodes.master1.sinan.k8s.kubeVip.enable then "True" else "False"}:
+              with subtest("the apiserver answers on both virtual ips"):
+                  for address in ["${k8sApiIpHA}", "[${k8sApiIpv6HA}]"]:
+                      master1.wait_until_succeeds(
+                          f"kubectl --server https://{address}:6443 get --raw /healthz | grep ok"
+                      )
 
 
           def dual_stack_service(name: str, service_type: str) -> None:
@@ -361,8 +362,6 @@ in
         master
         worker
       ];
-      # NOTE: the chart never puts two operators on the same node
-      sinan.k8s.cilium.values.operator.replicas = 1;
     };
   };
 

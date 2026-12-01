@@ -10,6 +10,7 @@ let
   k8sCfg = config.services.kubernetes;
 
   isMaster = lib.elem "master" k8sCfg.roles;
+  isSingleNode = isMaster && lib.length config.sinan.k8s.etcdMembers == 1;
   mkDefaultPriority = (lib.mkDefault null).priority;
   kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
   libSinan = inputsSinan.self.lib { inherit pkgs; };
@@ -79,61 +80,67 @@ in
     };
   };
 
-  config = lib.mkIf (config.sinan.k8s.enable && cfg.enable) {
-    # NOTE: applied as cluster admin, the chart holds ClusterRoles the addon
-    # manager may not grant
-    services.kubernetes.addonManager.bootstrapAddons = libSinan.mkChartAddons {
-      name = "kube-vip";
-      namespace = "kube-system";
-      chart = kubelib.downloadHelmChart {
-        repo = "https://kube-vip.github.io/helm-charts";
-        chart = "kube-vip";
-        version = "0.11.2";
-        chartHash = "sha256-ZGRBTyhoRAzCUMABF/EB5Zuxwf7FNwoNGp+cFOxwrb0=";
-      };
-      kubeVersion = "v${k8sCfg.package.version}";
-      values = lib.recursiveUpdate {
-        image = libSinan.ociImageValues kubeVipImage;
-        config.address = addresses;
-        env = {
-          port = toString k8sCfg.apiserver.securePort;
-          vip_interface = cfg.interface;
-          vip_arp = "true";
-          vip_subnet = if cfg.addressIpv6 != null then "32,128" else "32";
+  config = lib.mkMerge [
+    (lib.mkIf (config.sinan.k8s.enable && isSingleNode) {
+      sinan.k8s.kubeVip.enable = lib.mkOverride (mkDefaultPriority - 100) false;
+    })
 
-          cp_enable = "true";
-          # NOTE: [AGENT]: Cilium handles LoadBalancer services
-          svc_enable = "false";
-          vip_leaderelection = "true";
-          # NOTE: on upstream, balances the address over every apiserver with
-          # ipvs, a single holder is enough here
-          lb_enable = "false";
-
-          # NOTE: the kubernetes service ip needs kube-proxy or cilium, and
-          # cilium needs the virtual address first, so talk to the apiserver
-          # of this master directly
-          KUBERNETES_SERVICE_HOST = "127.0.0.1";
-          KUBERNETES_SERVICE_PORT = toString k8sCfg.apiserver.securePort;
+    (lib.mkIf (config.sinan.k8s.enable && cfg.enable) {
+      # NOTE: applied as cluster admin, the chart holds ClusterRoles the addon
+      # manager may not grant
+      services.kubernetes.addonManager.bootstrapAddons = libSinan.mkChartAddons {
+        name = "kube-vip";
+        namespace = "kube-system";
+        chart = kubelib.downloadHelmChart {
+          repo = "https://kube-vip.github.io/helm-charts";
+          chart = "kube-vip";
+          version = "0.11.2";
+          chartHash = "sha256-ZGRBTyhoRAzCUMABF/EB5Zuxwf7FNwoNGp+cFOxwrb0=";
         };
-        nodeSelector.${kubeVipControlPlaneLabel} = "true";
-        envValueFrom.vip_nodename.fieldRef.fieldPath = "spec.nodeName";
-      } cfg.values;
-    };
+        kubeVersion = "v${k8sCfg.package.version}";
+        values = lib.recursiveUpdate {
+          image = libSinan.ociImageValues kubeVipImage;
+          config.address = addresses;
+          env = {
+            port = toString k8sCfg.apiserver.securePort;
+            vip_interface = cfg.interface;
+            vip_arp = "true";
+            vip_subnet = if cfg.addressIpv6 != null then "32,128" else "32";
 
-    services.kubernetes = {
-      apiserverAddress = lib.mkOverride (mkDefaultPriority - 200) (
-        if isMaster then
-          "https://127.0.0.1:${toString k8sCfg.apiserver.securePort}"
-        else
-          "https://${cfg.address}:${toString k8sCfg.apiserver.securePort}"
-      );
-      apiserver.extraSANs = lib.mkIf isMaster (lib.splitString "," addresses);
+            cp_enable = "true";
+            # NOTE: [AGENT]: Cilium handles LoadBalancer services
+            svc_enable = "false";
+            vip_leaderelection = "true";
+            # NOTE: on upstream, balances the address over every apiserver with
+            # ipvs, a single holder is enough here
+            lb_enable = "false";
 
-      kubelet = lib.mkIf k8sCfg.kubelet.enable {
-        seedDockerImages = [ kubeVipImage ];
-        extraOpts = lib.mkIf isMaster "--node-labels=${kubeVipControlPlaneLabel}=true";
+            # NOTE: the kubernetes service ip needs kube-proxy or cilium, and
+            # cilium needs the virtual address first, so talk to the apiserver
+            # of this master directly
+            KUBERNETES_SERVICE_HOST = "127.0.0.1";
+            KUBERNETES_SERVICE_PORT = toString k8sCfg.apiserver.securePort;
+          };
+          nodeSelector.${kubeVipControlPlaneLabel} = "true";
+          envValueFrom.vip_nodename.fieldRef.fieldPath = "spec.nodeName";
+        } cfg.values;
       };
 
-    };
-  };
+      services.kubernetes = {
+        apiserverAddress = lib.mkOverride (mkDefaultPriority - 200) (
+          if isMaster then
+            "https://127.0.0.1:${toString k8sCfg.apiserver.securePort}"
+          else
+            "https://${cfg.address}:${toString k8sCfg.apiserver.securePort}"
+        );
+        apiserver.extraSANs = lib.mkIf isMaster (lib.splitString "," addresses);
+
+        kubelet = lib.mkIf k8sCfg.kubelet.enable {
+          seedDockerImages = [ kubeVipImage ];
+          extraOpts = lib.mkIf isMaster "--node-labels=${kubeVipControlPlaneLabel}=true";
+        };
+
+      };
+    })
+  ];
 }

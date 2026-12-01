@@ -9,6 +9,7 @@ let
   cfg = config.sinan.k8s.cilium;
   k8sCfg = config.services.kubernetes;
   kubeVipCfg = config.sinan.k8s.kubeVip;
+  isSingleNode = lib.elem "master" k8sCfg.roles && lib.length config.sinan.k8s.etcdMembers == 1;
 
   kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
   libSinan = inputsSinan.self.lib { inherit pkgs; };
@@ -127,9 +128,14 @@ let
       customConf = true;
     };
 
-    operator.image = imageValues images.operator // {
-      repository = "quay.io/cilium/operator";
-      suffix = "";
+    operator = {
+      image = imageValues images.operator // {
+        repository = "quay.io/cilium/operator";
+        suffix = "";
+      };
+    }
+    // lib.optionalAttrs isSingleNode {
+      replicas = 1;
     };
 
     # TODO: istio
