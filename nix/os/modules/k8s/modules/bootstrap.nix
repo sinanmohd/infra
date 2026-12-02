@@ -15,7 +15,8 @@ let
 
   /**
     The calls of the `chart_apply` and `kubectl_apply` functions of the
-    bootstrap script, one line per chart and manifest file.
+    bootstrap script, one line per chart and manifest file. The charts come
+    in the order of their `dependsOn`, a chart after the ones it depends on.
 
     # Inputs
 
@@ -46,15 +47,26 @@ let
           version = "v1.18.2";
           chartHash = "sha256-...";
           namespace = "cert-manager";
+          dependsOn = [ ];
           valuesFiles = [
             ./values.yaml
             "/run/secrets/cert-manager-values"
           ];
         };
+        argocd = {
+          repo = "https://argoproj.github.io/argo-helm";
+          chart = "argo-cd";
+          version = "10.20.4";
+          chartHash = "sha256-...";
+          namespace = "argocd";
+          dependsOn = [ "cert-manager" ];
+          valuesFiles = [ ];
+        };
       }
       [ ./bootstrap.yaml ]
     => [
       "chart_apply cert-manager cert-manager /nix/store/...-cert-manager-v1.18.2 /nix/store/...-values.yaml /run/secrets/cert-manager-values"
+      "chart_apply argocd argocd /nix/store/...-argo-cd-10.20.4"
       "kubectl_apply --filename /nix/store/...-bootstrap.yaml"
     ]
     ```
@@ -63,8 +75,16 @@ let
   */
   mkSteps =
     charts: manifestFiles:
-    lib.mapAttrsToList (
-      releaseName: chart:
+    let
+      sortedReleaseNames = lib.toposort (
+        releaseName: dependentReleaseName: lib.elem releaseName charts.${dependentReleaseName}.dependsOn
+      ) (lib.attrNames charts);
+    in
+    map (
+      releaseName:
+      let
+        chart = charts.${releaseName};
+      in
       lib.escapeShellArgs (
         [
           "chart_apply"
@@ -81,7 +101,7 @@ let
         ]
         ++ map (valuesFile: "${valuesFile}") chart.valuesFiles
       )
-    ) charts
+    ) (sortedReleaseNames.result or (throw "sinan.k8s.bootstrap.charts: dependsOn has a cycle"))
     ++ map (
       manifestFile:
       lib.escapeShellArgs [
@@ -213,6 +233,17 @@ in
                 '';
               };
 
+              dependsOn = lib.mkOption {
+                type = lib.types.listOf lib.types.str;
+                default = [ ];
+                example = [ "cert-manager" ];
+                description = ''
+                  Names of the charts in `sinan.k8s.bootstrap.charts` that
+                  are applied before this one. It only orders the applies,
+                  it does not wait for those charts to become ready.
+                '';
+              };
+
               valuesFiles = lib.mkOption {
                 type = lib.types.listOf lib.types.path;
                 default = [ ];
@@ -246,9 +277,9 @@ in
       '';
       description = ''
         Helm charts a master applies once and never reconciles, in the order
-        of their names, each named after its Helm release. Meant for what
-        takes the cluster over from there, like a gitops controller that
-        then manages itself and everything else.
+        of their `dependsOn`, each named after its Helm release. Meant for
+        what takes the cluster over from there, like a gitops controller
+        that then manages itself and everything else.
 
         Once a bootstrap went through, later changes here are not applied,
         until the `k8s-bootstrap` ConfigMap in `kube-system` is deleted.
@@ -268,6 +299,11 @@ in
   };
 
   config = lib.mkIf (config.sinan.k8s.enable && isMaster && hasWork) {
+    assertions = lib.mapAttrsToList (releaseName: chart: {
+      assertion = lib.all (dependency: cfg.charts ? ${dependency}) chart.dependsOn;
+      message = "sinan.k8s.bootstrap.charts.${releaseName}.dependsOn names a chart that is not in sinan.k8s.bootstrap.charts";
+    }) cfg.charts;
+
     systemd.services.k8s-bootstrap = {
       description = "Apply the bootstrap charts and manifests of the cluster once";
       wantedBy = [ "multi-user.target" ];
