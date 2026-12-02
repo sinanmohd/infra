@@ -12,13 +12,18 @@ spec:
           - name: argocd
             namespace: argocd
             sources:
-              - repoURL: "https://github.com/sinanmohd/infra.git"
-                targetRevision: HEAD
-                path: "charts/argocd"
+              - repoURL: https://argoproj.github.io/argo-helm
+                chart: argo-cd
+                targetRevision: 10.20.0
                 helm:
                   releaseName: argocd
                   valueFiles:
-                    - "/values/argocd/secrets.sinan.yaml"
+                    - "$values/infra/values/argocd/values.yaml"
+                    - "$values/infra/values/argocd/values.sinan.yaml"
+                    - "$values/infra/values/argocd/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: cert-manager
             namespace: cert-manager
             sources:

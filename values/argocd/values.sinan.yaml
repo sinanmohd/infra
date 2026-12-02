@@ -1,0 +1,22 @@
+global:
+  domain: argocd.sinanmohd.com
+
+extraObjects:
+  project-private:
+    apiVersion: argoproj.io/v1alpha1
+    kind: AppProject
+    metadata:
+      name: private
+    spec:
+      clusterResourceWhitelist:
+        - group: "*"
+          kind: "*"
+      destinations:
+        - namespace: "*"
+          server: "https://kubernetes.default.svc"
+      sourceRepos:
+        - "*"
+
+configs:
+  cm:
+    url: https://argocd.sinanmohd.com
