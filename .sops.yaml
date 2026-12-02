@@ -1,8 +1,9 @@
 keys:
-  - &sinan age12rgqqeuuu90xj2zdd0aa5yfxtd973pc4t29c40s7r5k0d8zds5usyqfjup
+  - &sinan ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL8LnyOuPmtKRqAZeHueNN4kfYvpRQVwCivSTq+SZvDU sinan@cez
   - &machine_cez age17wslvmgqa4hphhd8jmpauqz4rlauz78lhuux2x2d9hvhg7r8l90saxm07p
   - &machine_kay age14hpl9n495qqcr5lfsxlmuthp02y86mcwcm3dd8sffaa2sje4h59qmm4xg0
-  - &app_argocd age1eu9fuw6wfn2d3p0vrv8cwhg0elju0m69mf8l42etdc87lm9zfuqqw4l05u
+  - &machine_ovy age1ze0jch9s9tuvmgvxztwyk76aad2pt57c6qax7gxmp66nhsyl3e8ssx5upv
+  - &app_argocd age1fw4j9lty70fjz8h0j6zgujc2grn3sdvepewmuu9602yuhad5c5gqjk8fxw
 
 creation_rules:
   # NOTE: cert-toolkit node specifc certs
@@ -29,6 +30,14 @@ creation_rules:
       - age:
           - *sinan
           - *machine_kay
+
+  # NOTE: argocd bootstrap nodes
+  - path_regex: values/argocd/.*
+    key_groups:
+      - age:
+          - *sinan
+          - *app_argocd
+          - *machine_ovy
   - path_regex: values/.*
     key_groups:
       - age:
