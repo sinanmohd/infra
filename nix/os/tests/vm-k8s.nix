@@ -137,20 +137,58 @@ let
 
       : The vms of the cluster, masters are named `master<n>`
 
+      `interactiveBootstrap`
+
+      : Whether master1 installs charts with `sinan.k8s.bootstrap` when
+        the test is run interactively, off by default
+
     # Type
 
     ```
-    mkTest :: { name :: String; nodes :: { [String] :: Module }; } -> Derivation
+    mkTest :: { name :: String; nodes :: { [String] :: Module }; interactiveBootstrap :: Bool; } -> Derivation
     ```
   */
   mkTest =
     {
       name,
       nodes,
+      interactiveBootstrap ? false,
     }:
     testers.runNixOSTest {
       inherit name nodes;
       interactive = {
+        # NOTE: sinan.k8s.bootstrap is tried by hand here, the charts and their
+        # images are pulled from the internet, which only an interactive run
+        # reaches.
+        nodes = lib.optionalAttrs interactiveBootstrap {
+          master1 =
+            { pkgs, ... }:
+            {
+              sinan.k8s.bootstrap.charts = {
+                cert-manager = {
+                  repo = "https://charts.jetstack.io";
+                  version = "v1.21.3";
+                  valuesFiles = [
+                    ../../../values/cert-manager/values.yaml
+                  ];
+                };
+                argocd = {
+                  repo = "https://argoproj.github.io/argo-helm";
+                  chart = "argo-cd";
+                  version = "10.20.4";
+                  dependsOn = [
+                    "cert-manager"
+                  ];
+                };
+              };
+
+              virtualisation = {
+                cores = lib.mkForce 4;
+                diskSize = lib.mkForce (16 * 1024);
+                memorySize = lib.mkForce (6 * 1024);
+              };
+            };
+        };
         sshBackdoor.enable = true;
         defaults =
           { config, pkgs, ... }:
@@ -162,6 +200,8 @@ let
                 btop
                 neovim
                 curl
+                kubernetes-helm
+                tmux
               ]
             );
           };
@@ -385,6 +425,7 @@ in
   # NOTE: single node cluster that is both master and worker
   vm-k8s-1 = mkTest {
     name = "vm-k8s-1";
+    interactiveBootstrap = true;
     nodes.master1 = {
       imports = [
         master
@@ -396,6 +437,7 @@ in
   # NOTE: three masters sharing etcd cluster, each also a worker
   vm-k8s-3 = mkTest {
     name = "vm-k8s-3";
+    interactiveBootstrap = true;
     nodes = lib.genAttrs masters (_: {
       imports = [
         clusteredMaster
