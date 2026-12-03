@@ -139,8 +139,8 @@ let
 
       `interactiveBootstrap`
 
-      : Whether master1 installs charts with `sinan.k8s.bootstrap` when
-        the test is run interactively, off by default
+      : Whether the masters install charts with `sinan.k8s.bootstrap`
+        when the test is run interactively, off by default
 
     # Type
 
@@ -157,54 +157,52 @@ let
     testers.runNixOSTest {
       inherit name nodes;
       interactive = {
-        # NOTE: sinan.k8s.bootstrap is tried by hand here, the charts and their
-        # images are pulled from the internet, which only an interactive run
-        # reaches.
-        nodes = lib.optionalAttrs interactiveBootstrap {
-          master1 =
-            { pkgs, ... }:
-            {
-              sinan.k8s.bootstrap.charts = {
-                cert-manager = {
-                  repo = "https://charts.jetstack.io";
-                  version = "v1.21.3";
-                  valuesFiles = [
-                    ../../../values/cert-manager/values.yaml
-                  ];
-                };
-                argocd = {
-                  repo = "https://argoproj.github.io/argo-helm";
-                  chart = "argo-cd";
-                  version = "10.20.4";
-                  dependsOn = [
-                    "cert-manager"
-                  ];
-                };
-              };
-
-              virtualisation = {
-                cores = lib.mkForce 4;
-                diskSize = lib.mkForce (16 * 1024);
-                memorySize = lib.mkForce (6 * 1024);
-              };
-            };
-        };
         sshBackdoor.enable = true;
         defaults =
           { config, pkgs, ... }:
-          {
-            environment.systemPackages = lib.mkIf (lib.elem "master" config.services.kubernetes.roles) (
-              with pkgs;
-              [
-                k9s
-                btop
-                neovim
-                curl
-                kubernetes-helm
-                tmux
-              ]
-            );
-          };
+          lib.mkIf (lib.elem "master" config.services.kubernetes.roles) (
+            lib.mkMerge [
+              {
+                environment.systemPackages = with pkgs; [
+                  k9s
+                  btop
+                  neovim
+                  curl
+                  kubernetes-helm
+                  tmux
+                ];
+              }
+              # NOTE: sinan.k8s.bootstrap is only tried by hand. Its charts and
+              # their images are pulled from the internet, which only an
+              # interactive run reaches, and it is not on the critical path,
+              # it only matters when a cluster is first set up.
+              (lib.mkIf interactiveBootstrap {
+                sinan.k8s.bootstrap.charts = {
+                  cert-manager = {
+                    repo = "https://charts.jetstack.io";
+                    version = "v1.21.3";
+                    valuesFiles = [
+                      ../../../values/cert-manager/values.yaml
+                    ];
+                  };
+                  argocd = {
+                    repo = "https://argoproj.github.io/argo-helm";
+                    chart = "argo-cd";
+                    version = "10.20.4";
+                    dependsOn = [
+                      "cert-manager"
+                    ];
+                  };
+                };
+
+                virtualisation = {
+                  cores = lib.mkForce 4;
+                  diskSize = lib.mkForce (16 * 1024);
+                  memorySize = lib.mkForce (6 * 1024);
+                };
+              })
+            ]
+          );
       };
 
       testScript =
