@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  inputsSinan,
   ...
 }:
 let
@@ -11,12 +10,12 @@ let
 
   isMaster = lib.elem "master" k8sCfg.roles;
   hasWork = cfg.charts != { } || cfg.manifestFiles != [ ];
-  kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
 
   /**
-    The calls of the `chart_apply` and `kubectl_apply` functions of the
-    bootstrap script, one line per chart and manifest file. The charts come
-    in the order of their `dependsOn`, a chart after the ones it depends on.
+    The steps of the bootstrap script, one `bootstrap_step` call per chart
+    and manifest file, each with the name it is marked done under and the
+    `helm_install` or `kubectl_apply` call it runs. The charts come in the
+    order of their `dependsOn`, a chart after the ones it depends on.
 
     # Inputs
 
@@ -45,7 +44,6 @@ let
           repo = "https://charts.jetstack.io";
           chart = "cert-manager";
           version = "v1.18.2";
-          chartHash = "sha256-...";
           namespace = "cert-manager";
           dependsOn = [ ];
           valuesFiles = [
@@ -57,7 +55,6 @@ let
           repo = "https://argoproj.github.io/argo-helm";
           chart = "argo-cd";
           version = "10.20.4";
-          chartHash = "sha256-...";
           namespace = "argocd";
           dependsOn = [ "cert-manager" ];
           valuesFiles = [ ];
@@ -65,11 +62,30 @@ let
       }
       [ ./bootstrap.yaml ]
     => [
-      "chart_apply cert-manager cert-manager /nix/store/...-cert-manager-v1.18.2 /nix/store/...-values.yaml /run/secrets/cert-manager-values"
-      "chart_apply argocd argocd /nix/store/...-argo-cd-10.20.4"
-      "kubectl_apply --filename /nix/store/...-bootstrap.yaml"
+      ''
+        bootstrap_step chart-cert-manager \
+          helm_install cert-manager cert-manager \
+          --repo https://charts.jetstack.io \
+          --version v1.18.2 \
+          --namespace cert-manager \
+          --values /nix/store/...-values.yaml \
+          --values /run/secrets/cert-manager-values
+      ''
+      ''
+        bootstrap_step chart-argocd \
+          helm_install argocd argo-cd \
+          --repo https://argoproj.github.io/argo-helm \
+          --version 10.20.4 \
+          --namespace argocd
+      ''
+      ''
+        bootstrap_step manifest-3f9a1c0b7d2e \
+          kubectl_apply --filename /nix/store/...-bootstrap.yaml
+      ''
     ]
     ```
+
+    The steps are wrapped here to fit, each one is a single line.
 
     :::
   */
@@ -87,24 +103,38 @@ let
       in
       lib.escapeShellArgs (
         [
-          "chart_apply"
+          "bootstrap_step"
+          "chart-${releaseName}"
+          "helm_install"
           releaseName
-          chart.namespace
-          "${kubelib.downloadHelmChart {
-            inherit (chart)
-              repo
-              chart
-              version
-              chartHash
-              ;
-          }}"
         ]
-        ++ map (valuesFile: "${valuesFile}") chart.valuesFiles
+        ++ (
+          if lib.hasPrefix "oci://" chart.repo then
+            [ "${chart.repo}/${chart.chart}" ]
+          else
+            [
+              chart.chart
+              "--repo"
+              chart.repo
+            ]
+        )
+        ++ [
+          "--version"
+          chart.version
+          "--namespace"
+          chart.namespace
+        ]
+        ++ lib.concatMap (valuesFile: [
+          "--values"
+          "${valuesFile}"
+        ]) chart.valuesFiles
       )
     ) (sortedReleaseNames.result or (throw "sinan.k8s.bootstrap.charts: dependsOn has a cycle"))
     ++ map (
       manifestFile:
       lib.escapeShellArgs [
+        "bootstrap_step"
+        "manifest-${lib.substring 0 12 (builtins.hashString "sha256" "${manifestFile}")}"
         "kubectl_apply"
         "--filename"
         "${manifestFile}"
@@ -116,10 +146,8 @@ let
     runtimeInputs = [
       k8sCfg.package
       pkgs.kubernetes-helm
-      pkgs.yq-go
     ];
     text = ''
-      marker_configmap_name="k8s-bootstrap"
       marker_configmap_namespace="kube-system"
 
       kubectl_apply() {
@@ -127,65 +155,58 @@ let
           --field-manager=k8s-bootstrap "$@"
       }
 
-      bootstrap_is_pending() {
-        until kubectl cluster-info > /dev/null 2>&1; do
-          sleep 1
-        done
-
-        ! kubectl --namespace "$marker_configmap_namespace" \
-          get configmap "$marker_configmap_name" > /dev/null 2>&1
+      # NOTE: helm_install <release name> <chart> [helm flags]...
+      helm_install() {
+        helm upgrade --install --create-namespace \
+          --wait --timeout 15m "$@"
       }
 
-      # NOTE: chart_apply <release name> <namespace> <chart dir> [values file]...
-      chart_apply() {
-        release_name="$1"
-        namespace="$2"
-        chart_dir="$3"
-        shift 3
-        rendered_manifest="$RUNTIME_DIRECTORY/$release_name.yaml"
-        crds_manifest="$RUNTIME_DIRECTORY/$release_name-crds.yaml"
+      # NOTE: kubectl_wait_all <resource> <condition> [kubectl flags]...
+      kubectl_wait_all() {
+        resource="$1"
+        condition="$2"
+        shift 2
 
-        kubectl create namespace "$namespace" || true
-
-        server_version="$(kubectl version --output json | yq eval '.serverVersion.gitVersion')"
-        for values_file in "$@"; do
-          set -- "$@" --values "$values_file"
-          shift
+        echo "waiting for all $resource to be $condition"
+        until [ -n "$(kubectl get "$resource" "$@" --output name)" ]; do
+          sleep 5
         done
-        helm template "$release_name" "$chart_dir" \
-          --namespace "$namespace" --include-crds \
-          --kube-version "$server_version" \
-          "$@" > "$rendered_manifest"
+        until kubectl wait "$resource" "$@" --all \
+          --for="condition=$condition" --timeout=60s; do
+          sleep 5
+        done
+      }
 
-        # NOTE: a chart shipping a crd together with objects of its kind is an
-        # anti pattern, but argocd supports it, and this module is meant to
-        # bootstrap argocd (with cert-manager, ingress, ...), which manages
-        # itself afterwards. So the crds are applied first
-        yq eval 'select(.kind == "CustomResourceDefinition")' \
-          "$rendered_manifest" > "$crds_manifest"
-        if [ -s "$crds_manifest" ]; then
-          kubectl_apply --filename "$crds_manifest"
-          kubectl wait --for=condition=Established --timeout=120s \
-            --filename "$crds_manifest"
+      cluster_wait_ready() {
+        kubectl_wait_all nodes Ready
+        kubectl_wait_all deployments Available --all-namespaces
+        kubectl_wait_all pods Ready --all-namespaces \
+          --field-selector=status.phase!=Succeeded
+      }
+
+      # NOTE: bootstrap_step <step name> <command>...
+      bootstrap_step() {
+        marker_configmap_name="k8s-bootstrap-$1"
+        shift
+
+        if kubectl --namespace "$marker_configmap_namespace" \
+          get configmap "$marker_configmap_name" > /dev/null 2>&1; then
+          echo "$marker_configmap_name is already done, leaving it alone"
+          return
         fi
 
-        kubectl_apply --namespace "$namespace" \
-          --filename "$rendered_manifest"
-        rm "$rendered_manifest" "$crds_manifest"
-      }
-
-      bootstrap_mark_done() {
+        cluster_wait_ready
+        "$@"
         kubectl create configmap "$marker_configmap_name" \
-          --namespace "$marker_configmap_namespace"
+          --namespace "$marker_configmap_namespace" \
+          --from-literal=command="$*"
       }
 
-      if ! bootstrap_is_pending; then
-        echo "the cluster is already bootstrapped, leaving it alone"
-        exit 0
-      fi
+      until kubectl cluster-info > /dev/null 2>&1; do
+        sleep 1
+      done
 
       ${lib.concatStringsSep "\n" (mkSteps cfg.charts cfg.manifestFiles)}
-      bootstrap_mark_done
     '';
   };
 
@@ -219,17 +240,11 @@ in
                 description = "Version of the chart";
               };
 
-              chartHash = lib.mkOption {
-                type = lib.types.str;
-                example = lib.literalExpression "lib.fakeHash";
-                description = "Hash of the pulled chart";
-              };
-
               namespace = lib.mkOption {
                 type = lib.types.str;
                 default = name;
                 description = ''
-                  Namespace the chart is applied to, created when missing
+                  Namespace the chart is installed into, created when missing
                 '';
               };
 
@@ -239,8 +254,7 @@ in
                 example = [ "cert-manager" ];
                 description = ''
                   Names of the charts in `sinan.k8s.bootstrap.charts` that
-                  are applied before this one. It only orders the applies,
-                  it does not wait for those charts to become ready.
+                  are installed and ready before this one.
                 '';
               };
 
@@ -256,7 +270,7 @@ in
                 description = ''
                   Helm values files for the chart, applied in order, so
                   later files win. A path of a file on the master, like a
-                  sops secret, is read when the chart is applied and stays
+                  sops secret, is read when the chart is installed and stays
                   out of the nix store.
                 '';
               };
@@ -270,19 +284,20 @@ in
           cert-manager = {
             repo = "https://charts.jetstack.io";
             version = "v1.18.2";
-            chartHash = lib.fakeHash;
             valuesFiles = [ ./values.yaml ];
           };
         }
       '';
       description = ''
-        Helm charts a master applies once and never reconciles, in the order
-        of their `dependsOn`, each named after its Helm release. Meant for
-        what takes the cluster over from there, like a gitops controller
-        that then manages itself and everything else.
+        Helm charts a master installs once and never reconciles, in the order
+        of their `dependsOn`, each named after its Helm release. Helm pulls
+        them from their `repo` when they are installed, so the master needs
+        to reach it. Meant for what takes the cluster over from there, like
+        a gitops controller that then manages itself and everything else.
 
-        Once a bootstrap went through, later changes here are not applied,
-        until the `k8s-bootstrap` ConfigMap in `kube-system` is deleted.
+        Once a chart is installed, later changes to it here are not applied,
+        until its `k8s-bootstrap-chart-<name>` ConfigMap in `kube-system` is
+        deleted. A chart added later is installed on the next start.
       '';
     };
 
@@ -293,7 +308,8 @@ in
       description = ''
         Kubernetes manifest files applied once, in order, after `charts`. A
         path of a file on the master is read when it is applied and stays
-        out of the nix store.
+        out of the nix store. A file in the nix store is applied again when
+        its content changes.
       '';
     };
   };
@@ -305,10 +321,13 @@ in
     }) cfg.charts;
 
     systemd.services.k8s-bootstrap = {
-      description = "Apply the bootstrap charts and manifests of the cluster once";
+      description = "Install the bootstrap charts and manifests once";
       wantedBy = [ "multi-user.target" ];
       wants = [ "kube-apiserver.service" ];
-      after = [ "kube-apiserver.service" ];
+      after = [
+        "kube-apiserver.service"
+        "kube-addon-manager.service"
+      ];
       environment = {
         KUBECONFIG = config.environment.variables.KUBECONFIG;
         HOME = "%t/%N";
