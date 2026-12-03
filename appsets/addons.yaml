@@ -24,12 +24,13 @@ spec:
           - name: cert-manager
             namespace: cert-manager
             sources:
-              - repoURL: "https://github.com/sinanmohd/infra.git"
-                targetRevision: HEAD
-                path: "charts/cert-manager"
+              - repoURL: https://charts.jetstack.io
+                chart: cert-manager
+                targetRevision: v1.21.3
                 helm:
                   releaseName: cert-manager
-                  valueFiles: []
+                  valueFiles:
+                    - "/values/cert-manager/values.yaml"
           - name: clickhouse
             namespace: clickhouse
             sources:
