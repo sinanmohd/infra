@@ -74,6 +74,18 @@ let
       };
       services.kubernetes.kubelet.nodeIp = "${config.networking.primaryIPAddress},${config.networking.primaryIPv6Address}";
 
+      networking.useDHCP = false;
+      systemd.network = {
+        enable = true;
+        wait-online.enable = false;
+        networks."99-eth0-dhcp" = {
+          matchConfig.Name = "eth0";
+          networkConfig.DHCP = "yes";
+          dhcpV4Config.UseHostname = "no";
+        };
+      };
+      services.resolved.enable = true;
+
       virtualisation = {
         # NOTE: vm-k8s-5 test went down to 132s -> 85s
         cores = 2;
