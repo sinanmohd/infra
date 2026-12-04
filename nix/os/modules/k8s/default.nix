@@ -1,6 +1,5 @@
 {
   imports = [
-    ./modules/addons-yaml.nix
     ./modules/bootstrap.nix
     ./modules/cert-toolkit
     ./modules/k8s.nix
