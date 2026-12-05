@@ -219,7 +219,16 @@ in
         "swipe:left" = "workspace next";
         "swipe:right" = "workspace prev";
         "swipe:down" = "exec ${lib.getExe config.programs.swaylock.package}";
-        "swipe:up" = "exec ${wayland-scripts}/bin/cwall";
+        "swipe:up" =
+          "exec "
+          + lib.escapeShellArgs [
+            (lib.getExe config.programs.swayimg.package)
+            "-g"
+            "--appid=floater"
+            "-e"
+            "swayimg.imagelist.recursive = true"
+            (config.xdg.userDirs.pictures + "/wall")
+          ];
       };
       input = {
         "type:touchpad" = {
