@@ -224,11 +224,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796301514,
-        "narHash": "sha256-2Kq6/CGrLflR+k+XjzbUXI+vCuF7ik2sRmSZVRrAE0A=",
+        "lastModified": 1796471104,
+        "narHash": "sha256-0NHaE6CEyQUJEoonHO7C8GVbvx0bhM6+8ireD3gmKH0=",
         "owner": "sinanmohd",
         "repo": "home-manager",
-        "rev": "9684794af11d0cba52af3431f7b963bb6f25a97d",
+        "rev": "cfb9c837d15f4477d4052e14ef4ae123c3eae287",
         "type": "github"
       },
       "original": {
