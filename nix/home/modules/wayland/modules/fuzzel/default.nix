@@ -43,6 +43,6 @@ in
       match={{color10}}{{alpha | alpha_hexa}}
       selection-match={{background}}{{alpha | alpha_hexa}}
     '';
-    target = "~/.config/fuzzel/fuzzel.ini";
+    target = "${config.xdg.configHome}/fuzzel/fuzzel.ini";
   };
 }

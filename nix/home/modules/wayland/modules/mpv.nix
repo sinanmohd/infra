@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   ...
 }:
@@ -45,9 +46,9 @@
       osd-color='{{foreground}}'
       osd-outline-color='{{background}}'
 
-      screenshot-directory=~/pix/ss
-      watch-later-directory=~/.local/share/mpv/watch_later
-      sub-file-paths=~/.local/share/mpv/subs
+      screenshot-directory=${config.xdg.userDirs.pictures}/ss
+      watch-later-directory=${config.xdg.dataHome}/mpv/watch_later
+      sub-file-paths=${config.xdg.dataHome}/mpv/subs
 
       [extension.gif]
       loop-file=inf
@@ -58,7 +59,7 @@
       #gamut-mapping-mode=auto
       #hdr-compute-peak=yes
     '';
-    target = "~/.config/mpv/mpv.conf";
+    target = "${config.xdg.configHome}/mpv/mpv.conf";
   };
 
   # NOTE: modernx: hide x button on fullscreen

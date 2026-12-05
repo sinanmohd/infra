@@ -5,9 +5,9 @@
   ...
 }:
 let
-
   fontName = config.global.font.sans.name;
   fontSize = config.global.font.sans.sizePx;
+  wallustColors = "${config.xdg.dataHome}/wallust/waybar.css";
 in
 {
   home.packages = [
@@ -22,7 +22,11 @@ in
   programs.waybar = {
     enable = true;
     systemd.enable = true;
-    style = builtins.readFile ./style.css;
+    style = ''
+      @import "${wallustColors}";
+
+      ${builtins.readFile ./style.css}
+    '';
     settings.master = builtins.fromJSON (builtins.readFile ./config.json);
   };
 
@@ -54,6 +58,6 @@ in
         ${lib.optionalString (fontSize != null) "font-size: ${lib.toString fontSize}px;"}
       }
     '';
-    target = "~/.local/share/wallust/waybar.css";
+    target = wallustColors;
   };
 }

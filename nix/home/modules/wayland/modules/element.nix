@@ -1,4 +1,9 @@
-{ pkgs, inputsSinan, ... }:
+{
+  config,
+  pkgs,
+  inputsSinan,
+  ...
+}:
 let
   element-desktop = inputsSinan.self.packages.${pkgs.stdenv.hostPlatform.system}.element-desktop;
 
@@ -66,6 +71,6 @@ in
         ];
       }
     );
-    target = "~/.config/Element/config.json";
+    target = "${config.xdg.configHome}/Element/config.json";
   };
 }

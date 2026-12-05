@@ -52,7 +52,7 @@ in
       text-wrong-color=#eba0ac
       inside-wrong-color={{background}}
     '';
-    target = "~/.config/swaylock/config";
+    target = "${config.xdg.configHome}/swaylock/config";
   };
 
   programs.swaylock = {

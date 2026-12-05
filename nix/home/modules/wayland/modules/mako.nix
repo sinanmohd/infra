@@ -28,7 +28,7 @@ in
         font=${font}
         on-notify=exec ${lib.getExe' pkgs.pipewire "pw-play"} ${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo/message.oga
       '';
-      target = "~/.config/mako/config";
+      target = "${config.xdg.configHome}/mako/config";
     };
   };
 }

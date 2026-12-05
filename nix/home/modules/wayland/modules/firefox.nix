@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   inputsSinan,
@@ -59,7 +60,7 @@ in
           }
         }
       '';
-      target = "~/.cache/wal/colors.json";
+      target = "${config.xdg.cacheHome}/wal/colors.json";
     };
   };
 

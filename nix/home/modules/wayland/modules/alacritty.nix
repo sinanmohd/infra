@@ -6,6 +6,7 @@
 }:
 let
   size = config.global.font.monospace.sizePx;
+  wallustColors = "${config.xdg.dataHome}/wallust/alacritty.toml";
 in
 {
   home.sessionVariables.TERMINAL = lib.getExe config.programs.alacritty.package;
@@ -72,14 +73,14 @@ in
       foreground = "#f1fa8c"
       background = "#282a36"
     '';
-    target = "~/.local/share/wallust/alacritty.toml";
+    target = wallustColors;
   };
 
   programs.alacritty = {
     enable = true;
     package = pkgs.alacritty-graphics;
     settings = {
-      general.import = [ "~/.local/share/wallust/alacritty.toml" ];
+      general.import = [ wallustColors ];
       font = lib.optionalAttrs (size != null) {
         inherit size;
       };

@@ -15,6 +15,7 @@ let
   wayland-scripts = inputsSinan.self.packages.${pkgs.stdenv.hostPlatform.system}.wayland-scripts;
   voxtype = lib.getExe config.services.voxtype.package;
   speak = "${wayland-scripts}/bin/speak";
+  wallustColors = "${config.xdg.dataHome}/wallust/sway.conf";
 
   font =
     config.global.font.sans.name
@@ -176,7 +177,7 @@ in
 
         client.background                          {{background}}
       '';
-      target = "~/.local/share/wallust/sway.conf";
+      target = wallustColors;
     };
   };
 
@@ -186,7 +187,7 @@ in
     config = null;
 
     settings = {
-      include = "~/.local/share/wallust/sway.conf";
+      include = wallustColors;
       font = "pango:${font}";
       for_window = {
         "[app_id=floater]" = "floating enable";
