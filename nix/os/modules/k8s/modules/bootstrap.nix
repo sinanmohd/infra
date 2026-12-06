@@ -109,18 +109,24 @@ let
           releaseName
         ]
         ++ (
-          if lib.hasPrefix "oci://" chart.repo then
-            [ "${chart.repo}/${chart.chart}" ]
+          if chart.path != null then
+            [ "${chart.path}" ]
+          else if lib.hasPrefix "oci://" chart.repo then
+            [
+              "${chart.repo}/${chart.chart}"
+              "--version"
+              chart.version
+            ]
           else
             [
               chart.chart
               "--repo"
               chart.repo
+              "--version"
+              chart.version
             ]
         )
         ++ [
-          "--version"
-          chart.version
           "--namespace"
           chart.namespace
         ]
@@ -220,10 +226,22 @@ in
           {
             options = {
               repo = lib.mkOption {
-                type = lib.types.str;
+                type = lib.types.nullOr lib.types.str;
+                default = null;
                 example = "https://charts.jetstack.io";
                 description = ''
-                  Helm repository of the chart, or an `oci://` registry
+                  Helm repository of the chart, or an `oci://` registry.
+                  Required unless `path` is set.
+                '';
+              };
+
+              path = lib.mkOption {
+                type = lib.types.nullOr lib.types.path;
+                default = null;
+                example = lib.literalExpression "./charts/gateway-system";
+                description = ''
+                  Local path to a chart directory or `.tgz` archive,
+                  mutually exclusive with `repo` and `version`.
                 '';
               };
 
@@ -235,9 +253,13 @@ in
               };
 
               version = lib.mkOption {
-                type = lib.types.str;
+                type = lib.types.nullOr lib.types.str;
+                default = null;
                 example = "v1.18.2";
-                description = "Version of the chart";
+                description = ''
+                  Version of the chart, required when `repo` is set and
+                  unused with `path`.
+                '';
               };
 
               namespace = lib.mkOption {
@@ -315,10 +337,20 @@ in
   };
 
   config = lib.mkIf (config.sinan.k8s.enable && isMaster && hasWork) {
-    assertions = lib.mapAttrsToList (releaseName: chart: {
-      assertion = lib.all (dependency: cfg.charts ? ${dependency}) chart.dependsOn;
-      message = "sinan.k8s.bootstrap.charts.${releaseName}.dependsOn names a chart that is not in sinan.k8s.bootstrap.charts";
-    }) cfg.charts;
+    assertions = lib.concatLists (
+      lib.mapAttrsToList (releaseName: chart: [
+        {
+          assertion = lib.all (dependency: cfg.charts ? ${dependency}) chart.dependsOn;
+          message = "sinan.k8s.bootstrap.charts.${releaseName}.dependsOn names a chart that is not in sinan.k8s.bootstrap.charts";
+        }
+        {
+          assertion =
+            (chart.path != null && chart.repo == null && chart.version == null)
+            || (chart.path == null && chart.repo != null && chart.version != null);
+          message = "sinan.k8s.bootstrap.charts.${releaseName} must set either `path` or both `repo` and `version`";
+        }
+      ]) cfg.charts
+    );
 
     systemd.services.k8s-bootstrap = {
       description = "Install the bootstrap charts and manifests once";
