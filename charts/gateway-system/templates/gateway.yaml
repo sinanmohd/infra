@@ -1,0 +1,10 @@
+{{- range $name, $value := .Values.gateways }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  {{- $meta := merge (deepCopy ($value.metadata | default dict)) (dict "name" $name) }}
+  {{- tpl (toYaml $meta) $ | nindent 2 }}
+spec:
+  {{- tpl (toYaml $value.spec) $ | nindent 2 }}
+{{- end }}

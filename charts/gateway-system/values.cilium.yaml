@@ -1,0 +1,26 @@
+gatewayClasses:
+  cilium:
+    spec:
+      controllerName: io.cilium/gateway-controller
+      parametersRef:
+        group: cilium.io
+        kind: CiliumGatewayClassConfig
+        name: default
+        namespace: "{{ .Release.Namespace }}"
+
+gateways:
+  default:
+    spec:
+      gatewayClassName: cilium
+
+# NOTE: IPv6 disabled by default unlike isito
+extraObjects:
+  cilium-gateway-class-config:
+    apiVersion: cilium.io/v2alpha1
+    kind: CiliumGatewayClassConfig
+    metadata:
+      name: default
+      namespace: "{{ .Release.Namespace }}"
+    spec:
+      service:
+        ipFamilyPolicy: PreferDualStack

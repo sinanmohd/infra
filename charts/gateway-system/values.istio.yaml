@@ -1,0 +1,6 @@
+gatewayClasses: {}
+
+gateways:
+  default:
+    spec:
+      gatewayClassName: istio

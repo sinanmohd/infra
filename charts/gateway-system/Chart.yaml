@@ -1,0 +1,10 @@
+apiVersion: v2
+name: gateway-system
+description: A Helm chart for a controller-agnostic shared Kubernetes Gateway
+type: application
+version: 0.1.0
+
+maintainers:
+  - name: "sinanmohd"
+    email: "sinan@sinanmohd.com"
+    url: "https://www.sinanmohd.com"
