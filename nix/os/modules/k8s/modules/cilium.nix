@@ -140,7 +140,7 @@ let
 
     envoy.image = imageValues images.envoy;
     gatewayAPI = {
-      gatewayClass.create = "false";
+      gatewayClass.create = "true";
       # TODO: enabled by default now, change this if istio gets involved
       enabled = config.sinan.k8s.gatewayCrds.enable;
     };
