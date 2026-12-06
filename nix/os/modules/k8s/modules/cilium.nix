@@ -138,8 +138,12 @@ let
       replicas = 1;
     };
 
-    # TODO: istio
     envoy.image = imageValues images.envoy;
+    gatewayAPI = {
+      gatewayClass.create = "false";
+      # TODO: enabled by default now, change this if istio gets involved
+      enabled = config.sinan.k8s.gatewayCrds.enable;
+    };
 
     certgen.image = imageValues images.certgen;
     hubble = {
@@ -334,16 +338,34 @@ in
       lib.mkDefault "10min"
     );
 
-    # NOTE: no rule for the NodePort range, cilium handles NodePorts in ebpf on
-    # the device before the INPUT chain the firewall filters
-    networking.firewall = lib.mkIf (config.sinan.k8s.openFirewall && k8sCfg.kubelet.enable) {
-      # NOTE: health checks between agents and hubble relay reaching the agents
-      allowedTCPPorts = [
-        4240
-        4244
-      ];
-      # NOTE: vxlan between nodes
-      allowedUDPPorts = [ 8472 ];
-    };
+    networking.firewall = lib.mkMerge [
+      # NOTE: no rule for the NodePort range, cilium handles NodePorts in ebpf
+      # 4240: cilium health, cilium-agent on other nodes and pods probes it
+      # 4244: hubble, hubble-relay pulls flows from it
+      # 8472/udp is cilium vxlan encapsulation between nodes
+      (lib.mkIf (config.sinan.k8s.openFirewall && k8sCfg.kubelet.enable) {
+        allowedTCPPorts = [
+          4240
+          4244
+        ];
+        allowedUDPPorts = [ 8472 ];
+      })
+
+      # NOTE: cilium marks packets for its l7 proxy (envoy) with
+      # 0x200/0xf00 and routes them with a policy rule to a table holding
+      # only a local route via lo. The mark aware reverse path filter looks
+      # the source up in that table, gets the local route and drops the
+      # packet, so replies never reach envoy and the gateway times out on
+      # its backends
+      (lib.mkIf k8sCfg.kubelet.enable {
+        extraCommands = lib.mkIf (!config.networking.nftables.enable) ''
+          ip46tables -t mangle -I nixos-fw-rpfilter \
+            -m mark --mark 0x200/0xf00 -j RETURN 2> /dev/null || true
+        '';
+        extraReversePathFilterRules = lib.mkIf config.networking.nftables.enable ''
+          meta mark & 0xf00 == 0x200 accept comment "cilium l7 proxy"
+        '';
+      })
+    ];
   };
 }

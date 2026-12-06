@@ -104,6 +104,12 @@ let
         roles = [ "master" ];
         apiserver.advertiseAddress = config.networking.primaryIPAddress;
       };
+      sinan.k8s.bootstrap.charts.gateway-system = {
+        path = ../../../charts/gateway-system;
+        valuesFiles = [
+          ../../../charts/gateway-system/values.cilium.yaml
+        ];
+      };
     };
 
   # NOTE: one of the masters of the etcd cluster in `masters`
@@ -358,6 +364,63 @@ let
               for machine in machines:
                   for address in lb_addresses:
                       machine.wait_until_succeeds(f"curl --silent --fail {url(address, 10054)}/health")
+
+
+          def gateway_ips() -> list[str]:
+              """The addresses of the shared Gateway, empty until it has them"""
+              return master1.succeed(
+                  "kubectl --namespace gateway-system get gateway default"
+                  " --output jsonpath='{.status.addresses[*].value}'"
+              ).split()
+
+
+          with subtest("an HTTPRoute from another namespace is served by the shared Gateway on both families"):
+              master1.wait_until_succeeds(
+                  "kubectl --namespace kube-system get configmap k8s-bootstrap-chart-gateway-system"
+              )
+              master1.succeed("kubectl create namespace gateway-test")
+              manifests = json.dumps({
+                  "apiVersion": "v1",
+                  "kind": "List",
+                  "items": [
+                      {
+                          "apiVersion": "gateway.networking.k8s.io/v1",
+                          "kind": "HTTPRoute",
+                          "metadata": {"name": "coredns-health", "namespace": "gateway-test"},
+                          "spec": {
+                              "parentRefs": [{"name": "default", "namespace": "gateway-system"}],
+                              "hostnames": ["coredns.test"],
+                              "rules": [{"backendRefs": [
+                                  {"name": "coredns-health", "namespace": "kube-system", "port": 10054},
+                              ]}],
+                          },
+                      },
+                      {
+                          "apiVersion": "gateway.networking.k8s.io/v1",
+                          "kind": "ReferenceGrant",
+                          "metadata": {"name": "gateway-test", "namespace": "kube-system"},
+                          "spec": {
+                              "from": [{
+                                  "group": "gateway.networking.k8s.io",
+                                  "kind": "HTTPRoute",
+                                  "namespace": "gateway-test",
+                              }],
+                              "to": [{"group": "", "kind": "Service"}],
+                          },
+                      },
+                  ],
+              })
+              master1.succeed(f"kubectl apply --filename - <<'EOF'\n{manifests}\nEOF")
+              master1.wait_until_succeeds(
+                  "kubectl --namespace gateway-system wait gateway default"
+                  " --for=condition=Programmed --timeout=10s"
+              )
+              retry(lambda _: len(gateway_ips()) == 2)
+              for machine in machines:
+                  for address in gateway_ips():
+                      machine.wait_until_succeeds(
+                          f"curl --silent --fail --max-time 5 --header 'Host: coredns.test' {url(address, 80)}/health"
+                      )
 
 
           with subtest("a NodePort service answers on every node and family, test firewall rules"):

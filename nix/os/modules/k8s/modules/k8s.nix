@@ -9,7 +9,13 @@
 let
   cfg = config.sinan.k8s;
   k8sCfg = config.services.kubernetes;
+  kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
   libSinan = inputsSinan.self.lib { inherit pkgs; };
+
+  gatewayApiCrds = pkgs.fetchurl {
+    url = "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml";
+    hash = "sha256-NWwrjihqlk3CCZVDVlmtEJU4YymXR5OvELv+Pv+Xf+U=";
+  };
 
   k8sCa = config.sinan.certToolkit.cas.kubernetes;
   etcdCa = config.sinan.certToolkit.cas.etcd;
@@ -155,6 +161,16 @@ in
       description = ''
         Whether to open the firewall ports of the Kubernetes services and
         etcd this host runs, based on its `services.kubernetes.roles`
+      '';
+    };
+
+    gatewayCrds.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Whether to install the Kubernetes Gateway API CRDs into
+        `services.kubernetes.addonManager.bootstrapAddons`, so controllers
+        like Cilium and Istio find them on startup.
       '';
     };
 
@@ -458,6 +474,14 @@ in
     services.kubernetes = {
       # NOTE: cert toolkit gives prod ready alternative
       easyCerts = lib.mkForce false;
+      addonManager.bootstrapAddons = lib.mkIf cfg.gatewayCrds.enable (
+        lib.listToAttrs (
+          map (object: {
+            name = lib.toLower "gateway-api-${object.kind}-${object.metadata.name}";
+            value = object;
+          }) (kubelib.fromYAML (builtins.readFile gatewayApiCrds))
+        )
+      );
       # NOTE: nixos upstream passes it to the kubelet as --root-dir, with
       # default being /var/lib/kubernetes, while every other distro usually
       # uses /var/lib/kubelet. This breaks charts like velero
@@ -627,6 +651,12 @@ in
       "L+ /root/.kube/config - - - - /etc/kubernetes/cluster-admin.kubeconfig"
     ];
 
+    # NOTE:
+    # apiserver.securePort (6443): apiserver, kubelet, kube-vip, pods
+    # 2379: etcd client, kube-apiserver dials it
+    # 2380: etcd peer, etcd dials the other members
+    # kubelet.port (10250): kubelet, kube-apiserver dials it for logs, exec
+    # and port-forward, and metrics-server dials it for metrics
     networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall (
       lib.optionals isMaster [
         k8sCfg.apiserver.securePort
