@@ -1,5 +1,3 @@
-gatewayClasses: {}
-
 gateways:
   default:
     spec:
