@@ -351,18 +351,21 @@ in
         allowedUDPPorts = [ 8472 ];
       })
 
-      # NOTE: cilium marks packets for its l7 proxy (envoy) with
-      # 0x200/0xf00 and routes them with a policy rule to a table holding
-      # only a local route via lo. The mark aware reverse path filter looks
-      # the source up in that table, gets the local route and drops the
-      # packet, so replies never reach envoy and the gateway times out on
-      # its backends
+      # NOTE: cilium marks packets for its l7 proxy (envoy) with 0x200/0xf00.
+      # rpfilter drops them since their routing table only has a local route
+      # via lo, and input drops them since they are NOTRACK and skip the
+      # established rule. Only cilium sets the mark, so this opens no host
+      # port
       (lib.mkIf k8sCfg.kubelet.enable {
         extraCommands = lib.mkIf (!config.networking.nftables.enable) ''
           ip46tables -t mangle -I nixos-fw-rpfilter \
             -m mark --mark 0x200/0xf00 -j RETURN 2> /dev/null || true
+          ip46tables -A nixos-fw -m mark --mark 0x200/0xf00 -j nixos-fw-accept
         '';
         extraReversePathFilterRules = lib.mkIf config.networking.nftables.enable ''
+          meta mark & 0xf00 == 0x200 accept comment "cilium l7 proxy"
+        '';
+        extraInputRules = lib.mkIf config.networking.nftables.enable ''
           meta mark & 0xf00 == 0x200 accept comment "cilium l7 proxy"
         '';
       })
