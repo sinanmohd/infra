@@ -63,6 +63,8 @@ in
     enableZshIntegration = false;
   };
 
+  networking.nftables.enable = lib.mkDefault true;
+
   zramSwap.enable = true;
   swapDevices = lib.mkDefault [
     {
