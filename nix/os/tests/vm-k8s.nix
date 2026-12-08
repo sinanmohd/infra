@@ -74,7 +74,10 @@ let
       };
       services.kubernetes.kubelet.nodeIp = "${config.networking.primaryIPAddress},${config.networking.primaryIPv6Address}";
 
-      networking.useDHCP = false;
+      networking = {
+        useDHCP = false;
+        nftables.enable = true;
+      };
       systemd.network = {
         enable = true;
         wait-online.enable = false;
@@ -123,6 +126,15 @@ let
     services.kubernetes.roles = [ "node" ];
   };
 
+  # NOTE: a machine outside the cluster, its packets reach the nodes over the
+  # wire. Curls from the nodes are handled by their own cilium and never take
+  # that path
+  client =
+    { pkgs, ... }:
+    {
+      environment.systemPackages = [ pkgs.curl ];
+    };
+
   /**
     Build a vm test that boots a cluster and waits until the control
     plane answers on every master and every node reports Ready. It then
@@ -141,7 +153,9 @@ let
 
       `nodes`
 
-      : The vms of the cluster, masters are named `master<n>`
+      : The vms of the cluster, masters are named `master<n>`. A vm named
+        `client` is not part of the cluster, it reaches the services from
+        outside
 
       `interactiveBootstrap`
 
@@ -224,6 +238,8 @@ let
           start_all()
 
           masters = [machine for machine in machines if machine.name.startswith("master")]
+          cluster = [machine for machine in machines if machine.name != "client"]
+          clients = [machine for machine in machines if machine.name == "client"]
           for master in masters:
               master.wait_for_unit("etcd.service")
           for master in masters:
@@ -231,7 +247,7 @@ let
               master.wait_until_succeeds("kubectl cluster-info")
           master1.wait_until_succeeds("kubectl get --raw /healthz | grep ok")
 
-          for machine in machines:
+          for machine in cluster:
               master1.wait_until_succeeds(f"kubectl get node {machine.name} | grep --word-regexp Ready")
 
 
@@ -301,7 +317,7 @@ let
                   "kubectl --namespace kube-system get pods --selector k8s-app=kube-dns"
                   " --output jsonpath='{.items[*].spec.nodeName}'"
               ).split()
-              if len(machines) == 1:
+              if len(cluster) == 1:
                   assert len(coredns_nodes) == 1, coredns_nodes
               else:
                   assert len(coredns_nodes) == 2 and len(set(coredns_nodes)) == 2, coredns_nodes
@@ -360,8 +376,8 @@ let
               assert ipv4.startswith("192.168.1.")
               assert ${toString loadBalancerRange.first} <= int(ipv4.rsplit(".", 1)[1]) <= ${toString loadBalancerRange.last}
               assert ipv6.startswith("2001:db8:1::")
-              retry(lambda _: l2_lease_holder(master1) in {m.name for m in machines})
-              for machine in machines:
+              retry(lambda _: l2_lease_holder(master1) in {m.name for m in cluster})
+              for machine in cluster + clients:
                   for address in lb_addresses:
                       machine.wait_until_succeeds(f"curl --silent --fail {url(address, 10054)}/health")
 
@@ -416,7 +432,7 @@ let
                   " --for=condition=Programmed --timeout=10s"
               )
               retry(lambda _: len(gateway_ips()) == 2)
-              for machine in machines:
+              for machine in cluster + clients:
                   for address in gateway_ips():
                       machine.wait_until_succeeds(
                           f"curl --silent --fail --max-time 5 --header 'Host: coredns.test' {url(address, 80)}/health"
@@ -429,7 +445,7 @@ let
                   "kubectl --namespace kube-system get service coredns-nodeport"
                   " --output jsonpath='{.spec.ports[0].nodePort}'"
               ).strip()
-              for machine in machines:
+              for machine in cluster:
                   # NOTE: kubelet registers the node with its eth1 addr
                   node_ips = master1.succeed(
                       f"kubectl get node {machine.name} --output"
@@ -453,7 +469,7 @@ let
                   assert isinstance(holder, QemuMachine)
                   holder.crash()
                   survivors = [master for master in masters if master is not holder]
-                  surviving_machines = [machine for machine in machines if machine is not holder]
+                  surviving_machines = [machine for machine in cluster if machine is not holder]
                   surviving_names = {machine.name for machine in surviving_machines}
 
                   for address in ["${k8sApiIpHA}", "[${k8sApiIpv6HA}]"]:
@@ -487,11 +503,14 @@ in
   vm-k8s-1 = mkTest {
     name = "vm-k8s-1";
     interactiveBootstrap = true;
-    nodes.master1 = {
-      imports = [
-        master
-        worker
-      ];
+    nodes = {
+      master1 = {
+        imports = [
+          master
+          worker
+        ];
+      };
+      inherit client;
     };
   };
 
