@@ -1,0 +1,46 @@
+linstorSatelliteConfigurations:
+  - name: nixos
+    podTemplate:
+      spec:
+        # NOTE: pod address changes whenever the pod restarts without hostNetwork
+        hostNetwork: true
+        # NOTE: NixOS handles module loading
+        initContainers:
+          - name: drbd-module-loader
+            $patch: delete
+        volumes:
+          - name: lib-modules
+            $patch: delete
+          - name: usr-src
+            $patch: delete
+  - name: lvm
+    storagePools:
+      - name: lvm-thin
+        lvmThinPool:
+          volumeGroup: vg1
+          thinPool: vg1_thinpool
+      - name: lvm-thick
+        lvmPool:
+          volumeGroup: vg1
+
+storageClasses:
+  - name: linstor-local-thin
+    parameters:
+      linstor.csi.linbit.com/storagePool: lvm-thin
+      linstor.csi.linbit.com/layerList: storage
+  - name: linstor-local-thick
+    parameters:
+      linstor.csi.linbit.com/storagePool: lvm-thick
+      linstor.csi.linbit.com/layerList: storage
+  - name: linstor-r1
+    parameters:
+      linstor.csi.linbit.com/storagePool: lvm-thin
+      linstor.csi.linbit.com/autoPlace: "1"
+  - name: linstor-r2
+    parameters:
+      linstor.csi.linbit.com/storagePool: lvm-thin
+      linstor.csi.linbit.com/autoPlace: "2"
+  - name: linstor-r3
+    parameters:
+      linstor.csi.linbit.com/storagePool: lvm-thin
+      linstor.csi.linbit.com/autoPlace: "3"

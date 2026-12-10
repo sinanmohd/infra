@@ -28,6 +28,9 @@ let
       key = "common.k8s.tests.infra.sinanmohd.com";
       imports = [ self.nixosModules.k8s ];
 
+      # NOTE: the vms share one host disk, don't cortisol spike the disk
+      services.etcd.extraConf.UNSAFE_NO_FSYNC = "true";
+
       sinan.k8s = {
         enable = true;
         openFirewall = true;
@@ -248,7 +251,7 @@ let
           master1.wait_until_succeeds("kubectl get --raw /healthz | grep ok")
 
           for machine in cluster:
-              master1.wait_until_succeeds(f"kubectl get node {machine.name} | grep --word-regexp Ready")
+              master1.wait_until_succeeds(f"kubectl wait --for=condition=Ready node/{machine.name} --timeout=10s")
 
 
           def status_as_admin(cert: str, key: str) -> str:

@@ -1,0 +1,17 @@
+linstorCluster:
+  nfsServer:
+    enabled: false
+  highAvailabilityController:
+    enabled: false
+  affinityController:
+    enabled: false
+
+storageClasses:
+  - name: linstor-local-thin
+    parameters:
+      linstor.csi.linbit.com/storagePool: lvm-thin
+      linstor.csi.linbit.com/layerList: storage
+  - name: linstor-local-thick
+    parameters:
+      linstor.csi.linbit.com/storagePool: lvm-thick
+      linstor.csi.linbit.com/layerList: storage

@@ -5,5 +5,6 @@
     ./modules/k8s.nix
     ./modules/kube-vip.nix
     ./modules/cilium.nix
+    ./modules/linstor.nix
   ];
 }
