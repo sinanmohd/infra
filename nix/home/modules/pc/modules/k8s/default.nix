@@ -44,7 +44,9 @@
       ];
     })
 
+    cilium-cli
     kubectl
+
     kubectl-cnpg
     kubectl-neat
     kubectl-tree
@@ -54,8 +56,7 @@
     kubectl-df-pv
     kubectl-images
     kubectl-gadget
-    # TODO: re-add afer upstream fix, checkPhase failure
-    # kubectl-validate
+    kubectl-validate
     kubectl-graph
     kubectl-view-secret
     kubectl-example
