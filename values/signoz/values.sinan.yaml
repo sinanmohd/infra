@@ -1,3 +1,0 @@
-ingress:
-  enabled: false
-  host: signoz.sinanmohd.com

@@ -1,7 +1,0 @@
-dapr:
-  dapr_scheduler:
-    cluster:
-      storageClassName: ""
-  dapr_placement:
-    volumeclaims:
-      storageClassName: ""

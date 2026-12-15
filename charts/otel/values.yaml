@@ -1,7 +1,0 @@
-exporters:
-  debug: {}
-
-monitoring: {}
-
-opentelemetry-operator:
-  enabled: true

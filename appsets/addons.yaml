@@ -11,6 +11,7 @@ spec:
         elements:
           - name: argocd
             namespace: argocd
+            project: platform
             sources:
               - repoURL: https://argoproj.github.io/argo-helm
                 chart: argo-cd
@@ -23,6 +24,7 @@ spec:
                     - "/values/argocd/secrets.sinan.yaml"
           - name: cert-manager
             namespace: cert-manager
+            project: platform
             sources:
               - repoURL: https://charts.jetstack.io
                 chart: cert-manager
@@ -31,87 +33,45 @@ spec:
                   releaseName: cert-manager
                   valueFiles:
                     - "/values/cert-manager/values.yaml"
-          - name: clickhouse
-            namespace: clickhouse
+          - name: gateway-system
+            namespace: gateway-system
+            project: platform
             sources:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
-                path: "charts/clickhouse"
+                path: "charts/gateway-system"
                 helm:
-                  releaseName: clickhouse
+                  releaseName: gateway-system
                   valueFiles:
-                    - "values.minimal.yaml"
-                    - "/values/clickhouse/values.sinan.yaml"
-                    - "/values/clickhouse/secrets.sinan.yaml"
-          - name: keycloak
-            namespace: keycloak
+                    - "values.cilium.yaml"
+          - name: piraeus-operator
+            namespace: piraeus-datastore
+            project: platform
             sources:
-              - repoURL: "https://github.com/sinanmohd/infra.git"
-                targetRevision: HEAD
-                path: "charts/keycloak"
+              - repoURL: ghcr.io/piraeusdatastore/piraeus-operator
+                chart: piraeus
+                targetRevision: 2.12.1
                 helm:
-                  releaseName: keycloak
+                  releaseName: piraeus-operator
                   valueFiles:
-                    - "/values/keycloak/secrets.sinan.yaml"
-                    - "/values/keycloak/values.sinan.yaml"
-          - name: openebs
-            namespace: openebs
+                    - "/values/piraeus-operator/values.yaml"
+          - name: linstor-cluster
+            namespace: piraeus-datastore
+            project: platform
             sources:
-              - repoURL: "https://github.com/sinanmohd/infra.git"
-                targetRevision: HEAD
-                path: "charts/openebs"
+              - repoURL: https://piraeus.io/helm-charts
+                chart: linstor-cluster
+                targetRevision: 1.3.2
                 helm:
-                  releaseName: openebs
+                  releaseName: linstor-cluster
                   valueFiles:
-                    - "values.minimal.yaml"
-          - name: otel
-            namespace: otel
-            sources:
-              - repoURL: "https://github.com/sinanmohd/infra.git"
-                targetRevision: HEAD
-                path: "charts/otel"
-                helm:
-                  releaseName: otel
-                  valueFiles:
-                    - "/values/otel/values.sinan.yaml"
-                    - "/values/otel/secrets.sinan.yaml"
-          - name: postgres
-            namespace: postgres
-            sources:
-              - repoURL: "https://github.com/sinanmohd/infra.git"
-                targetRevision: HEAD
-                path: "charts/postgres"
-                helm:
-                  releaseName: postgres
-                  valueFiles:
-                    - "values.minimal.yaml"
-                    - "/values/postgres/values.sinan.yaml"
-                    - "/values/postgres/secrets.sinan.yaml"
-          - name: signoz
-            namespace: signoz
-            sources:
-              - repoURL: "https://github.com/sinanmohd/infra.git"
-                targetRevision: HEAD
-                path: "charts/signoz"
-                helm:
-                  releaseName: signoz
-                  valueFiles:
-                    - "/values/signoz/values.sinan.yaml"
-                    - "/values/signoz/secrets.sinan.yaml"
-          - name: valkey-cluster
-            namespace: valkey-cluster
-            sources:
-              - repoURL: "https://github.com/sinanmohd/infra.git"
-                targetRevision: HEAD
-                path: "charts/valkey-cluster"
-                helm:
-                  releaseName: valkey-cluster
-                  valueFiles: []
+                    - "/values/linstor-cluster/values.yaml"
+                    - "/values/linstor-cluster/values.minimal.yaml"
   template:
     metadata:
       name: "{{.name}}"
     spec:
-      project: default
+      project: "{{.project}}"
       destination:
         server: "https://kubernetes.default.svc"
         namespace: "{{.namespace}}"

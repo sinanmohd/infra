@@ -117,6 +117,34 @@ repoServer:
           name: gitops-tools
 
 extraObjects:
+  project-platform:
+    apiVersion: argoproj.io/v1alpha1
+    kind: AppProject
+    metadata:
+      name: platform
+    spec:
+      clusterResourceWhitelist:
+        - group: "*"
+          kind: "*"
+      destinations:
+        - namespace: "*"
+          server: "https://kubernetes.default.svc"
+      sourceRepos:
+        - "*"
+  project-apps:
+    apiVersion: argoproj.io/v1alpha1
+    kind: AppProject
+    metadata:
+      name: apps
+    spec:
+      clusterResourceWhitelist:
+        - group: "*"
+          kind: "*"
+      destinations:
+        - namespace: "*"
+          server: "https://kubernetes.default.svc"
+      sourceRepos:
+        - "*"
   helm-secrets-private-keys:
     apiVersion: v1
     kind: Secret
