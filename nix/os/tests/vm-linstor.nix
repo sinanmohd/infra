@@ -22,6 +22,7 @@ let
       kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
       libSinan = inputsSinan.self.lib { inherit pkgs; };
 
+      # renovate: datasource=docker depName=ghcr.io/piraeusdatastore/piraeus-operator/piraeus
       operatorVersion = "2.12.1";
       operatorChart = kubelib.downloadHelmChart {
         repo = "oci://ghcr.io/piraeusdatastore/piraeus-operator";
@@ -32,6 +33,7 @@ let
       clusterChart = kubelib.downloadHelmChart {
         repo = "https://piraeus.io/helm-charts";
         chart = "linstor-cluster";
+        # renovate: datasource=helm depName=linstor-cluster registryUrl=https://piraeus.io/helm-charts
         version = "1.3.2";
         chartHash = "sha256-EoJ0xZYOcIeM9TU4g8plUwrvxP3aewfiynQ2/7djXco=";
       };

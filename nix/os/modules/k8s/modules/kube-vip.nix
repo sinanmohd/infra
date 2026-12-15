@@ -94,6 +94,7 @@ in
         chart = kubelib.downloadHelmChart {
           repo = "https://kube-vip.github.io/helm-charts";
           chart = "kube-vip";
+          # renovate: datasource=helm depName=kube-vip registryUrl=https://kube-vip.github.io/helm-charts
           version = "0.11.2";
           chartHash = "sha256-ZGRBTyhoRAzCUMABF/EB5Zuxwf7FNwoNGp+cFOxwrb0=";
         };

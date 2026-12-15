@@ -203,6 +203,7 @@ let
                 sinan.k8s.bootstrap.charts = {
                   cert-manager = {
                     repo = "https://charts.jetstack.io";
+                    # renovate: datasource=helm depName=cert-manager registryUrl=https://charts.jetstack.io
                     version = "v1.21.3";
                     valuesFiles = [
                       ../../../values/cert-manager/values.yaml
@@ -211,6 +212,7 @@ let
                   argocd = {
                     repo = "https://argoproj.github.io/argo-helm";
                     chart = "argo-cd";
+                    # renovate: datasource=helm depName=argo-cd registryUrl=https://argoproj.github.io/argo-helm
                     version = "10.20.4";
                     dependsOn = [
                       "cert-manager"

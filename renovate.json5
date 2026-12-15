@@ -1,0 +1,53 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended"],
+  // NOTE: the preset ignores every tests dirs, including nix/os/tests
+  ignorePaths: [],
+  nix: { enabled: true },
+  lockFileMaintenance: { enabled: true },
+  customManagers: [
+    {
+      // NOTE: matches a comment and the first quoted string on the line below
+      // it, the fields in brackets are optional:
+      //
+      //   # renovate: datasource=D depName=N [packageName=P] [registryUrl=U] [extractVersion=E]
+      //   version = "1.2.3";
+      customType: "regex",
+      managerFilePatterns: ["nix/**/*.nix", "values/**/*.yaml"],
+      matchStrings: [
+        '# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: registryUrl=(?<registryUrl>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\n[^\\n]*?"(?<currentValue>[^"]+)"',
+      ],
+    },
+    {
+      // NOTE: helm charts in the argocd applicationset, from a helm repo or,
+      // when the repoURL has no scheme, from an oci registry:
+      //
+      //   repoURL: https://charts.jetstack.io
+      //   chart: cert-manager
+      //   targetRevision: v1.21.3
+      //
+      //   repoURL: ghcr.io/piraeusdatastore/piraeus-operator
+      //   chart: piraeus
+      //   targetRevision: 2.12.1
+      customType: "regex",
+      managerFilePatterns: ["appsets/*.yaml"],
+      matchStrings: [
+        "repoURL: (?<registryUrl>https://\\S+)\\s+chart: (?<chart>\\S+)\\s+targetRevision: (?<currentValue>\\S+)",
+        'repoURL: (?<registry>[^\\s:"]+)\\s+chart: (?<chart>\\S+)\\s+targetRevision: (?<currentValue>\\S+)',
+      ],
+      datasourceTemplate: "{{#if registryUrl}}helm{{else}}docker{{/if}}",
+      depNameTemplate: "{{#if registry}}{{{registry}}}/{{/if}}{{{chart}}}",
+    },
+    {
+      // NOTE: github flake inputs pinned to a release tag:
+      //
+      //   url = "github:nix-community/lanzaboote/v1.2.0";
+      customType: "regex",
+      managerFilePatterns: ["flake.nix"],
+      matchStrings: [
+        'github:(?<depName>[^/"]+/[^/"]+)/(?<currentValue>v\\d[^"]*)"',
+      ],
+      datasourceTemplate: "github-tags",
+    },
+  ],
+}
