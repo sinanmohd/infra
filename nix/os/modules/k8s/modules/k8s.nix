@@ -16,7 +16,7 @@ let
   gatewayApiVersion = "v1.7.0";
   gatewayApiCrds = pkgs.fetchurl {
     url = "https://github.com/kubernetes-sigs/gateway-api/releases/download/${gatewayApiVersion}/standard-install.yaml";
-    hash = "sha256-NWwrjihqlk3CCZVDVlmtEJU4YymXR5OvELv+Pv+Xf+U=";
+    hash = "sha256-TiYCxMvhr7w5TYb0rGUi4aUmOwETO7oeQKbRpUnnU6E=";
   };
 
   k8sCa = config.sinan.certToolkit.cas.kubernetes;
