@@ -38,7 +38,7 @@ in
           (oldAttrs: rec {
             pname = "zendrite";
             # renovate: datasource=git-tags depName=zendrite packageName=https://codefloe.com/pat-s/zendrite.git extractVersion=^v(?<version>.+)$
-            version = "3.6.0";
+            version = "4.0.0";
 
             src = pkgs.fetchgit {
               url = "https://codefloe.com/pat-s/zendrite.git";
