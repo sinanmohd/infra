@@ -38,6 +38,9 @@ let
         "192.168.43.0/24" = [
           "tag:internal"
         ];
+        "2001:470:ee65:ffff::/112" = [
+          "tag:internal"
+        ];
         "192.168.38.0/24" = [
           "tag:internal"
         ];
@@ -182,7 +185,7 @@ in
       extraUpFlags = [
         "--login-server=${url}"
         "--advertise-exit-node"
-        "--advertise-routes=192.168.43.0/24,192.168.38.0/24"
+        "--advertise-routes=192.168.43.0/24,2001:470:ee65:ffff::/112,192.168.38.0/24"
         "--advertise-tags=tag:internal"
       ];
     };

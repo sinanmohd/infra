@@ -1,7 +1,8 @@
-{ ... }:
+{ config, ... }:
 let
   lanInterface = "lan";
   lanHost = "192.168.43.1";
+  lanHost6 = "fd12:b0d8:43::1";
 in
 {
   imports = [
@@ -10,13 +11,25 @@ in
 
   sinan.k8s = {
     enable = true;
-    cilium.loadBalancer = {
-      interface = lanInterface;
-      # NOTE: dhcp stops at .191, see router.nix
-      blocks = [
-        {
-          cidr = "192.168.43.192/26";
-        }
+    ipv6.enable = true;
+    cilium = {
+      loadBalancer = {
+        interface = lanInterface;
+        # NOTE: dhcp stops at .191, see router.nix
+        blocks = [
+          {
+            cidr = "192.168.43.192/26";
+          }
+          {
+            cidr = "2001:470:ee65:ffff::/112";
+          }
+        ];
+      };
+      # NOTE: [AGENT]: the subnet router hands LoadBalancer traffic in on
+      # tailscale0, only cilium's ebpf there turns the ip into a pod
+      values.devices = [
+        lanInterface
+        config.services.tailscale.interfaceName
       ];
     };
   };
@@ -27,6 +40,6 @@ in
       "node"
     ];
     apiserver.advertiseAddress = lanHost;
-    kubelet.nodeIp = lanHost;
+    kubelet.nodeIp = "${lanHost},${lanHost6}";
   };
 }

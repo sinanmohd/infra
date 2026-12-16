@@ -10,6 +10,8 @@ let
   lanBridgeInterface = "lan";
   lanPrefix = 24;
   lanHost = "192.168.43.1";
+  lanHost6 = "fd12:b0d8:43::1";
+  lanPrefix6 = 64;
 
   # lanWapMac = "40:86:cb:d7:40:49";
   # lanWapIp = "192.168.43.2";
@@ -34,7 +36,10 @@ in
         matchConfig.Name = lanBridgeInterface;
         linkConfig.RequiredForOnline = "routable";
         networkConfig = {
-          Address = "${lanHost}/${toString lanPrefix}";
+          Address = [
+            "${lanHost}/${toString lanPrefix}"
+            "${lanHost6}/${toString lanPrefix6}"
+          ];
           DHCPServer = true;
           IPv6Forwarding = true;
           IPv4Forwarding = true;
