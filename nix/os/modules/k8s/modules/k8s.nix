@@ -13,7 +13,7 @@ let
   libSinan = inputsSinan.self.lib { inherit pkgs; };
 
   # renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
-  gatewayApiVersion = "v1.6.3";
+  gatewayApiVersion = "v1.7.0";
   gatewayApiCrds = pkgs.fetchurl {
     url = "https://github.com/kubernetes-sigs/gateway-api/releases/download/${gatewayApiVersion}/standard-install.yaml";
     hash = "sha256-NWwrjihqlk3CCZVDVlmtEJU4YymXR5OvELv+Pv+Xf+U=";
