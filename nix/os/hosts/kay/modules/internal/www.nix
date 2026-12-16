@@ -8,7 +8,6 @@
 
 let
   domain = config.global.userdata.domain;
-  storage = "/hdd/users/sftp/shr";
 in
 {
   security.acme.certs.${domain}.postRun = "systemctl reload nginx.service";
@@ -20,26 +19,11 @@ in
     allowedUDPPorts = [ 443 ];
   };
 
-  services.prometheus.exporters = {
-    nginxlog = {
-      enable = true;
-      listenAddress = "127.0.0.1";
-    };
-    nginx = {
-      enable = true;
-      listenAddress = "127.0.0.1";
-    };
-  };
-
   services.nginx = {
     enable = true;
-    statusPage = true;
     enableQuicBPF = true;
 
     recommendedTlsSettings = true;
-    # breaks home-assistant proxy for some reason
-    # only the first request goes through, then site hangs
-    # recommendedZstdSettings = true;
     recommendedOptimisation = true;
     recommendedGzipSettings = true;
     recommendedProxySettings = true;
@@ -104,48 +88,12 @@ in
           };
         };
 
-        "${config.services.grafana.settings.server.domain}" = defaultOpts // {
-          extraConfig = ''
-            proxy_buffering off;
-            proxy_request_buffering off;
-            client_max_body_size 0;
-          '';
-
-          locations."/" = {
-            proxyWebsockets = true;
-            proxyPass = "http://${config.services.grafana.settings.server.http_addr}:${builtins.toString config.services.grafana.settings.server.http_port}";
-          };
-        };
-
         "www.${domain}" = defaultOpts // {
           extraConfig = ''
             ssl_early_data on;
           '';
 
           root = inputsSinan.website.packages.${pkgs.stdenv.hostPlatform.system}.website + "/share/www";
-        };
-
-        "bin.${domain}" = defaultOpts // {
-          extraConfig = ''
-            ssl_early_data on;
-          '';
-          root = "${storage}/bin";
-          locations."= /".return = "307 https://www.${domain}";
-        };
-
-        "static.${domain}" = defaultOpts // {
-          extraConfig = ''
-            ssl_early_data on;
-          '';
-          root = "${storage}/static";
-          locations."= /".return = "301 https://www.${domain}";
-        };
-
-        "home.${domain}" = defaultOpts // {
-          locations."/" = {
-            proxyWebsockets = true;
-            proxyPass = "http://127.0.0.1:${builtins.toString config.services.home-assistant.config.http.server_port}";
-          };
         };
 
         "stalwart.${domain}" = defaultOpts // {
@@ -159,27 +107,6 @@ in
           locations."/" = {
             proxyWebsockets = true;
             proxyPass = "http://127.0.0.1:${toString config.services.vaultwarden.config.ROCKET_PORT}";
-          };
-        };
-
-        "s3.${domain}" = defaultOpts // {
-          extraConfig = ''
-            # Allow special characters in headers
-            ignore_invalid_headers off;
-            # Allow any size file to be uploaded.
-            # Set to a value such as 1000m; to restrict file size to a specific value
-            client_max_body_size 0;
-            # Disable buffering
-            proxy_buffering off;
-            proxy_request_buffering off;
-          '';
-          locations."/" = {
-            proxyWebsockets = true;
-            proxyPass = "http://127.0.0.1:9000";
-            extraConfig = ''
-              proxy_connect_timeout 300;
-              chunked_transfer_encoding off;
-            '';
           };
         };
 
@@ -231,52 +158,6 @@ in
             proxy_request_buffering off;
             client_max_body_size 0;
           '';
-        };
-
-        "nixbin.${domain}" = defaultOpts // {
-          extraConfig = ''
-            proxy_buffering off;
-            proxy_request_buffering off;
-            client_max_body_size 0;
-          '';
-
-          locations = {
-            "= /files".return = "301 https://nixbin.${domain}/files/";
-            "/files/" = {
-              alias = "/nix/store/";
-              extraConfig = "autoindex on;";
-            };
-
-            "= /" = {
-              extraConfig = ''
-                add_header Content-Type text/html;
-                add_header Alt-Svc 'h3=":443"; ma=2592000; persist=1';
-              '';
-              return = ''
-                200
-                              '<!DOCTYPE html>
-                              <html lang="en">
-                                <head>
-                                  <meta charset="UTF-8">
-                                  <title>Nix Cache</title>
-                                </head>
-                                <body>
-                                  <center>
-                                    <h1 style="font-size: 8em">
-                                      ❄️ Nix Cache
-                                    </h1>
-                                    <p style="font-weight: bold">
-                                      Public Key: nixbin.sinanmohd.com:dXV3KDPVrm+cGJ2M1ZmTeQJqFGaEapqiVoWHgYDh03k=
-                                    </p>
-                                  </center>
-                                </body>
-                              </html>'
-              '';
-            };
-
-            "/".proxyPass =
-              "http://${config.services.nix-serve.bindAddress}:${toString config.services.nix-serve.port}";
-          };
         };
       };
   };

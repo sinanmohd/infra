@@ -15,16 +15,11 @@ in
     ./modules/network/hurricane
     ./modules/network/router.nix
 
-    ./modules/observability
-
     ./modules/internal/www.nix
     ./modules/internal/acme.nix
     ./modules/internal/postgresql.nix
 
-    ./modules/services/sftp.nix
     ./modules/services/mail
-    ./modules/services/home-assistant.nix
-    ./modules/services/nix-cache
     ./modules/services/immich.nix
     ./modules/services/matrix
     ./modules/services/vaultwarden

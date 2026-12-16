@@ -23,9 +23,4 @@
       max_connections = 512;
     };
   };
-
-  services.prometheus.exporters.postgres = {
-    enable = true;
-    listenAddress = "127.0.0.1";
-  };
 }

@@ -2,7 +2,7 @@ $ORIGIN sinanmohd.com.
 $TTL 2d
 
 @	IN	SOA	ns1	hostmaster (
-			2026020900 ; serial
+			2026121600 ; serial
 			2h         ; refresh
 			5m         ; retry
 			1d         ; expire
@@ -39,17 +39,9 @@ _mta-sts     IN	TXT	"v=STSv1; id=2024022500"
 _smtp._tls   IN	TXT	"v=TLSRPTv1; rua=mailto:reports@sinanmohd.com"
 
 www	 	IN	CNAME	@
-git	 	IN	CNAME	@
-bin	 	IN	CNAME	@
-static	 	IN	CNAME	@
-home	 	IN	CNAME	@
-nixbin	 	IN	CNAME	@
 immich	 	IN	CNAME	@
-sliding	 	IN	CNAME	@
-grafana	 	IN	CNAME	@
 stalwart 	IN	CNAME	@
 minio	 	IN	CNAME	@
-s3	 	IN	CNAME	@
 headscale	IN	CNAME	@
 vaultwarden	IN	CNAME	@
 
