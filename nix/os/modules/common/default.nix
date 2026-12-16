@@ -65,14 +65,6 @@ in
 
   networking.nftables.enable = lib.mkDefault true;
 
-  zramSwap.enable = true;
-  swapDevices = lib.mkDefault [
-    {
-      device = "/swapfile";
-      size = 2048; # 2GB
-    }
-  ];
-
   boot = {
     loader.timeout = 0;
     tmp.cleanOnBoot = true;

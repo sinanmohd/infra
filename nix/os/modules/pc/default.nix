@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
@@ -19,6 +20,14 @@ in
   home-manager.users.${user}.imports = [
     ../../../home/modules/common
     ../../../home/modules/pc
+  ];
+
+  zramSwap.enable = true;
+  swapDevices = lib.mkDefault [
+    {
+      device = "/swapfile";
+      size = 2048; # 2GB
+    }
   ];
 
   boot = {
