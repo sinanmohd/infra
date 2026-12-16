@@ -71,7 +71,7 @@ repoServer:
           value: "4.7.11"
         - name: KUBECTL_VERSION
           # renovate: datasource=github-releases depName=kubernetes/kubernetes extractVersion=^v(?<version>.+)$
-          value: "1.37.4"
+          value: "1.38.0"
         - name: VALS_VERSION
           # renovate: datasource=github-releases depName=helmfile/vals extractVersion=^v(?<version>.+)$
           value: "0.53.0"
