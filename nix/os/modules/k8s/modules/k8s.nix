@@ -235,6 +235,23 @@ in
         apiserver. The default is a single member on this master.
       '';
     };
+
+    seedImages = lib.mkOption {
+      type = lib.types.listOf lib.types.package;
+      default = [ ];
+      description = ''
+        Container image tarballs, plain or gzipped, imported into containerd
+        before the kubelet starts so the node never pulls them. Unlike
+        `services.kubernetes.kubelet.seedDockerImages` they are imported as
+        many at once as the host has cores. Every image is tried even when
+        one fails, the log names each failed image and the kubelet does not
+        start until all of them are in. Each imported image is labeled with
+        its tarball, a tarball whose images are already labeled with it is
+        skipped. The images of
+        `services.kubernetes.kubelet.seedDockerImages` are seeded through
+        this option instead of by the kubelet.
+      '';
+    };
   };
 
   # NOTE: upstream addonManager.addons uses shallow-merged attrs
@@ -253,6 +270,10 @@ in
         }
       else
         addons;
+  };
+
+  options.services.kubernetes.kubelet.seedDockerImages = lib.mkOption {
+    apply = images: if cfg.enable then [ ] else images;
   };
 
   config = lib.mkIf cfg.enable {
@@ -589,6 +610,44 @@ in
       peerKeyFile = lib.mkDefault etcdCa.leaves.server.keyPath;
       peerTrustedCaFile = lib.mkDefault etcdCa.root.certPath;
     });
+
+    sinan.k8s.seedImages = lib.concatLists options.services.kubernetes.kubelet.seedDockerImages.definitions;
+
+    systemd.services.kubelet-seed-images = lib.mkIf (k8sCfg.kubelet.enable && cfg.seedImages != [ ]) {
+      description = "Import the container images of sinan.k8s.seedImages";
+      requires = [ "containerd.service" ];
+      after = [ "containerd.service" ];
+      requiredBy = [ "kubelet.service" ];
+      before = [ "kubelet.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script =
+        let
+          ctr = "${lib.getExe' pkgs.containerd "ctr"} --namespace k8s.io";
+          label = "sinan.k8s.seed-image";
+          seedImage = pkgs.writers.writeDash "seed-image" ''
+            # NOTE: the label names a nix store path as tarball, so a
+            # tag that now points to another image is imported again
+            imported=$(${ctr} images list --quiet 'labels."${label}"=="'"$1"'"') || exit 1
+            if [ -n "$imported" ]; then
+              echo "skipped $1, already imported"
+              exit 0
+            fi
+
+            if ! ${ctr} images import --label "${label}=$1" "$1" >/dev/null; then
+              echo "failed to import $1" >&2
+              exit 1
+            fi
+            echo "imported $1"
+          '';
+        in
+        ''
+          printf '%s\n' ${lib.escapeShellArgs cfg.seedImages} |
+            xargs --max-procs="$(nproc)" --max-args=1 ${seedImage}
+        '';
+    };
 
     # NOTE: UPSTREAM: etcd is Type=notify, wait for it
     systemd.services.kube-apiserver =

@@ -230,6 +230,8 @@ in
       }
     ];
 
+    sinan.k8s.seedImages = lib.attrValues images;
+
     services.kubernetes = {
       addonManager = {
         bootstrapAddons = lib.mkMerge [
@@ -316,7 +318,6 @@ in
       apiserver.allowPrivileged = true;
 
       kubelet = lib.mkIf k8sCfg.kubelet.enable {
-        seedDockerImages = lib.attrValues images;
         cni = {
           packages = [ ciliumCni ];
           config = [

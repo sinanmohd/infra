@@ -86,6 +86,8 @@ in
     })
 
     (lib.mkIf (config.sinan.k8s.enable && cfg.enable) {
+      sinan.k8s.seedImages = [ kubeVipImage ];
+
       # NOTE: applied as cluster admin, the chart holds ClusterRoles the addon
       # manager may not grant
       services.kubernetes.addonManager.bootstrapAddons = libSinan.mkChartAddons {
@@ -137,7 +139,6 @@ in
         apiserver.extraSANs = lib.mkIf isMaster (lib.splitString "," addresses);
 
         kubelet = lib.mkIf k8sCfg.kubelet.enable {
-          seedDockerImages = [ kubeVipImage ];
           extraOpts = lib.mkIf isMaster "--node-labels=${kubeVipControlPlaneLabel}=true";
         };
 

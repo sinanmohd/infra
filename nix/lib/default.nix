@@ -196,8 +196,8 @@ in
 
   /**
     Pull an OCI image pinned by digest, for the architecture of the host
-    it is built for. Meant for `services.kubernetes.kubelet.seedDockerImages`,
-    so nodes never pull it and VM tests work offline.
+    it is built for. Meant for `sinan.k8s.seedImages`, so nodes never pull
+    it and VM tests work offline.
 
     # Inputs
 
