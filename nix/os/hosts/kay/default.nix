@@ -15,6 +15,8 @@ in
     ./modules/network/hurricane
     ./modules/network/router.nix
 
+    ./modules/k8s.nix
+
     ./modules/internal/www.nix
     ./modules/internal/acme.nix
     ./modules/internal/postgresql.nix

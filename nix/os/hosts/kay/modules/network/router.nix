@@ -41,6 +41,8 @@ in
         };
         dhcpServerConfig = {
           PoolOffset = 100;
+          # NOTE: stop at .191, cilium owns .192/26 for LoadBalancers
+          PoolSize = 92;
           DNS = "_server_address";
         };
       };
