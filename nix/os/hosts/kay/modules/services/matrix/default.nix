@@ -38,12 +38,12 @@ in
           (oldAttrs: rec {
             pname = "zendrite";
             # renovate: datasource=git-tags depName=zendrite packageName=https://codefloe.com/pat-s/zendrite.git extractVersion=^v(?<version>.+)$
-            version = "3.6.0";
+            version = "4.0.0";
 
             src = pkgs.fetchgit {
               url = "https://codefloe.com/pat-s/zendrite.git";
               rev = "refs/tags/v${version}";
-              hash = "sha256-KKz37VWn1pSYi9Fcy/SzxBv94re3I7ze7Bp9AAxkdzg=";
+              hash = "sha256-MHkrdPH45x8Ekpi4vA+KYuW/AtVUChMoNE8x6pqfrN8=";
             };
 
             subPackages = [
@@ -60,7 +60,7 @@ in
               # "cmd/dendrite-upgrade-tests"
             ];
 
-            vendorHash = "sha256-NLEmUNeeurH7MVJ4Zzm38dMeSxMd8IG8h6a34RqAJJo=";
+            vendorHash = "sha256-HkZyO5GSGuwnpD49Ibdq6AXG1APWxU8gpec5mF725nY=";
 
             meta = {
               homepage = " https://zendrite.pat-s.me";
