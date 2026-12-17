@@ -69,12 +69,4 @@ in
     loader.timeout = 0;
     tmp.cleanOnBoot = true;
   };
-
-  services.udev.extraRules =
-    let
-      cmd = "${pkgs.systemd}/bin/systemctl hibernate";
-    in
-    ''
-      SUBSYSTEM=="power_supply", ATTR{status}=="Discharging", ATTR{capacity}=="[0-5]", RUN+="${cmd}"
-    '';
 }

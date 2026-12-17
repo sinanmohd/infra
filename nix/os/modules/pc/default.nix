@@ -35,10 +35,20 @@ in
     kernelPackages = pkgs.linuxPackages_latest;
   };
 
-  services.pipewire = {
-    enable = true;
-    pulse.enable = true;
-    alsa.enable = true;
+  services = {
+    udev.extraRules =
+      let
+        cmd = "${pkgs.systemd}/bin/systemctl hibernate";
+      in
+      ''
+        SUBSYSTEM=="power_supply", ATTR{status}=="Discharging", ATTR{capacity}=="[0-5]", RUN+="${cmd}"
+      '';
+
+    pipewire = {
+      enable = true;
+      pulse.enable = true;
+      alsa.enable = true;
+    };
   };
 
   documentation.dev.enable = true;
