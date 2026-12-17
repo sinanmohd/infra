@@ -223,6 +223,7 @@
       nixosConfigurations = lib.genAttrs [
         "cez"
         "kay"
+        "ovy"
       ] (host: makeNixosConfigs host "x86_64-linux");
 
       homeModules = lib.genAttrs [
