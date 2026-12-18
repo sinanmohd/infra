@@ -9,6 +9,8 @@ in
     ../../../modules/k8s
   ];
 
+  sinan.certToolkit.dir = "nix/os/hosts/kay/certs";
+
   sinan.k8s = {
     enable = true;
     ipv6.enable = true;
