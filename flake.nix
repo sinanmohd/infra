@@ -90,36 +90,6 @@
         bootvine.nixosModules.default
       ];
 
-      makeNixosModules = moduleName: {
-        imports = nixosImports ++ [
-          ./nix/os/modules/${moduleName}
-        ];
-      };
-      makeNixosConfigs =
-        host: system:
-        lib.nixosSystem {
-          inherit system;
-          modules = nixosImports ++ [
-            ./nix/os/hosts/${host}
-          ];
-        };
-
-      makeHomeModules = moduleName: {
-        imports = [
-          inputsModule
-          ./nix/home/modules/${moduleName}
-        ];
-      };
-      makeHomeConfigs =
-        host: system:
-        home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.${system};
-          modules = [
-            inputsModule
-            ./nix/home/hosts/${host}
-          ];
-        };
-
       forSystem =
         f: system:
         f {
@@ -212,28 +182,68 @@
         }
       );
 
-      nixosModules = lib.genAttrs [
-        "common"
-        "server"
-        "pc"
-        "wayland"
-        "network"
-        "k8s"
-      ] makeNixosModules;
-      nixosConfigurations = lib.genAttrs [
-        "cez"
-        "kay"
-        "ovy"
-      ] (host: makeNixosConfigs host "x86_64-linux");
+      nixosModules =
+        let
+          makeNixosModules = moduleName: {
+            imports = nixosImports ++ [
+              ./nix/os/modules/${moduleName}
+            ];
+          };
+        in
+        lib.genAttrs [
+          "common"
+          "server"
+          "pc"
+          "wayland"
+          "network"
+          "k8s"
+        ] makeNixosModules;
+      nixosConfigurations =
+        let
+          makeNixosConfigs =
+            host: system:
+            lib.nixosSystem {
+              inherit system;
+              modules = nixosImports ++ [
+                ./nix/os/hosts/${host}
+              ];
+            };
+        in
+        lib.genAttrs [
+          "cez"
+          "kay"
+          "ovy"
+        ] (host: makeNixosConfigs host "x86_64-linux");
 
-      homeModules = lib.genAttrs [
-        "common"
-        "wayland"
-        "pc"
-      ] makeHomeModules;
-      homeConfigurations = lib.genAttrs [
-        "cez"
-      ] (host: makeHomeConfigs host "x86_64-linux");
+      homeModules =
+        let
+          makeHomeModules = moduleName: {
+            imports = [
+              inputsModule
+              ./nix/home/modules/${moduleName}
+            ];
+          };
+        in
+        lib.genAttrs [
+          "common"
+          "wayland"
+          "pc"
+        ] makeHomeModules;
+      homeConfigurations =
+        let
+          makeHomeConfigs =
+            host: system:
+            home-manager.lib.homeManagerConfiguration {
+              pkgs = nixpkgs.legacyPackages.${system};
+              modules = [
+                inputsModule
+                ./nix/home/hosts/${host}
+              ];
+            };
+        in
+        lib.genAttrs [
+          "cez"
+        ] (host: makeHomeConfigs host "x86_64-linux");
 
       deploy =
         let
