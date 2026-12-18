@@ -197,7 +197,7 @@ writeShellApplication {
         (lib.concatMap (
           ca:
           map (leaf: {
-            name = leaf.id;
+            name = leaf.relativeSopsKeyPath;
             value = mkLeafScript ca.root leaf;
           }) (lib.attrValues ca.leaves)
         ))
