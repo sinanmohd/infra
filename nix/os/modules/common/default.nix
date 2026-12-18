@@ -69,4 +69,7 @@ in
     loader.timeout = 0;
     tmp.cleanOnBoot = true;
   };
+
+  #NOTE: uses dhcpcd but we use networkd
+  hardware.facter.detected.dhcp.enable = false;
 }
