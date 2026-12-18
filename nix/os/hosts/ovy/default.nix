@@ -7,5 +7,6 @@
     ../../modules/common
   ];
 
+  networking.hostName = "ovy";
   hardware.facter.reportPath = ./facter.json;
 }
