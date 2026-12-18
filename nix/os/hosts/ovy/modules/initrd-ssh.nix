@@ -8,7 +8,10 @@ in
       enable = true;
       ssh = {
         enable = true;
-        authorizedKeys = config.users.users.${user}.openssh.authorizedKeys.keys;
+        # NOTE: go straight to the luks prompt on login
+        authorizedKeys = map (
+          key: ''command="systemctl default" ${key}''
+        ) config.users.users.${user}.openssh.authorizedKeys.keys;
         # NOTE: clients complain about the initrd host key if we use 22
         port = 2222;
         # NOTE: must be exist before build, pass it to nixos-anywhere with
