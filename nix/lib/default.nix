@@ -343,9 +343,12 @@ in
     ];
 
   /**
-    Build the `recreate-certs` script, which creates the root and leaf
-    certs every host declares with `sinan.certToolkit` and encrypts their
-    keys with sops. It runs from the top of the git repo it is started in
+    Build the `certs-sync` script, which creates the root and leaf certs
+    every host declares with `sinan.certToolkit` that do not exist yet and
+    encrypts their keys with sops. Existing certs are kept, only the
+    recipients of their keys are synced, and certs no host declares
+    anymore are deleted from the cert dirs. It runs from the top of the
+    git repo it is started in
     and takes the recipients from the `.sops.yaml` there, so another flake
     importing `nixosModules.k8s` can create its certs in its own repo.
 
@@ -363,19 +366,19 @@ in
     # Type
 
     ```
-    mkCertsRecreate :: { nixosConfigurations :: { [String] :: AttrSet }; } -> Derivation
+    mkCertsSync :: { nixosConfigurations :: { [String] :: AttrSet }; } -> Derivation
     ```
 
     # Examples
     :::{.example}
-    ## `mkCertsRecreate` usage example
+    ## `mkCertsSync` usage example
 
     ```nix
     # in the outputs of another flake
-    apps.x86_64-linux.certs-recreate = {
+    apps.x86_64-linux.certs-sync = {
       type = "app";
       program = lib.getExe (
-        (sinan.lib { inherit pkgs; }).mkCertsRecreate {
+        (sinan.lib { inherit pkgs; }).mkCertsSync {
           inherit (self) nixosConfigurations;
         }
       );
@@ -384,9 +387,9 @@ in
 
     :::
   */
-  mkCertsRecreate =
+  mkCertsSync =
     { nixosConfigurations }:
-    pkgs.callPackage ../os/modules/k8s/modules/cert-toolkit/recreate.nix {
+    pkgs.callPackage ../os/modules/k8s/modules/cert-toolkit/sync.nix {
       inherit nixosConfigurations;
     };
 }

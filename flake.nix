@@ -170,11 +170,11 @@
       apps = forAllSystems (
         { pkgs, ... }:
         {
-          certs-recreate = {
+          certs-sync = {
             type = "app";
-            meta.description = "Create the root and leaf certs declared with sinan.certToolkit";
+            meta.description = "Create missing and delete stale certs declared with sinan.certToolkit";
             program = lib.getExe (
-              (self.lib { inherit pkgs; }).mkCertsRecreate {
+              (self.lib { inherit pkgs; }).mkCertsSync {
                 inherit (self) nixosConfigurations;
               }
             );
