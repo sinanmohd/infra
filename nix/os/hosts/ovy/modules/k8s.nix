@@ -1,4 +1,6 @@
+{ config, ... }:
 let
+  k8sCfg = config.sinan.k8s;
   wanInterface = "eno1";
   lbInterface = "lb";
   lbHost = "192.168.44.1";
@@ -46,4 +48,20 @@ in
     apiserver.advertiseAddress = lbHost;
     kubelet.nodeIp = "${lbHost},${lbHost6}";
   };
+
+  # NOTE: only pod -> node, single node
+  # - 4240 cilium health, cilium/cilium-agent probes the nodes
+  # - 4244 hubble, hubble-relay/hubble-relay pulls flows from it
+  # - 6443 apiserver, pods dial and cilium translates it to node ip
+  # - 10250 kubelet, metrics-server/metrics-server dials it for metrics
+  networking.firewall.extraInputRules = ''
+    iifname { "lxc*", "cilium_*" } \
+      ip saddr ${k8sCfg.ipv4.podCidr} \
+      tcp dport { 4240, 4244, 6443, 10250 } \
+      accept
+    iifname { "lxc*", "cilium_*" } \
+      ip6 saddr ${k8sCfg.ipv6.podCidr} \
+      tcp dport { 4240, 4244, 6443, 10250 } \
+      accept
+  '';
 }
