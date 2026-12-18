@@ -20,87 +20,64 @@ let
     let
       split = lib.strings.splitString "/" prefix;
     in
-    {
-      address = "${lib.head split}${host}";
-      prefixLength = lib.toInt (lib.last split);
-    };
+    "${lib.head split}${host}/${lib.last split}";
 in
 {
-  networking = {
-    sits.${iface} = {
-      inherit remote;
-      ttl = 225;
-    };
-    interfaces.${iface} = {
-      mtu = 1472; # 1492(ppp0) - 20
-      ipv6.addresses = [
-        {
-          address = clinet;
-          prefixLength = 64;
-        }
+  systemd.network = {
+    config.routeTables.${iface} = 200;
 
+    netdevs."20-${iface}" = {
+      netdevConfig = {
+        Kind = "sit";
+        Name = iface;
+        MTUBytes = 1472; # 1492(ppp0) - 20
+      };
+      tunnelConfig = {
+        Remote = remote;
+        TTL = 225;
+        Independent = true;
+      };
+    };
+
+    networks."40-${iface}" = {
+      matchConfig.Name = iface;
+      networkConfig.Address = [
+        "${clinet}/64"
         (makeAddr prefix64 "1")
         (makeAddr prefix48 "1")
         (makeAddr prefix48 "1337")
       ];
+      routes = [
+        {
+          Gateway = server;
+          Table = iface;
+        }
+      ];
+      routingPolicyRules = [
+        {
+          From = "${clinet}/64";
+          Table = iface;
+        }
+        {
+          From = prefix64;
+          Table = iface;
+        }
+        {
+          From = prefix48;
+          Table = iface;
+        }
+      ];
     };
-
-    iproute2 = {
-      enable = true;
-      rttablesExtraConfig = "200 hurricane";
-    };
-
-    firewall.extraInputRules = ''
-      ip saddr ${remote} meta l4proto ipv6 accept comment "6in4 from ${iface}"
-    '';
   };
+
+  networking.firewall.extraInputRules = ''
+    ip saddr ${remote} meta l4proto ipv6 accept comment "6in4 from ${iface}"
+  '';
 
   sops.secrets = {
     "hurricane/username".sopsFile = ./secrets.yaml;
     "hurricane/update_key".sopsFile = ./secrets.yaml;
     "hurricane/tunnel_id".sopsFile = ./secrets.yaml;
-  };
-
-  systemd.services."network-route-${iface}" = {
-    description = "Routing configuration of ${iface}";
-    wantedBy = [
-      "network-setup.service"
-      "network.target"
-    ];
-    before = [ "network-setup.service" ];
-    bindsTo = [ "network-addresses-hurricane.service" ];
-    after = [
-      "network-pre.target"
-      "network-addresses-hurricane.service"
-    ];
-    # restart rather than stop+start this unit to prevent the
-    # network from dying during switch-to-configuration.
-    stopIfChanged = false;
-
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-    };
-
-    path = [ pkgs.iproute2 ];
-    script = ''
-      echo -n "adding route"
-
-      ip -6 rule add from ${clinet}/64 table hurricane || exit 1
-      ip -6 rule add from ${prefix64} table hurricane || exit 1
-      ip -6 rule add from ${prefix48} table hurricane || exit 1
-
-      ip -6 route add default via ${server} dev hurricane table hurricane || exit 1
-    '';
-    preStop = ''
-      echo -n "deleting route"
-
-      ip -6 route del default via ${server} dev hurricane table hurricane || exit 1
-
-      ip -6 rule del from ${prefix48} table hurricane || exit 1
-      ip -6 rule del from ${prefix64} table hurricane || exit 1
-      ip -6 rule del from ${clinet}/64 table hurricane || exit 1
-    '';
   };
 
   services.pppd.script."01-${iface}" = {
