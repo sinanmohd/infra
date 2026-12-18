@@ -728,6 +728,10 @@ in
       ++ lib.optional k8sCfg.kubelet.enable k8sCfg.kubelet.port
     );
 
+    # NOTE: the upstream kubelet module only sets net.ipv4.ip_forward, pods and
+    # LoadBalancers need it for ipv6 too
+    boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = lib.mkIf cfg.ipv6.enable (lib.mkDefault 1);
+
     # NOTE: kubelet hands /run/systemd/resolve/resolv.conf to coredns,
     # resolved leaves FallbackDNS out of it as soon as any link (tailscale0)
     # has dns of its own, so coredns fails
