@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, ... }:
 let
   user = config.global.userdata.name;
 in
@@ -30,11 +30,7 @@ in
     ../../../home/modules/common
   ];
 
-  networking = {
-    hostName = "kay";
-    # NOTE: the router and hurricane modules add iptables rules
-    nftables.enable = lib.mkForce false;
-  };
+  networking.hostName = "kay";
 
   boot = {
     consoleLogLevel = 3;

@@ -70,15 +70,18 @@ in
         67
       ];
       allowedTCPPorts = [ 53 ];
-      extraCommands = ''
-        iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN \
-            -o ${wanInterface} \
-            -j TCPMSS --clamp-mss-to-pmtu
-      '';
-      extraStopCommands = ''
-        iptables -t mangle -D FORWARD -p tcp --tcp-flags SYN,RST SYN \
-            -o ${wanInterface} \
-            -j TCPMSS --clamp-mss-to-pmtu
+    };
+
+    # NOTE: the nixos firewall has no forward chain unless it filters
+    # forwarded traffic, so the clamp gets a table of its own
+    nftables.tables.mss-clamp = {
+      family = "inet";
+      content = ''
+        chain forward {
+          type filter hook forward priority mangle; policy accept;
+          oifname "${wanInterface}" tcp flags syn / syn,rst \
+            tcp option maxseg size set rt mtu
+        }
       '';
     };
   };

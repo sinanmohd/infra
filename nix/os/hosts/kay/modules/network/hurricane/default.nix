@@ -50,10 +50,9 @@ in
       rttablesExtraConfig = "200 hurricane";
     };
 
-    firewall = {
-      extraCommands = "iptables -A INPUT --proto 41 --source ${remote} --jump ACCEPT";
-      extraStopCommands = "iptables -D INPUT --proto 41 --source ${remote} --jump ACCEPT";
-    };
+    firewall.extraInputRules = ''
+      ip saddr ${remote} meta l4proto ipv6 accept comment "6in4 from ${iface}"
+    '';
   };
 
   sops.secrets = {
