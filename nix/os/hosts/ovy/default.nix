@@ -4,6 +4,7 @@
     ./modules/boot.nix
     ./modules/initrd-ssh.nix
     ./modules/network.nix
+    ../../modules/server
     ../../modules/common
   ];
 
