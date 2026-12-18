@@ -204,7 +204,7 @@ let
                   cert-manager = {
                     repo = "https://charts.jetstack.io";
                     # renovate: datasource=helm depName=cert-manager registryUrl=https://charts.jetstack.io
-                    version = "v1.21.3";
+                    version = "v1.22.0";
                     valuesFiles = [
                       ../../../values/cert-manager/values.yaml
                     ];
