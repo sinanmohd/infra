@@ -235,18 +235,25 @@
         "cez"
       ] (host: makeHomeConfigs host "x86_64-linux");
 
-      deploy = {
-        sshUser = "sinan";
-        user = "root";
-        remoteBuild = true;
-        nodes.kay = {
-          hostname = "kay";
-          profilesOrder = [ "system" ];
-          profiles.system = {
-            path = deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.kay;
+      deploy =
+        let
+          makeDeployNode = host: hostname: {
+            inherit hostname;
+            profilesOrder = [ "system" ];
+            profiles.system = {
+              path = deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.${host};
+            };
+          };
+        in
+        {
+          sshUser = "sinan";
+          user = "root";
+          remoteBuild = true;
+          nodes = lib.mapAttrs makeDeployNode {
+            kay = "kay";
+            ovy = "51.83.237.125";
           };
         };
-      };
 
       checks = forAllSystems (
         { system, pkgs }:
