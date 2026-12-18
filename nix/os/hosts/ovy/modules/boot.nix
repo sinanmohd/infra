@@ -16,7 +16,10 @@ let
     }).config.system.build.installBootLoader;
 in
 {
-  boot.loader.systemd-boot.enable = true;
+  boot = {
+    loader.systemd-boot.enable = true;
+    kernelPackages = pkgs.linuxPackages_latest;
+  };
 
   # HACK: bootctl refuses the ESP on mdraid since it is not a gpt
   # partition, the relax flag skips that check. metadata 1.0 keeps the
