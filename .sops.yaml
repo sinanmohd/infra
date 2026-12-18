@@ -15,6 +15,15 @@ creation_rules:
       - age:
           - *sinan
           - *machine_kay
+  - path_regex: (^|/)nix/os/hosts/ovy/certs/root/[^/]+\.key\.sops$
+    key_groups:
+      - age:
+          - *sinan
+  - path_regex: (^|/)nix/os/hosts/ovy/certs/leaf/[^/]+/[^/]+\.key\.sops$
+    key_groups:
+      - age:
+          - *sinan
+          - *machine_ovy
 
   - path_regex: nix/os/modules/pc/.*
     key_groups:
