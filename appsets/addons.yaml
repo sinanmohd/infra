@@ -104,6 +104,15 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: cloudnative-pg
+            namespace: cnpg-system
+            project: platform
+            sources:
+              - repoURL: https://cloudnative-pg.github.io/charts
+                chart: cloudnative-pg
+                targetRevision: 0.30.0
+                helm:
+                  releaseName: cloudnative-pg
   template:
     metadata:
       name: "{{.name}}"
