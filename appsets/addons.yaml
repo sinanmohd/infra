@@ -54,6 +54,15 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: metrics-server
+            namespace: kube-system
+            project: platform
+            sources:
+              - repoURL: https://kubernetes-sigs.github.io/metrics-server/
+                chart: metrics-server
+                targetRevision: 3.14.0
+                helm:
+                  releaseName: metrics-server
           - name: gateway-system
             namespace: gateway-system
             project: platform
