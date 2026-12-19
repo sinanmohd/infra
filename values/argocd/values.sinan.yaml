@@ -3,3 +3,11 @@ global:
 configs:
   cm:
     url: https://argocd.sinanmohd.com
+server:
+  httproute:
+    enabled: true
+    parentRefs:
+      - name: default
+        namespace: gateway-system
+    hostnames:
+      - argocd.sinanmohd.com

@@ -61,11 +61,21 @@ in
           dependsOn = [
             "cert-manager"
           ];
+          valuesFiles = [
+            ../../../../../values/argocd/values.yaml
+            ../../../../../values/argocd/values.sinan.yaml
+            config.sops.secrets."argocd/values".path
+          ];
         };
       };
     };
 
     certToolkit.dir = "nix/os/hosts/ovy/certs";
+  };
+  sops.secrets."argocd/values" = {
+    sopsFile = ../../../../../values/argocd/secrets.sinan.yaml;
+    format = "yaml";
+    key = "";
   };
 
   services.kubernetes = {
