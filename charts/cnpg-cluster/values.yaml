@@ -1,0 +1,53 @@
+instances: 3
+storageClass: ""
+size: "16Gi"
+
+parameters: {}
+users: {}
+affinity: {}
+
+poolers:
+  pooler-rw:
+    instances: 2
+    type: rw
+    pgbouncer:
+      poolMode: session
+      parameters:
+        max_client_conn: "1000"
+        log_connections: "0"
+        log_disconnections: "0"
+    template:
+      metadata:
+        labels:
+          app: pooler
+      spec:
+        containers: []
+        affinity:
+          podAntiAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                podAffinityTerm:
+                  topologyKey: kubernetes.io/hostname
+                  labelSelector:
+                    matchLabels:
+                      app: pooler
+
+backup:
+  enabled: false
+  create: true
+  schedule: "0 0 2 * * *"
+  retention: "14d"
+  # NOTE: used as instance UID
+  serverName: postgres
+  s3:
+    bucket: ""
+    endpoint: ""
+    region: ""
+    path: "postgres"
+    accessKey: ""
+    secretKey: ""
+  recovery:
+    enabled: false
+    # NOTE: used as instance UID
+    serverName: ""
+    targetTime: ""

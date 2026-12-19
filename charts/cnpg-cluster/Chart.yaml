@@ -1,0 +1,14 @@
+apiVersion: v2
+name: cnpg-cluster
+description: A Helm chart for a CloudNativePG cluster, its poolers, databases and backups
+
+type: application
+
+version: 0.2.1
+
+appVersion: "1.16.0"
+
+maintainers:
+  - name: "sinan"
+    email: "sinan@sinanmohd.com"
+    url: "https://www.sinanmohd.com"
