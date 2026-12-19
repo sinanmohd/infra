@@ -17,6 +17,7 @@ in
     k8s = {
       enable = true;
       ipv6.enable = true;
+      linstor.enable = true;
       cilium = {
         # NOTE: we only have one public ipv4, so ipv4 LoadBalancers live on
         # lb iface and the public ip gets dnat'd to them. ipv6 ones are public
@@ -139,6 +140,7 @@ in
   };
 
   # NOTE: only pod -> node, single node
+  # - 3366(3367 with tls) linstor satellite, linstor-controller/linstor-controller dials it
   # - 4240 cilium health, cilium/cilium-agent probes the nodes
   # - 4244 hubble, hubble-relay/hubble-relay pulls flows from it
   # - 6443 apiserver, pods dial and cilium translates it to node ip
@@ -146,11 +148,11 @@ in
   networking.firewall.extraInputRules = ''
     iifname { "lxc*", "cilium_*" } \
       ip saddr ${k8sCfg.ipv4.podCidr} \
-      tcp dport { 4240, 4244, 6443, 10250 } \
+      tcp dport { 3366, 3367, 4240, 4244, 6443, 10250 } \
       accept
     iifname { "lxc*", "cilium_*" } \
       ip6 saddr ${k8sCfg.ipv6.podCidr} \
-      tcp dport { 4240, 4244, 6443, 10250 } \
+      tcp dport { 3366, 3367, 4240, 4244, 6443, 10250 } \
       accept
   '';
 }
