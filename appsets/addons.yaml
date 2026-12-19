@@ -113,6 +113,14 @@ spec:
                 targetRevision: 0.30.0
                 helm:
                   releaseName: cloudnative-pg
+          - name: keycloak-operator
+            namespace: keycloak-operator
+            project: platform
+            sources:
+              - repoURL: https://github.com/keycloak/keycloak-k8s-resources.git
+                # renovate: datasource=github-tags depName=keycloak/keycloak-k8s-resources
+                targetRevision: "26.8.3"
+                path: kubernetes/cluster-wide
   template:
     metadata:
       name: "{{.name}}"
