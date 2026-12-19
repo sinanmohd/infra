@@ -1,0 +1,38 @@
+gateways:
+  default:
+    spec:
+      listeners:
+        - name: http
+          protocol: HTTP
+          port: 80
+          allowedRoutes:
+            namespaces:
+              from: All
+        - name: https
+          protocol: HTTPS
+          port: 443
+          hostname: "*.sinanmohd.com"
+          tls:
+            mode: Terminate
+            certificateRefs:
+              - name: sinanmohd-com-tls
+          allowedRoutes:
+            namespaces:
+              from: All
+
+extraObjects:
+  sinanmohd-com-tls:
+    apiVersion: cert-manager.io/v1
+    kind: Certificate
+    metadata:
+      name: sinanmohd-com-tls
+    spec:
+      secretName: sinanmohd-com-tls
+      # NOTE: only *.sinanmohd.com and sinanmohd.com can be issued, kay only
+      # takes updates to _acme-challenge.sinanmohd.com. A name like
+      # argocd.sinanmohd.com needs _acme-challenge.argocd, which is not there
+      dnsNames:
+        - "*.sinanmohd.com"
+      issuerRef:
+        kind: ClusterIssuer
+        name: letsencrypt

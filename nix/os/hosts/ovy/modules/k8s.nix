@@ -41,8 +41,12 @@ in
       bootstrap.charts = {
         gateway-system = {
           path = ../../../../../charts/gateway-system;
+          dependsOn = [
+            "cert-manager-resources"
+          ];
           valuesFiles = [
             ../../../../../charts/gateway-system/values.cilium.yaml
+            ../../../../../values/gateway-system/values.sinan.yaml
           ];
         };
         cert-manager = {

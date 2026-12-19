@@ -56,6 +56,7 @@ spec:
                   releaseName: gateway-system
                   valueFiles:
                     - "values.cilium.yaml"
+                    - "/values/gateway-system/values.sinan.yaml"
           - name: piraeus-operator
             namespace: piraeus-datastore
             project: platform
