@@ -1,0 +1,23 @@
+hostname: localhost
+httpRoute:
+  enabled: false
+  parentRefs:
+    - name: default
+      namespace: gateway-system
+
+postgres:
+  host: "pooler-rw.postgres"
+  port: 5432
+  username: "keycloak"
+  password: "keycloak"
+  database: "keycloak"
+
+instances: 2
+username: "admin"
+password: "keycloak"
+
+image: ""
+imagePullSecrets: []
+
+realms: {}
+affinity: {}
