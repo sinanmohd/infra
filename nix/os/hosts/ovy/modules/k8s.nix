@@ -3,8 +3,10 @@ let
   k8sCfg = config.sinan.k8s;
   wanInterface = "eno1";
   lbInterface = "lb";
+  lbPeerInterface = "lb-peer";
   lbHost = "192.168.44.1";
   lbHost6 = "fd12:b0d8:44::1";
+  gatewayHost = "192.168.44.192";
 in
 {
   imports = [
@@ -33,6 +35,7 @@ in
         values.devices = [
           wanInterface
           lbInterface
+          lbPeerInterface
         ];
       };
       bootstrap.charts = {
@@ -72,6 +75,29 @@ in
     ];
     apiserver.advertiseAddress = lbHost;
     kubelet.nodeIp = "${lbHost},${lbHost6}";
+  };
+
+  networking = {
+    nat = {
+      enable = true;
+      externalInterface = wanInterface;
+      forwardPorts = [
+        {
+          sourcePort = 80;
+          destination = "${gatewayHost}:80";
+          proto = "tcp";
+        }
+        {
+          sourcePort = 443;
+          destination = "${gatewayHost}:443";
+          proto = "tcp";
+        }
+      ];
+    };
+    firewall.interfaces.${wanInterface}.allowedTCPPorts = [
+      80
+      443
+    ];
   };
 
   # NOTE: only pod -> node, single node
