@@ -1,0 +1,69 @@
+{{- if $.Values.realms }}
+apiVersion: v1
+kind: Secret
+type: Opaque
+metadata:
+  name: {{ include "keycloak-cluster.fullname" $ }}-config-cli
+stringData:
+  client-id: {{ $.Values.configCli.clientId | quote }}
+  client-secret: {{ required "configCli.clientSecret is required with realms" $.Values.configCli.clientSecret | quote }}
+  {{- range $key, $value := $.Values.realms }}
+  {{ $key }}.yaml: |
+    {{- $value.spec | toYaml | nindent 4 }}
+    {{- if $value.clients }}
+    clients:
+    {{- range $clientName, $clientValue := $value.clients }}
+      - clientId: {{ $clientName | quote }}
+        {{- $clientValue | toYaml | nindent 8 }}
+    {{- end }}
+    {{- end }}
+  {{- end }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # NOTE: [AGENT]: a job's pod template can't change, so a new config
+  # gets a new job
+  name: {{ include "keycloak-cluster.fullname" $ }}-config-cli-{{ dict "realms" $.Values.realms "configCli" $.Values.configCli | toYaml | sha256sum | trunc 8 }}
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: config-cli
+          image: {{ $.Values.configCli.image | quote }}
+          env:
+            - name: KEYCLOAK_URL
+              value: http://{{ include "keycloak-cluster.fullname" $ }}-service:8080
+            - name: KEYCLOAK_GRANTTYPE
+              value: client_credentials
+            - name: KEYCLOAK_CLIENTID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "keycloak-cluster.fullname" $ }}-config-cli
+                  key: client-id
+            - name: KEYCLOAK_CLIENTSECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "keycloak-cluster.fullname" $ }}-config-cli
+                  key: client-secret
+            - name: KEYCLOAK_AVAILABILITYCHECK_ENABLED
+              value: "true"
+            - name: KEYCLOAK_AVAILABILITYCHECK_TIMEOUT
+              value: 300s
+            - name: IMPORT_FILES_LOCATIONS
+              value: /config/*.yaml
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+      volumes:
+        - name: config
+          secret:
+            secretName: {{ include "keycloak-cluster.fullname" $ }}-config-cli
+            items:
+              {{- range $key, $value := $.Values.realms }}
+              - key: {{ $key }}.yaml
+                path: {{ $key }}.yaml
+              {{- end }}
+{{- end }}
