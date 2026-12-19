@@ -1,5 +1,5 @@
 instances: 1
 
 poolers:
-  pooler-rw:
+  pooler:
     instances: 1

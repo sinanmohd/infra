@@ -7,7 +7,7 @@ server:
   httproute:
     enabled: true
     parentRefs:
-      - name: default
+      - name: gateway-system-public
         namespace: gateway-system
     hostnames:
       - argocd.sinanmohd.com

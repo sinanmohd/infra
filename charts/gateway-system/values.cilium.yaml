@@ -1,4 +1,4 @@
 gateways:
-  default:
+  public:
     spec:
       gatewayClassName: cilium

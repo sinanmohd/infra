@@ -1,12 +1,15 @@
+nameOverride: ""
+fullnameOverride: ""
+
 hostname: localhost
 httpRoute:
   enabled: false
   parentRefs:
-    - name: default
+    - name: gateway-system-public
       namespace: gateway-system
 
 postgres:
-  host: "pooler-rw.postgres"
+  host: "cnpg-cluster-pooler.postgres"
   port: 5432
   username: "keycloak"
   password: "keycloak"

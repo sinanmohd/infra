@@ -390,7 +390,7 @@ let
           def gateway_ips() -> list[str]:
               """The addresses of the shared Gateway, empty until it has them"""
               return master1.succeed(
-                  "kubectl --namespace gateway-system get gateway default"
+                  "kubectl --namespace gateway-system get gateway gateway-system-public"
                   " --output jsonpath='{.status.addresses[*].value}'"
               ).split()
 
@@ -409,7 +409,7 @@ let
                           "kind": "HTTPRoute",
                           "metadata": {"name": "coredns-health", "namespace": "gateway-test"},
                           "spec": {
-                              "parentRefs": [{"name": "default", "namespace": "gateway-system"}],
+                              "parentRefs": [{"name": "gateway-system-public", "namespace": "gateway-system"}],
                               "hostnames": ["coredns.test"],
                               "rules": [{"backendRefs": [
                                   {"name": "coredns-health", "namespace": "kube-system", "port": 10054},
@@ -433,7 +433,7 @@ let
               })
               master1.succeed(f"kubectl apply --filename - <<'EOF'\n{manifests}\nEOF")
               master1.wait_until_succeeds(
-                  "kubectl --namespace gateway-system wait gateway default"
+                  "kubectl --namespace gateway-system wait gateway gateway-system-public"
                   " --for=condition=Programmed --timeout=10s"
               )
               retry(lambda _: len(gateway_ips()) == 2)

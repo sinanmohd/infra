@@ -3,12 +3,12 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
-  name: {{ $user | replace "_" "-" }}-{{ . | replace "_" "-" }}
+  name: {{ include "cnpg-cluster.fullname" $ }}-{{ . | replace "_" "-" }}
 spec:
   name: {{ . }}
   owner: {{ $user }}
   cluster:
-    name: postgres
+    name: {{ include "cnpg-cluster.fullname" $ }}
 ---
 {{- end -}}
 {{- end -}}

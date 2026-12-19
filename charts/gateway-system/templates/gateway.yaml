@@ -3,7 +3,7 @@
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
-  {{- $meta := merge (deepCopy ($value.metadata | default dict)) (dict "name" $name) }}
+  {{- $meta := merge (deepCopy ($value.metadata | default dict)) (dict "name" (printf "%s-%s" (include "gateway-system.fullname" $) $name)) }}
   {{- tpl (toYaml $meta) $ | nindent 2 }}
 spec:
   {{- tpl (toYaml $value.spec) $ | nindent 2 }}

@@ -4,17 +4,17 @@ apiVersion: v1
 kind: Secret
 type: Opaque
 metadata:
-  name: postgres-backup
+  name: {{ include "cnpg-cluster.fullname" $ }}-backup
 stringData:
   ACCESS_KEY_ID: {{ required "backup.s3.accessKey is required" $s3.accessKey | quote }}
   ACCESS_SECRET_KEY: {{ required "backup.s3.secretKey is required" $s3.secretKey | quote }}
   ENCRYPTION_PASS: {{ required "backup.s3.encryptionKey is required" $s3.encryptionKey | quote }}
 {{- $stanzas := dict }}
 {{- if .Values.backup.create }}
-{{- $_ := set $stanzas "postgres-backup" .Values.backup.stanza }}
+{{- $_ := set $stanzas (printf "%s-backup" (include "cnpg-cluster.fullname" $)) .Values.backup.stanza }}
 {{- end }}
 {{- if .Values.backup.recovery.enabled }}
-{{- $_ := set $stanzas "postgres-recovery" (required "backup.recovery.stanza is required" .Values.backup.recovery.stanza) }}
+{{- $_ := set $stanzas (printf "%s-recovery" (include "cnpg-cluster.fullname" $)) (required "backup.recovery.stanza is required" .Values.backup.recovery.stanza) }}
 {{- end }}
 {{- range $name, $stanza := $stanzas }}
 ---
@@ -38,14 +38,14 @@ spec:
         cipherConfig:
           type: aes-256-cbc
           encryptionPass:
-            name: postgres-backup
+            name: {{ include "cnpg-cluster.fullname" $ }}-backup
             key: ENCRYPTION_PASS
         secretRef:
           accessKeyId:
-            name: postgres-backup
+            name: {{ include "cnpg-cluster.fullname" $ }}-backup
             key: ACCESS_KEY_ID
           secretAccessKey:
-            name: postgres-backup
+            name: {{ include "cnpg-cluster.fullname" $ }}-backup
             key: ACCESS_SECRET_KEY
 {{- end }}
 {{- if .Values.backup.create }}
@@ -54,13 +54,13 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
-  name: postgres-{{ $type }}
+  name: {{ include "cnpg-cluster.fullname" $ }}-{{ $type }}
 spec:
   schedule: {{ $schedule | quote }}
   backupOwnerReference: self
   immediate: {{ eq $type "full" }}
   cluster:
-    name: postgres
+    name: {{ include "cnpg-cluster.fullname" $ }}
   method: plugin
   pluginConfiguration:
     name: pgbackrest.dalibo.com

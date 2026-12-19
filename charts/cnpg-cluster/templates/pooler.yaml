@@ -2,10 +2,10 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Pooler
 metadata:
-  name: {{ $name | quote }}
+  name: {{ include "cnpg-cluster.fullname" $ }}-{{ $name }}
 spec:
   cluster:
-    name: postgres
-  {{- $spec | toYaml | nindent 2 }}
+    name: {{ include "cnpg-cluster.fullname" $ }}
+  {{- tpl (toYaml $spec) $ | nindent 2 }}
 ---
 {{- end }}

@@ -2,9 +2,9 @@
 apiVersion: k8s.keycloak.org/v2beta1
 kind: KeycloakRealmImport
 metadata:
-  name: {{ $key | quote }}
+  name: {{ include "keycloak-cluster.fullname" $ }}-{{ $key }}
 spec:
-  keycloakCRName: keycloak
+  keycloakCRName: {{ include "keycloak-cluster.fullname" $ }}
 
   realm:
     {{- $value.spec | toYaml | nindent 4 }}

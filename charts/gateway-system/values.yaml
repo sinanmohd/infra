@@ -1,7 +1,10 @@
+nameOverride: ""
+fullnameOverride: ""
+
 gatewayClasses: {}
 
 gateways:
-  default:
+  public:
     spec:
       gatewayClassName: ""
       listeners:

@@ -1,3 +1,6 @@
+nameOverride: ""
+fullnameOverride: ""
+
 instances: 3
 storageClass: ""
 size: "16Gi"
@@ -9,7 +12,7 @@ users: {}
 affinity: {}
 
 poolers:
-  pooler-rw:
+  pooler:
     instances: 2
     type: rw
     pgbouncer:
@@ -19,9 +22,6 @@ poolers:
         log_connections: "0"
         log_disconnections: "0"
     template:
-      metadata:
-        labels:
-          app: pooler
       spec:
         containers: []
         affinity:
@@ -32,7 +32,7 @@ poolers:
                   topologyKey: kubernetes.io/hostname
                   labelSelector:
                     matchLabels:
-                      app: pooler
+                      cnpg.io/poolerName: '{{ include "cnpg-cluster.fullname" . }}-pooler'
 
 backup:
   enabled: false

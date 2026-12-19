@@ -1,7 +1,7 @@
 apiVersion: k8s.keycloak.org/v2beta1
 kind: Keycloak
 metadata:
-  name: keycloak
+  name: {{ include "keycloak-cluster.fullname" $ }}
 spec:
   {{- with $.Values.affinity }}
   scheduling:
@@ -23,14 +23,14 @@ spec:
     port: {{ $.Values.postgres.port }}
     database: {{ $.Values.postgres.database | quote }}
     usernameSecret:
-      name: keycloak-db
+      name: {{ include "keycloak-cluster.fullname" $ }}-db
       key: username
     passwordSecret:
-      name: keycloak-db
+      name: {{ include "keycloak-cluster.fullname" $ }}-db
       key: password
   bootstrapAdmin:
     user:
-      secret: keycloak-admin
+      secret: {{ include "keycloak-cluster.fullname" $ }}-admin
   http:
     httpEnabled: true
   ingress:

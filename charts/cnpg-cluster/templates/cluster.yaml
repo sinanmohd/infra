@@ -1,7 +1,7 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: postgres
+  name: {{ include "cnpg-cluster.fullname" $ }}
 spec:
   instances: {{ .Values.instances }}
   imageName: {{ .Values.imageName | required "imageName is required" | quote }}
@@ -22,7 +22,7 @@ spec:
       enabled: true
       isWALArchiver: true
       parameters:
-        stanzaRef: postgres-backup
+        stanzaRef: {{ include "cnpg-cluster.fullname" $ }}-backup
   {{- end }}
   {{- if .Values.backup.recovery.enabled }}
   {{- if and .Values.backup.create (eq .Values.backup.recovery.stanza .Values.backup.stanza) }}
@@ -40,7 +40,7 @@ spec:
       plugin:
         name: pgbackrest.dalibo.com
         parameters:
-          stanzaRef: postgres-recovery
+          stanzaRef: {{ include "cnpg-cluster.fullname" $ }}-recovery
   {{- end }}
   {{- end }}
   {{- with $.Values.affinity }}
@@ -58,7 +58,7 @@ spec:
       login: true
       superuser: false
       passwordSecret:
-        name: "cnpg-user-{{ $user | replace "_" "-" }}"
+        name: "{{ include "cnpg-cluster.fullname" $ }}-user-{{ $user | replace "_" "-" }}"
       {{- if $value.inRoles }}
       inRoles:
         {{- range $value.inRoles }}
