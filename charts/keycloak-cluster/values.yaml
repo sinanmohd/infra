@@ -16,8 +16,8 @@ postgres:
   database: "keycloak"
 
 instances: 2
-username: "admin"
-password: "keycloak"
+username: ""
+password: ""
 
 image: ""
 imagePullSecrets: []

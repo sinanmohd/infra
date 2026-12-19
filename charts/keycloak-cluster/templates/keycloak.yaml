@@ -28,9 +28,11 @@ spec:
     passwordSecret:
       name: {{ include "keycloak-cluster.fullname" $ }}-db
       key: password
+  {{- if and $.Values.username $.Values.password }}
   bootstrapAdmin:
     user:
       secret: {{ include "keycloak-cluster.fullname" $ }}-admin
+  {{- end }}
   http:
     httpEnabled: true
   ingress:
