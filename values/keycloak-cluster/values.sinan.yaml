@@ -64,6 +64,10 @@ realms:
         serviceAccountsEnabled: true
         standardFlowEnabled: false
         directAccessGrantsEnabled: false
+        defaultClientScopes:
+          - basic
+          - roles
+          - kc-admin-api
       argocd:
         name: Argo CD
         enabled: true
