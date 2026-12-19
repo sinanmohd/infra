@@ -27,15 +27,39 @@ in
     allowedUDPPorts = [ 53 ];
   };
 
-  sops.secrets.dns = {
-    owner = config.systemd.services.knot.serviceConfig.User;
-    group = config.systemd.services.knot.serviceConfig.Group;
-    sopsFile = ./secrets.yaml;
+  sops = {
+    secrets = {
+      tsig-he = {
+        owner = config.systemd.services.knot.serviceConfig.User;
+        group = config.systemd.services.knot.serviceConfig.Group;
+        sopsFile = ./secrets.yaml;
+        key = "dns";
+        restartUnits = [ "knot.service" ];
+      };
+      tsig-k8s-secret = {
+        sopsFile = ../../../../../../values/cert-manager-resources/secrets.sinan.yaml;
+        key = "resources/rfc2136-tsig/stringData/secret";
+      };
+    };
+    templates.tsig-k8s = {
+      owner = config.systemd.services.knot.serviceConfig.User;
+      group = config.systemd.services.knot.serviceConfig.Group;
+      restartUnits = [ "knot.service" ];
+      content = ''
+        key:
+          - id: acme
+            algorithm: hmac-sha256
+            secret: ${config.sops.placeholder.tsig-k8s-secret}
+      '';
+    };
   };
 
   services.knot = {
     enable = true;
-    keyFiles = [ config.sops.secrets.dns.path ];
+    keyFiles = [
+      config.sops.secrets.tsig-he.path
+      config.sops.templates.tsig-k8s.path
+    ];
 
     settings = {
       server.listen = listen_addr;
@@ -95,8 +119,14 @@ in
           action = "update";
         }
         {
-          id = "acme";
+          id = "acme-nixos";
           address = listen_addr;
+          update-type = [ "TXT" ];
+          action = "update";
+        }
+        {
+          id = "acme-k8s";
+          key = "acme";
           update-type = [ "TXT" ];
           action = "update";
         }
@@ -135,7 +165,10 @@ in
         {
           id = "acme";
           semantic-checks = "on";
-          acl = [ "acme" ];
+          acl = [
+            "acme-nixos"
+            "acme-k8s"
+          ];
 
           zonefile-sync = "-1";
           zonefile-load = "difference";
