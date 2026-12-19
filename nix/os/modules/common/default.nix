@@ -55,7 +55,10 @@ in
 
   system.stateVersion = "26.05";
   time.timeZone = "Asia/Kolkata";
-  sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+  sops.age = {
+    keyFile = "/var/lib/sops-nix/key.txt";
+    sshKeyPaths = [ ];
+  };
   programs.nix-index-database.comma.enable = true;
   programs.nix-index = {
     enableBashIntegration = false;
