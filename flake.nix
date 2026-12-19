@@ -260,7 +260,7 @@
           user = "root";
           remoteBuild = true;
           nodes = lib.mapAttrs makeDeployNode {
-            kay = "kay";
+            kay = "137.59.84.126";
             ovy = "51.83.237.125";
           };
         };
