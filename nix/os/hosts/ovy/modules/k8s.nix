@@ -86,6 +86,9 @@ in
           ];
         };
       };
+      bootstrap.manifestFiles = [
+        ../../../../../apps/bootstrap.yaml
+      ];
     };
 
     certToolkit.dir = "nix/os/hosts/ovy/certs";
