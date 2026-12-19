@@ -19,9 +19,12 @@ spec:
                 helm:
                   releaseName: argocd
                   valueFiles:
-                    - "/values/argocd/values.yaml"
-                    - "/values/argocd/values.sinan.yaml"
-                    - "/values/argocd/secrets.sinan.yaml"
+                    - "$values/values/argocd/values.yaml"
+                    - "$values/values/argocd/values.sinan.yaml"
+                    - "$values/values/argocd/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: cert-manager
             namespace: cert-manager
             project: platform
@@ -32,7 +35,10 @@ spec:
                 helm:
                   releaseName: cert-manager
                   valueFiles:
-                    - "/values/cert-manager/values.yaml"
+                    - "$values/values/cert-manager/values.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: cert-manager-resources
             namespace: cert-manager
             project: platform
@@ -43,8 +49,11 @@ spec:
                 helm:
                   releaseName: cert-manager-resources
                   valueFiles:
-                    - "/values/cert-manager-resources/values.sinan.yaml"
-                    - "/values/cert-manager-resources/secrets.sinan.yaml"
+                    - "$values/values/cert-manager-resources/values.sinan.yaml"
+                    - "$values/values/cert-manager-resources/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: gateway-system
             namespace: gateway-system
             project: platform
@@ -67,7 +76,10 @@ spec:
                 helm:
                   releaseName: piraeus-operator
                   valueFiles:
-                    - "/values/piraeus-operator/values.yaml"
+                    - "$values/values/piraeus-operator/values.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: linstor-cluster
             namespace: piraeus-datastore
             project: platform
@@ -78,8 +90,11 @@ spec:
                 helm:
                   releaseName: linstor-cluster
                   valueFiles:
-                    - "/values/linstor-cluster/values.yaml"
-                    - "/values/linstor-cluster/values.minimal.yaml"
+                    - "$values/values/linstor-cluster/values.yaml"
+                    - "$values/values/linstor-cluster/values.minimal.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
   template:
     metadata:
       name: "{{.name}}"
