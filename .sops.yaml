@@ -48,6 +48,14 @@ creation_rules:
           - *app_argocd
           # NOTE: argocd bootstrap nodes
           - *machine_ovy
+  - path_regex: values/cert-manager-resources/.*
+    key_groups:
+      - age:
+          - *sinan
+          - *app_argocd
+          # NOTE: kay's knot reads the tsig key, ovy bootstraps it
+          - *machine_kay
+          - *machine_ovy
   - path_regex: values/.*
     key_groups:
       - age:

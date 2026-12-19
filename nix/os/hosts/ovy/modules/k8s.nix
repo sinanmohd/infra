@@ -53,6 +53,20 @@ in
             ../../../../../values/cert-manager/values.yaml
           ];
         };
+        cert-manager-resources = {
+          repo = "https://bedag.github.io/helm-charts/";
+          chart = "raw";
+          # renovate: datasource=helm depName=raw registryUrl=https://bedag.github.io/helm-charts/
+          version = "2.0.2";
+          namespace = "cert-manager";
+          dependsOn = [
+            "cert-manager"
+          ];
+          valuesFiles = [
+            ../../../../../values/cert-manager-resources/values.sinan.yaml
+            config.sops.secrets."cert-manager-resources/values".path
+          ];
+        };
         argocd = {
           repo = "https://argoproj.github.io/argo-helm";
           chart = "argo-cd";
@@ -72,10 +86,17 @@ in
 
     certToolkit.dir = "nix/os/hosts/ovy/certs";
   };
-  sops.secrets."argocd/values" = {
-    sopsFile = ../../../../../values/argocd/secrets.sinan.yaml;
-    format = "yaml";
-    key = "";
+  sops.secrets = {
+    "argocd/values" = {
+      sopsFile = ../../../../../values/argocd/secrets.sinan.yaml;
+      format = "yaml";
+      key = "";
+    };
+    "cert-manager-resources/values" = {
+      sopsFile = ../../../../../values/cert-manager-resources/secrets.sinan.yaml;
+      format = "yaml";
+      key = "";
+    };
   };
 
   services.kubernetes = {

@@ -33,6 +33,18 @@ spec:
                   releaseName: cert-manager
                   valueFiles:
                     - "/values/cert-manager/values.yaml"
+          - name: cert-manager-resources
+            namespace: cert-manager
+            project: platform
+            sources:
+              - repoURL: https://bedag.github.io/helm-charts/
+                chart: raw
+                targetRevision: 2.0.2
+                helm:
+                  releaseName: cert-manager-resources
+                  valueFiles:
+                    - "/values/cert-manager-resources/values.sinan.yaml"
+                    - "/values/cert-manager-resources/secrets.sinan.yaml"
           - name: gateway-system
             namespace: gateway-system
             project: platform
