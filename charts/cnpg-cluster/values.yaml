@@ -2,7 +2,7 @@ instances: 3
 storageClass: ""
 size: "16Gi"
 # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
-imageName: "ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie"
+imageName: "ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie"
 
 parameters: {}
 users: {}
