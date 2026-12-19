@@ -1,57 +1,71 @@
 {{- if .Values.backup.enabled }}
+{{- $s3 := .Values.backup.s3 }}
 apiVersion: v1
 kind: Secret
 type: Opaque
 metadata:
-  name: postgres-backup-s3
-stringData:
-  ACCESS_KEY_ID: {{ required "backup.s3.accessKey is required" .Values.backup.s3.accessKey | quote }}
-  ACCESS_SECRET_KEY: {{ required "backup.s3.secretKey is required" .Values.backup.s3.secretKey | quote }}
----
-apiVersion: barmancloud.cnpg.io/v1
-kind: ObjectStore
-metadata:
   name: postgres-backup
-spec:
-  retentionPolicy: {{ .Values.backup.retention | quote }}
-  configuration:
-    destinationPath: "s3://{{ required "backup.s3.bucket is required" .Values.backup.s3.bucket }}/{{ .Values.backup.s3.path }}"
-    endpointURL: {{ required "backup.s3.endpoint is required" .Values.backup.s3.endpoint | quote }}
-    s3Credentials:
-      accessKeyId:
-        name: postgres-backup-s3
-        key: ACCESS_KEY_ID
-      secretAccessKey:
-        name: postgres-backup-s3
-        key: ACCESS_SECRET_KEY
-    wal:
-      compression: zstd
-      maxParallel: 8
-    data:
-      compression: gzip
-  instanceSidecarConfiguration:
-    env:
-      - name: AWS_DEFAULT_REGION
-        value: {{ required "backup.s3.region is required" .Values.backup.s3.region | quote }}
-      # Backblaze rejects the checksum trailers recent AWS SDKs send by default.
-      - name: AWS_REQUEST_CHECKSUM_CALCULATION
-        value: when_required
-      - name: AWS_RESPONSE_CHECKSUM_VALIDATION
-        value: when_required
+stringData:
+  ACCESS_KEY_ID: {{ required "backup.s3.accessKey is required" $s3.accessKey | quote }}
+  ACCESS_SECRET_KEY: {{ required "backup.s3.secretKey is required" $s3.secretKey | quote }}
+  ENCRYPTION_PASS: {{ required "backup.s3.encryptionKey is required" $s3.encryptionKey | quote }}
+{{- $stanzas := dict }}
 {{- if .Values.backup.create }}
+{{- $_ := set $stanzas "postgres-backup" .Values.backup.stanza }}
+{{- end }}
+{{- if .Values.backup.recovery.enabled }}
+{{- $_ := set $stanzas "postgres-recovery" (required "backup.recovery.stanza is required" .Values.backup.recovery.stanza) }}
+{{- end }}
+{{- range $name, $stanza := $stanzas }}
+---
+apiVersion: pgbackrest.dalibo.com/v1
+kind: Stanza
+metadata:
+  name: {{ $name }}
+spec:
+  stanzaConfiguration:
+    name: {{ $stanza | quote }}
+    compressConfig:
+      type: zst
+    s3Repositories:
+      - bucket: {{ required "backup.s3.bucket is required" $s3.bucket | quote }}
+        endpoint: {{ required "backup.s3.endpoint is required" $s3.endpoint | quote }}
+        region: {{ required "backup.s3.region is required" $s3.region | quote }}
+        uriStyle: {{ $s3.uriStyle | quote }}
+        repoPath: {{ $s3.path | quote }}
+        retentionPolicy:
+          {{- toYaml $.Values.backup.retention | nindent 10 }}
+        cipherConfig:
+          type: aes-256-cbc
+          encryptionPass:
+            name: postgres-backup
+            key: ENCRYPTION_PASS
+        secretRef:
+          accessKeyId:
+            name: postgres-backup
+            key: ACCESS_KEY_ID
+          secretAccessKey:
+            name: postgres-backup
+            key: ACCESS_SECRET_KEY
+{{- end }}
+{{- if .Values.backup.create }}
+{{- range $type, $schedule := .Values.backup.schedules }}
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
-  name: postgres
+  name: postgres-{{ $type }}
 spec:
-  schedule: {{ .Values.backup.schedule | quote }}
+  schedule: {{ $schedule | quote }}
   backupOwnerReference: self
-  immediate: true
+  immediate: {{ eq $type "full" }}
   cluster:
     name: postgres
   method: plugin
   pluginConfiguration:
-    name: barman-cloud.cloudnative-pg.io
+    name: pgbackrest.dalibo.com
+    parameters:
+      backupType: {{ $type | quote }}
+{{- end }}
 {{- end }}
 {{- end }}

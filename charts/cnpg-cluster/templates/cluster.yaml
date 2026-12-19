@@ -18,16 +18,15 @@ spec:
   {{- if .Values.backup.enabled }}
   {{- if .Values.backup.create }}
   plugins:
-    - name: barman-cloud.cloudnative-pg.io
+    - name: pgbackrest.dalibo.com
       enabled: true
       isWALArchiver: true
       parameters:
-        barmanObjectName: postgres-backup
-        serverName: {{ .Values.backup.serverName | quote }}
+        stanzaRef: postgres-backup
   {{- end }}
   {{- if .Values.backup.recovery.enabled }}
-  {{- if and .Values.backup.create (eq .Values.backup.recovery.serverName .Values.backup.serverName) }}
-  {{- fail "backup.recovery.serverName must differ from backup.serverName, a recovered cluster cannot archive into the archive it recovers from" }}
+  {{- if and .Values.backup.create (eq .Values.backup.recovery.stanza .Values.backup.stanza) }}
+  {{- fail "backup.recovery.stanza must differ from backup.stanza, a recovered cluster cannot archive into the stanza it recovers from" }}
   {{- end }}
   bootstrap:
     recovery:
@@ -39,11 +38,9 @@ spec:
   externalClusters:
     - name: backup
       plugin:
-        name: barman-cloud.cloudnative-pg.io
-        enabled: true
+        name: pgbackrest.dalibo.com
         parameters:
-          barmanObjectName: postgres-backup
-          serverName: {{ required "backup.recovery.serverName is required" .Values.backup.recovery.serverName | quote }}
+          stanzaRef: postgres-recovery
   {{- end }}
   {{- end }}
   {{- with $.Values.affinity }}

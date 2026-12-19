@@ -35,19 +35,27 @@ poolers:
 backup:
   enabled: false
   create: true
-  schedule: "0 0 2 * * *"
-  retention: "14d"
+  # NOTE: a ScheduledBackup per pgbackrest backup type (full, diff or
+  # incr), a weekly full with daily incrs keeps the upload small
+  schedules:
+    full: "0 0 2 * * 0"
+    incr: "0 0 2 * * 1-6"
+  retention:
+    full: 14
+    fullType: time
   # NOTE: used as instance UID
-  serverName: postgres
+  stanza: postgres
   s3:
     bucket: ""
     endpoint: ""
     region: ""
-    path: "postgres"
+    uriStyle: host
+    path: "/postgres"
     accessKey: ""
     secretKey: ""
+    encryptionKey: ""
   recovery:
     enabled: false
     # NOTE: used as instance UID
-    serverName: ""
+    stanza: ""
     targetTime: ""
