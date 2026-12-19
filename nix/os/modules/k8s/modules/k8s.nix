@@ -24,6 +24,7 @@ let
   frontProxyCa = config.sinan.certToolkit.cas.frontProxy;
 
   isMaster = lib.elem "master" k8sCfg.roles;
+  isSingleNode = isMaster && lib.length cfg.etcdMembers == 1;
   kubectl = lib.getExe' k8sCfg.package "kubectl";
   mkDefaultPriority = (lib.mkDefault null).priority;
 
@@ -575,9 +576,11 @@ in
         tlsCertFile = k8sCa.leaves.kubelet.certPath;
         tlsKeyFile = k8sCa.leaves.kubelet.keyPath;
         kubeconfig = clientCert k8sCa.leaves.kubeletClient;
+        # NOTE: graceful shutdown fails the pods so they get recreated on
+        # another node, a single node has none and leaves piles of failed pods
         extraConfig = {
-          shutdownGracePeriod = lib.mkDefault "30s";
-          shutdownGracePeriodCriticalPods = lib.mkDefault "10s";
+          shutdownGracePeriod = lib.mkDefault (if isSingleNode then "0s" else "30s");
+          shutdownGracePeriodCriticalPods = lib.mkDefault (if isSingleNode then "0s" else "10s");
           # NOTE: /etc/resolv.conf points at the systemd-resolved stub on
           # 127.0.0.53, which inside a pod is the pod's own loopback
           resolvConf = lib.mkIf config.services.resolved.enable (
