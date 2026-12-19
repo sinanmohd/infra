@@ -4,7 +4,7 @@ metadata:
   name: postgres
 spec:
   instances: {{ .Values.instances }}
-  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-minimal-trixie
+  imageName: {{ .Values.imageName | required "imageName is required" | quote }}
   storage:
     {{- if .Values.storageClass }}
     storageClass: {{ .Values.storageClass | quote }}
