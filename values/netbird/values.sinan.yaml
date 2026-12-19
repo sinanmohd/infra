@@ -1,0 +1,84 @@
+fullnameOverride: netbird
+
+dashboard:
+  config:
+    api:
+      httpEndpoint: https://netbird.sinanmohd.com
+      grpcEndpoint: https://netbird.sinanmohd.com
+    auth:
+      authority: https://auth.sinanmohd.com/realms/core
+      clientId: netbird-client
+      audience: netbird-client
+      supportedScopes: openid profile email offline_access
+
+backend:
+  split:
+    management:
+      persistence:
+        storageClass: linstor-local-thick
+      activityEventStore:
+        engine: postgres
+      envFromSecret:
+        IDP_CLIENT_SECRET: netbird-keycloak/client-secret
+      config:
+        stuns:
+          - proto: udp
+            uri: stun:netbird.sinanmohd.com:3478
+            username: ""
+            password: ""
+        relay:
+          addresses:
+            - rels://netbird.sinanmohd.com:443
+        signal:
+          proto: https
+          uri: netbird.sinanmohd.com:443
+        # NOTE: the gateway's envoy is the one proxy in front
+        reverseProxy:
+          trustedHTTPProxiesCount: 1
+        storeConfig:
+          engine: postgres
+        embeddedIdp:
+          enabled: false
+        httpConfig:
+          authIssuer: https://auth.sinanmohd.com/realms/core
+          authAudience: netbird-client
+          authKeysLocation: https://auth.sinanmohd.com/realms/core/protocol/openid-connect/certs
+          oidcConfigEndpoint: https://auth.sinanmohd.com/realms/core/.well-known/openid-configuration
+          idpSignKeyRefreshEnabled: false
+        idpManagerConfig:
+          managerType: keycloak
+          clientConfig:
+            issuer: https://auth.sinanmohd.com/realms/core
+            tokenEndpoint: https://auth.sinanmohd.com/realms/core/protocol/openid-connect/token
+            clientID: netbird-backend
+            clientSecret: "{{ .IDP_CLIENT_SECRET }}"
+            grantType: client_credentials
+          extraConfig:
+            AdminEndpoint: https://auth.sinanmohd.com/admin/realms/core
+        deviceAuthorizationFlow:
+          provider: hosted
+          providerConfig:
+            clientID: netbird-client
+            audience: netbird-client
+            tokenEndpoint: https://auth.sinanmohd.com/realms/core/protocol/openid-connect/token
+            deviceAuthEndpoint: https://auth.sinanmohd.com/realms/core/protocol/openid-connect/auth/device
+            scope: openid
+            useIDToken: false
+        pkceAuthorizationFlow:
+          providerConfig:
+            clientID: netbird-client
+            audience: netbird-client
+            tokenEndpoint: https://auth.sinanmohd.com/realms/core/protocol/openid-connect/token
+            authorizationEndpoint: https://auth.sinanmohd.com/realms/core/protocol/openid-connect/auth
+            scope: openid profile email offline_access
+            useIDToken: false
+            redirectURLs:
+              - http://localhost:53000
+              - http://localhost:54000
+    relay:
+      config:
+        exposedAddress: rels://netbird.sinanmohd.com:443
+        stun:
+          enabled: true
+      service:
+        stun: true

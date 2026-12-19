@@ -11,3 +11,6 @@ users:
   keycloak:
     databases:
       - keycloak
+  netbird:
+    databases:
+      - netbird

@@ -139,7 +139,6 @@ spec:
                     - "example.minimal.yaml"
                     - "/values/cnpg-cluster/values.sinan.yaml"
                     - "/values/cnpg-cluster/secrets.sinan.yaml"
-                    - "/values/cnpg-cluster/secrets.keycloak.sinan.yaml"
           - name: keycloak-operator
             namespace: keycloak-operator
             project: platform
@@ -179,6 +178,36 @@ spec:
                 targetRevision: 12.2.6
                 helm:
                   releaseName: velero
+          - name: netbird
+            namespace: netbird
+            project: platform
+            sources:
+              - repoURL: https://netbirdio.github.io/helms
+                chart: netbird
+                targetRevision: 2.0.1
+                helm:
+                  releaseName: netbird
+                  valueFiles:
+                    - "$values/values/netbird/values.sinan.yaml"
+                    - "$values/values/netbird/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
+          - name: netbird-resources
+            namespace: netbird
+            project: platform
+            sources:
+              - repoURL: https://bedag.github.io/helm-charts/
+                chart: raw
+                targetRevision: 2.0.2
+                helm:
+                  releaseName: netbird-resources
+                  valueFiles:
+                    - "$values/values/netbird-resources/values.sinan.yaml"
+                    - "$values/values/netbird-resources/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
   template:
     metadata:
       name: "{{.name}}"

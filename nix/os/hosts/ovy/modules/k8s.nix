@@ -131,12 +131,24 @@ in
           destination = "${gatewayHost}:443";
           proto = "tcp";
         }
+        {
+          sourcePort = 3478;
+          destination = "${gatewayHost}:3478";
+          proto = "udp";
+        }
       ];
     };
-    firewall.interfaces.${wanInterface}.allowedTCPPorts = [
-      80
-      443
-    ];
+    # NOTE: the gateway's listeners, dnat'd from the public ipv4
+    # - 80 http, gateway-system/gateway-system-public serves it
+    # - 443 https, gateway-system/gateway-system-public serves it
+    # - 3478 stun, netbird/netbird-relay serves it through the udp listener
+    firewall.interfaces.${wanInterface} = {
+      allowedTCPPorts = [
+        80
+        443
+      ];
+      allowedUDPPorts = [ 3478 ];
+    };
   };
 
   # NOTE: only pod -> node, single node

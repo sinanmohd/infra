@@ -3,6 +3,18 @@ global:
 configs:
   cm:
     url: https://argocd.sinanmohd.com
+    oidc.config: |
+      name: Keycloak
+      issuer: https://auth.sinanmohd.com/realms/core
+      clientID: argocd
+      clientSecret: $oidc.keycloak.clientSecret
+      requestedScopes:
+        - openid
+        - profile
+        - email
+  rbac:
+    policy.csv: |
+      g, admin, role:admin
 server:
   httproute:
     enabled: true

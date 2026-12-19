@@ -1,0 +1,80 @@
+resources:
+  netbird-http:
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: HTTPRoute
+    metadata:
+      name: netbird
+    spec:
+      parentRefs:
+        - name: gateway-system-public
+          namespace: gateway-system
+      hostnames:
+        - netbird.sinanmohd.com
+      rules:
+        - matches:
+            - path:
+                type: PathPrefix
+                value: /api
+            - path:
+                type: PathPrefix
+                value: /ws-proxy/management
+          backendRefs:
+            - name: netbird-management-http
+              port: 80
+        - matches:
+            - path:
+                type: PathPrefix
+                value: /ws-proxy/signal
+          backendRefs:
+            - name: netbird-signal-http
+              port: 80
+        - matches:
+            - path:
+                type: PathPrefix
+                value: /relay
+          backendRefs:
+            - name: netbird-relay
+              port: 33080
+        - backendRefs:
+            - name: netbird-dashboard
+              port: 80
+  netbird-grpc:
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: GRPCRoute
+    metadata:
+      name: netbird
+    spec:
+      parentRefs:
+        - name: gateway-system-public
+          namespace: gateway-system
+      hostnames:
+        - netbird.sinanmohd.com
+      rules:
+        - matches:
+            - method:
+                service: management.ManagementService
+            # TODO: enable netbird's reverse proxy, and match
+            # management.ProxyService here for it
+          backendRefs:
+            - name: netbird-management-grpc
+              port: 80
+        - matches:
+            - method:
+                service: signalexchange.SignalExchange
+          backendRefs:
+            - name: netbird-signal-grpc
+              port: 80
+  netbird-stun:
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: UDPRoute
+    metadata:
+      name: netbird-stun
+    spec:
+      parentRefs:
+        - name: gateway-system-public
+          namespace: gateway-system
+          sectionName: stun
+      rules:
+        - backendRefs:
+            - name: netbird-relay
+              port: 3478

@@ -2,3 +2,89 @@ hostname: auth.sinanmohd.com
 
 httpRoute:
   enabled: true
+
+realms:
+  core:
+    spec:
+      enabled: true
+      realm: core
+      roles:
+        client:
+          argocd:
+            - name: admin
+      # NOTE: netbird's idp manager reads users through it
+      users:
+        - username: service-account-netbird-backend
+          enabled: true
+          serviceAccountClientId: netbird-backend
+          clientRoles:
+            realm-management:
+              - view-users
+        - username: sinan
+          firstName: Sinan
+          lastName: Mohd
+          email: sinan@sinanmohd.com
+          emailVerified: true
+          enabled: true
+          clientRoles:
+            realm-management:
+              - realm-admin
+            argocd:
+              - admin
+    clients:
+      netbird-client:
+        name: NetBird
+        enabled: true
+        publicClient: true
+        standardFlowEnabled: true
+        directAccessGrantsEnabled: false
+        redirectUris:
+          - https://netbird.sinanmohd.com/*
+          - http://localhost:53000/*
+          - http://localhost:54000/*
+        webOrigins:
+          - https://netbird.sinanmohd.com
+        attributes:
+          oauth2.device.authorization.grant.enabled: "true"
+          pkce.code.challenge.method: S256
+          post.logout.redirect.uris: https://netbird.sinanmohd.com/*
+        protocolMappers:
+          # NOTE: netbird checks that access tokens are for netbird-client
+          - name: netbird-client-audience
+            protocol: openid-connect
+            protocolMapper: oidc-audience-mapper
+            config:
+              included.client.audience: netbird-client
+              access.token.claim: "true"
+              id.token.claim: "false"
+      netbird-backend:
+        enabled: true
+        publicClient: false
+        clientAuthenticatorType: client-secret
+        serviceAccountsEnabled: true
+        standardFlowEnabled: false
+        directAccessGrantsEnabled: false
+      argocd:
+        name: Argo CD
+        enabled: true
+        publicClient: false
+        clientAuthenticatorType: client-secret
+        standardFlowEnabled: true
+        directAccessGrantsEnabled: false
+        redirectUris:
+          - https://argocd.sinanmohd.com/auth/callback
+          # NOTE: argocd login --sso
+          - http://localhost:8085/auth/callback
+        protocolMappers:
+          # NOTE: argocd's rbac matches these roles as groups
+          - name: groups
+            protocol: openid-connect
+            protocolMapper: oidc-usermodel-client-role-mapper
+            config:
+              usermodel.clientRoleMapping.clientId: argocd
+              claim.name: groups
+              jsonType.label: String
+              multivalued: "true"
+              id.token.claim: "true"
+              access.token.claim: "true"
+              userinfo.token.claim: "true"
