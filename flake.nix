@@ -256,7 +256,7 @@
           };
         in
         {
-          sshUser = "sinan";
+          sshUser = "root";
           user = "root";
           remoteBuild = true;
           nodes = lib.mapAttrs makeDeployNode {

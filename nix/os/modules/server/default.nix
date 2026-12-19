@@ -10,5 +10,8 @@ in
     ../../../home/modules/common
   ];
 
-  security.sudo.wheelNeedsPassword = false;
+  # NOTE: deploy-rs logs in as root, so activation needs no sudo
+  services.openssh.settings.PermitRootLogin = "prohibit-password";
+  users.users.root.openssh.authorizedKeys.keys =
+    config.users.users.${user}.openssh.authorizedKeys.keys;
 }

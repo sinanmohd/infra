@@ -1,3 +1,4 @@
+{ lib, ... }:
 {
   systemd.network.enable = true;
   networking.useDHCP = false;
@@ -15,7 +16,7 @@
       enable = true;
       settings = {
         PasswordAuthentication = false;
-        PermitRootLogin = "no";
+        PermitRootLogin = lib.mkDefault "no";
       };
     };
   };
