@@ -113,6 +113,17 @@ spec:
                 targetRevision: 0.30.0
                 helm:
                   releaseName: cloudnative-pg
+          - name: cnpg-cluster
+            namespace: postgres
+            project: platform
+            sources:
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                path: "charts/cnpg-cluster"
+                helm:
+                  releaseName: cnpg-cluster
+                  valueFiles:
+                    - "example.minimal.yaml"
           - name: keycloak-operator
             namespace: keycloak-operator
             project: platform
