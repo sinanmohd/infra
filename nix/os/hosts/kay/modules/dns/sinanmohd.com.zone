@@ -2,7 +2,7 @@ $ORIGIN sinanmohd.com.
 $TTL 2d
 
 @	IN	SOA	ns1	hostmaster (
-			2026121900 ; serial
+			2026121901 ; serial
 			2h         ; refresh
 			5m         ; retry
 			1d         ; expire
@@ -45,8 +45,10 @@ minio	 	IN	CNAME	@
 headscale	IN	CNAME	@
 vaultwarden	IN	CNAME	@
 
-gateway		IN	A	51.83.237.125
-gateway		IN	AAAA	2001:41d0:602:347d::ffff:0
-argocd		IN	CNAME	gateway
+ovy		IN	A	51.83.237.125
+ovy		IN	AAAA	2001:41d0:602:347d::
+gateway.ovy	IN	A	51.83.237.125
+gateway.ovy	IN	AAAA	2001:41d0:602:347d::ffff:0
+argocd		IN	CNAME	gateway.ovy
 
 _acme-challenge	IN	NS	ns1
