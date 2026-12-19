@@ -113,6 +113,19 @@ spec:
                 targetRevision: 0.30.0
                 helm:
                   releaseName: cloudnative-pg
+          - name: cnpg-plugin-pgbackrest
+            namespace: cnpg-system
+            project: platform
+            sources:
+              - repoURL: https://github.com/dalibo/cnpg-plugin-pgbackrest.git
+                # renovate: datasource=github-tags depName=dalibo/cnpg-plugin-pgbackrest
+                targetRevision: "v0.0.3"
+                path: kubernetes/prod
+                kustomize:
+                  # NOTE: the v0.0.3 tag still pins the 0.0.2 controller
+                  images:
+                    # renovate: datasource=docker depName=registry.hub.docker.com/dalibo/cnpg-pgbackrest-controller
+                    - "registry.hub.docker.com/dalibo/cnpg-pgbackrest-controller:0.0.3"
           - name: cnpg-cluster
             namespace: postgres
             project: platform
@@ -124,6 +137,8 @@ spec:
                   releaseName: cnpg-cluster
                   valueFiles:
                     - "example.minimal.yaml"
+                    - "/values/cnpg-cluster/values.sinan.yaml"
+                    - "/values/cnpg-cluster/secrets.sinan.yaml"
           - name: keycloak-operator
             namespace: keycloak-operator
             project: platform

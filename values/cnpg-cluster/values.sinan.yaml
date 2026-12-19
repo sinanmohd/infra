@@ -1,0 +1,8 @@
+storageClass: linstor-local-thick
+
+backup:
+  enabled: true
+  s3:
+    bucket: com-sinanmohd-backup
+    endpoint: s3.eu-central-003.backblazeb2.com
+    region: eu-central-003
