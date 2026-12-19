@@ -121,6 +121,15 @@ spec:
                 # renovate: datasource=github-tags depName=keycloak/keycloak-k8s-resources
                 targetRevision: "26.8.3"
                 path: kubernetes/cluster-wide
+          - name: opentelemetry-operator
+            namespace: opentelemetry-operator-system
+            project: platform
+            sources:
+              - repoURL: https://open-telemetry.github.io/opentelemetry-helm-charts
+                chart: opentelemetry-operator
+                targetRevision: 0.132.0
+                helm:
+                  releaseName: opentelemetry-operator
   template:
     metadata:
       name: "{{.name}}"
