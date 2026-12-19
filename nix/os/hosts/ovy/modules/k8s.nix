@@ -35,6 +35,31 @@ in
           lbInterface
         ];
       };
+      bootstrap.charts = {
+        gateway-system = {
+          path = ../../../../../charts/gateway-system;
+          valuesFiles = [
+            ../../../../../charts/gateway-system/values.cilium.yaml
+          ];
+        };
+        cert-manager = {
+          repo = "https://charts.jetstack.io";
+          # renovate: datasource=helm depName=cert-manager registryUrl=https://charts.jetstack.io
+          version = "v1.22.0";
+          valuesFiles = [
+            ../../../../../values/cert-manager/values.yaml
+          ];
+        };
+        argocd = {
+          repo = "https://argoproj.github.io/argo-helm";
+          chart = "argo-cd";
+          # renovate: datasource=helm depName=argo-cd registryUrl=https://argoproj.github.io/argo-helm
+          version = "10.20.12";
+          dependsOn = [
+            "cert-manager"
+          ];
+        };
+      };
     };
 
     certToolkit.dir = "nix/os/hosts/ovy/certs";
