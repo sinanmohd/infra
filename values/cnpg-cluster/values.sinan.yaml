@@ -1,5 +1,15 @@
 storageClass: linstor-local-thick
 
+parameters:
+  max_connections: "300"
+
+poolers:
+  pooler:
+    pgbouncer:
+      parameters:
+        # NOTE: netbird needs, maybe transaction pooling is the way
+        default_pool_size: "50"
+
 backup:
   enabled: true
   s3:
