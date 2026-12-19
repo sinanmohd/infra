@@ -139,6 +139,7 @@ spec:
                     - "example.minimal.yaml"
                     - "/values/cnpg-cluster/values.sinan.yaml"
                     - "/values/cnpg-cluster/secrets.sinan.yaml"
+                    - "/values/cnpg-cluster/secrets.keycloak.sinan.yaml"
           - name: keycloak-operator
             namespace: keycloak-operator
             project: platform
@@ -147,6 +148,19 @@ spec:
                 # renovate: datasource=github-tags depName=keycloak/keycloak-k8s-resources
                 targetRevision: "26.8.3"
                 path: kubernetes/cluster-wide
+          - name: keycloak-cluster
+            namespace: keycloak
+            project: platform
+            sources:
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                path: "charts/keycloak-cluster"
+                helm:
+                  releaseName: keycloak-cluster
+                  valueFiles:
+                    - "values.minimal.yaml"
+                    - "/values/keycloak-cluster/values.sinan.yaml"
+                    - "/values/keycloak-cluster/secrets.sinan.yaml"
           - name: opentelemetry-operator
             namespace: opentelemetry-operator-system
             project: platform

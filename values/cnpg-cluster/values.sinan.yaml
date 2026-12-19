@@ -6,3 +6,8 @@ backup:
     bucket: com-sinanmohd-backups
     endpoint: s3.eu-central-003.backblazeb2.com
     region: eu-central-003
+
+users:
+  keycloak:
+    databases:
+      - keycloak

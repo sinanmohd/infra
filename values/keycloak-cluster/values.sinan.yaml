@@ -1,0 +1,4 @@
+hostname: auth.sinanmohd.com
+
+httpRoute:
+  enabled: true
