@@ -193,6 +193,20 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: netbird-operator
+            namespace: netbird
+            project: platform
+            sources:
+              - repoURL: ghcr.io/netbirdio/helm-charts
+                chart: netbird-operator
+                targetRevision: 0.10.0
+                helm:
+                  releaseName: netbird-operator
+                  valueFiles:
+                    - "$values/values/netbird-operator/values.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: netbird-resources
             namespace: netbird
             project: platform

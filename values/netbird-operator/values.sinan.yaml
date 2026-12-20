@@ -1,0 +1,15 @@
+managementURL: https://netbird.sinanmohd.com
+# renovate: datasource=docker depName=netbirdio/netbird
+routingClientImage: "netbirdio/netbird:0.85.2"
+
+cluster:
+  name: ovy
+
+# NOTE: the sidecar webhook fails closed on every pod, keep it to opt-in
+# namespaces so pods can start while the operator is down
+webhook:
+  namespaceSelectors:
+    - key: netbird.io/sidecar-injection
+      operator: In
+      values:
+        - enabled
