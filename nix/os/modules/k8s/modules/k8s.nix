@@ -198,6 +198,7 @@ in
     ipv6 = {
       enable = lib.mkEnableOption ''
         dual-stack, IPv4 first, so pods and Services get an IPv6 address too.
+        Services that don't set `ipFamilyPolicy` default to `PreferDualStack`.
         Every node needs an IPv6 address, set both of its addresses in
         `services.kubernetes.kubelet.nodeIp` as `<ipv4>,<ipv6>`'';
 
@@ -498,14 +499,56 @@ in
     services.kubernetes = {
       # NOTE: cert toolkit gives prod ready alternative
       easyCerts = lib.mkForce false;
-      addonManager.bootstrapAddons = lib.mkIf cfg.gatewayCrds.enable (
-        lib.listToAttrs (
-          map (object: {
-            name = lib.toLower "gateway-api-${object.kind}-${object.metadata.name}";
-            value = object;
-          }) (kubelib.fromYAML (builtins.readFile gatewayApiCrds))
-        )
-      );
+      addonManager.bootstrapAddons = lib.mkMerge [
+        (lib.mkIf cfg.gatewayCrds.enable (
+          lib.listToAttrs (
+            map (object: {
+              name = lib.toLower "gateway-api-${object.kind}-${object.metadata.name}";
+              value = object;
+            }) (kubelib.fromYAML (builtins.readFile gatewayApiCrds))
+          )
+        ))
+        # NOTE: charts rarely set ipFamilyPolicy, which defaults to ipv4 only.
+        # That leaves ipv6 LoadBalancers and UDPRoutes to them without a
+        # backend. Create only, on update the apiserver already filled it in
+        (lib.mkIf cfg.ipv6.enable {
+          service-prefer-dual-stack-policy = {
+            apiVersion = "admissionregistration.k8s.io/v1";
+            kind = "MutatingAdmissionPolicy";
+            metadata.name = "service-prefer-dual-stack";
+            spec = {
+              failurePolicy = "Ignore";
+              reinvocationPolicy = "Never";
+              matchConstraints.resourceRules = [
+                {
+                  apiGroups = [ "" ];
+                  apiVersions = [ "v1" ];
+                  operations = [ "CREATE" ];
+                  resources = [ "services" ];
+                }
+              ];
+              matchConditions = [
+                {
+                  name = "family-policy-unset";
+                  expression = ''!has(object.spec.ipFamilyPolicy) && object.spec.type != "ExternalName"'';
+                }
+              ];
+              mutations = [
+                {
+                  patchType = "ApplyConfiguration";
+                  applyConfiguration.expression = ''Object{spec: Object.spec{ipFamilyPolicy: "PreferDualStack"}}'';
+                }
+              ];
+            };
+          };
+          service-prefer-dual-stack-binding = {
+            apiVersion = "admissionregistration.k8s.io/v1";
+            kind = "MutatingAdmissionPolicyBinding";
+            metadata.name = "service-prefer-dual-stack";
+            spec.policyName = "service-prefer-dual-stack";
+          };
+        })
+      ];
       # NOTE: nixos upstream passes it to the kubelet as --root-dir, with
       # default being /var/lib/kubernetes, while every other distro usually
       # uses /var/lib/kubelet. This breaks charts like velero
