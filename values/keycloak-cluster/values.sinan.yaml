@@ -8,6 +8,8 @@ realms:
     spec:
       enabled: true
       realm: core
+      ssoSessionIdleTimeout: 604800
+      ssoSessionMaxLifespan: 1209600
       roles:
         client:
           argocd:
