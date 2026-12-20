@@ -15,7 +15,7 @@ in
     ./modules/network.nix
     ./modules/fonts.nix
     ./modules/nopolkit.nix
-    ./modules/netbird
+    ./modules/netbird.nix
   ];
   home-manager.users.${user}.imports = [
     ../../../home/modules/common
