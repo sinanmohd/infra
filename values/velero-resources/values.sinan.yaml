@@ -1,0 +1,145 @@
+resources:
+  velero-s3-proxy-config:
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: velero-s3-proxy
+    data:
+      # NOTE: velero sees one bucket, the combine remotes split it by path.
+      # resource tarballs go through crypt, kopia data skips it since kopia
+      # already encrypts with the velero-repo-credentials password
+      rclone.conf: |
+        [b2]
+        type = b2
+
+        [resources]
+        type = crypt
+        remote = b2:com-sinanmohd-backups/velero/resources
+        filename_encryption = off
+
+        [velero]
+        type = combine
+        upstreams = backups=resources:backups restores=resources:restores metadata=resources:metadata plugins=resources:plugins restic=resources:restic kopia=b2:com-sinanmohd-backups/velero/kopia
+
+        [root]
+        type = combine
+        upstreams = velero=velero:
+      run.sh: |
+        set -eu
+
+        # NOTE: velero only holds the proxy's keys, read them from its
+        # credentials secret so the two never drift apart
+        velero_creds="$VELERO_CREDS_DIR/cloud"
+        key_id=$(sed -n 's/^aws_access_key_id *= *//p' "$velero_creds")
+        secret=$(sed -n 's/^aws_secret_access_key *= *//p' "$velero_creds")
+
+        RCLONE_AUTH_KEY="\"$key_id,$secret\""
+        RCLONE_CONFIG_B2_ACCOUNT=$(cat "$CREDS_DIR/b2-account")
+        RCLONE_CONFIG_B2_KEY=$(cat "$CREDS_DIR/b2-key")
+        RCLONE_CONFIG_RESOURCES_PASSWORD=$(rclone obscure - < "$CREDS_DIR/crypt-password")
+        RCLONE_CONFIG_RESOURCES_PASSWORD2=$(rclone obscure - < "$CREDS_DIR/crypt-salt")
+        export RCLONE_AUTH_KEY RCLONE_CONFIG_B2_ACCOUNT RCLONE_CONFIG_B2_KEY \
+          RCLONE_CONFIG_RESOURCES_PASSWORD RCLONE_CONFIG_RESOURCES_PASSWORD2
+
+        exec rclone serve s3 "$@" root:
+  velero-s3-proxy-deployment:
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: velero-s3-proxy
+    spec:
+      # WARN: the vfs directory cache only sees writes made through its own pod,
+      # a second replica would list stale objects to kopia
+      replicas: 1
+      strategy:
+        type: Recreate
+      selector:
+        matchLabels:
+          app.kubernetes.io/name: velero-s3-proxy
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: velero-s3-proxy
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: rclone
+              image: "rclone/rclone:1.76.1"
+              command:
+                - /bin/sh
+                - /config/run.sh
+              args:
+                - --config=/config/rclone.conf
+                - --addr=:8080
+                # NOTE: parts are streamed, only out of order parts are
+                # buffered, keep that under the memory limit
+                - --multipart-streaming-buffer-total=256M
+              env:
+                - name: CREDS_DIR
+                  value: /credentials
+                - name: VELERO_CREDS_DIR
+                  value: /velero-credentials
+                - name: HOME
+                  value: /tmp
+                - name: RCLONE_CACHE_DIR
+                  value: /tmp/cache
+              ports:
+                - name: s3
+                  containerPort: 8080
+              readinessProbe:
+                tcpSocket:
+                  port: s3
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 768Mi
+              volumeMounts:
+                - name: config
+                  mountPath: /config
+                  readOnly: true
+                - name: credentials
+                  mountPath: /credentials
+                  readOnly: true
+                # NOTE: the velero chart's credentials secret
+                - name: velero-credentials
+                  mountPath: /velero-credentials
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: config
+              configMap:
+                name: velero-s3-proxy
+            - name: credentials
+              secret:
+                secretName: velero-s3-proxy
+            - name: velero-credentials
+              secret:
+                secretName: velero
+            - name: tmp
+              emptyDir: {}
+  velero-s3-proxy-service:
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: velero-s3-proxy
+    spec:
+      selector:
+        app.kubernetes.io/name: velero-s3-proxy
+      ports:
+        - name: s3
+          port: 8080
+          targetPort: s3

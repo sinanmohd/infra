@@ -251,6 +251,21 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: velero-resources
+            namespace: velero
+            project: platform
+            sources:
+              - repoURL: https://bedag.github.io/helm-charts/
+                chart: raw
+                targetRevision: 2.0.2
+                helm:
+                  releaseName: velero-resources
+                  valueFiles:
+                    - "$values/values/velero-resources/values.sinan.yaml"
+                    - "$values/values/velero-resources/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: netbird
             namespace: netbird
             project: platform
