@@ -1,8 +1,8 @@
 global:
-  domain: argocd.sinanmohd.com
+  domain: argocd.ovy.sinanmohd.com
 configs:
   cm:
-    url: https://argocd.sinanmohd.com
+    url: https://argocd.ovy.sinanmohd.com
     oidc.config: |
       name: Keycloak
       issuer: https://auth.sinanmohd.com/realms/core
@@ -19,7 +19,7 @@ server:
   httproute:
     enabled: true
     parentRefs:
-      - name: gateway-system-public
+      - name: gateway-system-private
         namespace: gateway-system
     hostnames:
-      - argocd.sinanmohd.com
+      - argocd.ovy.sinanmohd.com

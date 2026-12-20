@@ -76,7 +76,7 @@ realms:
         standardFlowEnabled: true
         directAccessGrantsEnabled: false
         redirectUris:
-          - https://argocd.sinanmohd.com/auth/callback
+          - https://argocd.ovy.sinanmohd.com/auth/callback
           # NOTE: argocd login --sso
           - http://localhost:8085/auth/callback
         protocolMappers:
