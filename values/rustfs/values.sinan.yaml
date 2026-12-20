@@ -1,3 +1,9 @@
+image:
+  rustfs:
+    # TODO: back to the chart's image after a release includes
+    # rustfs/rustfs#10670 (1.1.0 strips oidc state set-cookie, #10666)
+    tag: "1.0.7"
+
 mode:
   standalone:
     enabled: true
