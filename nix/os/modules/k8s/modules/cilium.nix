@@ -22,71 +22,71 @@ let
     repo = "https://helm.cilium.io";
     chart = "cilium";
     # renovate: datasource=helm depName=cilium registryUrl=https://helm.cilium.io
-    version = "1.20.5";
-    chartHash = "sha256-K3fcFNlHi1Jw5nljFv6vvnJ1rgmdLXTV1ubMmPR/Cpw=";
+    version = "1.20.6";
+    chartHash = "sha256-ZWLY1U7HEFKuehY6Gv8pfehaN0ZPhBX8Rqe+kCwfxKo=";
   };
   images = {
     cilium = libSinan.ociImagePull {
       name = "quay.io/cilium/cilium";
-      tag = "v1.20.5";
-      digest = "sha256:aa72499f075ad729947ea91b026218aceba24f1a8e4534bf36b8368c7c561526";
+      tag = "v1.20.6";
+      digest = "sha256:1c74d06a0214bb81b427a4b1f975834664348aad8519b0a1b070b90a0db6fee7";
       hashes = {
-        amd64 = "sha256-A6Aa21CXZW3FJVXcwoTo7+Sz6onXRN0ZVdP9koI5Y7M=";
-        arm64 = "sha256-Ai4o3dw1ckru+ck6xWx+zIfbXUn/xxhl+8moNVh74ZM=";
+        amd64 = "sha256-m0MQcdDezFn/lsxNIPPB9BYO+06J4wed4yALb4tlUNU=";
+        arm64 = "sha256-fvzlwxIsceytfdcqDGoxjUYTsvbdOMuWxHLgI047Qfc=";
       };
     };
     operator = libSinan.ociImagePull {
       name = "quay.io/cilium/operator-generic";
-      tag = "v1.20.5";
-      digest = "sha256:c6e7de6665aa9701db86c4fe46828a75a0d167afe084a9ffb5bce34b2c4fa8c4";
+      tag = "v1.20.6";
+      digest = "sha256:f921e4fa5085f5b9f4d58778e41abe523c67ddc06903968c28554506fb37ad6c";
       hashes = {
-        amd64 = "sha256-HAZ45JFJyrkY4oZmKFoemjZ/RSHAKxQiBii3cfHJdK0=";
-        arm64 = "sha256-JwgiT1LAC6uzwZucsSEdJOHnXlD1rmQMmgkM1MgPBQA=";
+        amd64 = "sha256-Jin7BUmNXpI3ST3s+nUPniVXrvgqQU3NbdJmP+8JXqo=";
+        arm64 = "sha256-cJ4VkrRAWpEGtpsKyGMGzz/4mOaiadFDtPjzJunD4O4=";
       };
     };
     hubbleRelay = libSinan.ociImagePull {
       name = "quay.io/cilium/hubble-relay";
-      tag = "v1.20.5";
-      digest = "sha256:d0b3f5b944adc4a79f82ac51bcdc2d723b734c2c97872d8551626ad48b3c5538";
+      tag = "v1.20.6";
+      digest = "sha256:7fbe96cdbc3662a598a8dfb3e547f877822402a108b617d757041d0f1a0166b6";
       hashes = {
-        amd64 = "sha256-uQ0IfiPXllAsYstNd52cw/yoS2YENFrdfWM/sqwjzyk=";
-        arm64 = "sha256-MRGLPCiqPohDv0kQmb82kgwrQBrdQk0DOvB940/zCoU=";
+        amd64 = "sha256-dIy3Ued0hWLwb5vH7b+GeX8DY1PdY2GM9VZqGtsx8yQ=";
+        arm64 = "sha256-GxuRaFfTLkhNcRnEF9OBE+bz7LcUlEOFOVJJ6bZEYlI=";
       };
     };
     hubbleUi = libSinan.ociImagePull {
       name = "quay.io/cilium/hubble-ui";
-      tag = "v0.13.6";
-      digest = "sha256:049a80a03585c043d0c3121bdc518c72b0fd42bae07e4bcce0fdb8f1e88041d0";
+      tag = "v0.13.7";
+      digest = "sha256:1773bca237e3fc3d922b50f6d0e40ef17f8eca3fe5cd1abc6620eef88a640346";
       hashes = {
-        amd64 = "sha256-Q+YA34Kj/eJoA8I+Xm0ng7jgo6mEWsPP/54dZw1kJnU=";
-        arm64 = "sha256-kG2cW6hcdu8h+4B5YpT+twy4XFrtsT8AXpWop/Tn8UU=";
+        amd64 = "sha256-X5xmaLTOwlk6Cyk0/ggRKUEcx+LnTk+U5fhGGhoWdrk=";
+        arm64 = "sha256-0O56lTtQIw06O4uykEn/njTKNxhVKOi+xXtIrAqVkRY=";
       };
     };
     hubbleUiBackend = libSinan.ociImagePull {
       name = "quay.io/cilium/hubble-ui-backend";
-      tag = "v0.13.6";
-      digest = "sha256:83b3fc763f3d49948c306bf49b08277383e195904b9ca5c0c0022b2112628787";
+      tag = "v0.13.7";
+      digest = "sha256:e47a10fb74ee01ac6230895dafb2f180558fbfc4ff3cc0409e767ee995525b0f";
       hashes = {
-        amd64 = "sha256-uStaFRhhxie+j7vhKA+meSWiX/p7FPMe5IxDfVMZmVU=";
-        arm64 = "sha256-mnc05B00kn7rJI4sO0vCMzguAdRfozMTd0Qx44evDgc=";
+        amd64 = "sha256-CVpVtNys5owMO+5GJPvQmFRhErGfV+cn7UDU6/g8M94=";
+        arm64 = "sha256-ANmuaZeVAAlY+q0XEYHfyhaXEIovm9CrWXFnzUa+D1Y=";
       };
     };
     certgen = libSinan.ociImagePull {
       name = "quay.io/cilium/certgen";
-      tag = "v0.4.14";
-      digest = "sha256:2f89929b7474b739d5225d69f44bd70d9e28067ff6dc7fdbe0f6407828fb8395";
+      tag = "v0.4.15";
+      digest = "sha256:2f3b4dc1b2e16e57622a600922bb21d04f17448b68bae494c0c427f6b38fabf4";
       hashes = {
-        amd64 = "sha256-NyPOTIeVQW8OlALF+TvWbr0kUbUvh5sLc/9vreiAapg=";
-        arm64 = "sha256-hiQyuzLj0L3NTymcD8wuW5PqE+L+h9BoKotoK+OBBac=";
+        amd64 = "sha256-fUal2+dR88FFTs2qc3qFpCVsSoNLiSONufmPYZOJcuY=";
+        arm64 = "sha256-j8RkocqG+7Pt/0kWjc19T1DfUXNesoCnFcIMYkHn2I4=";
       };
     };
     envoy = libSinan.ociImagePull {
       name = "quay.io/cilium/cilium-envoy";
-      tag = "v1.39.6-1794557904-dee711ff0e84b106edd0abcdd71961af1b870359";
-      digest = "sha256:bdef13043ebaa7b9dcd8e3a86be41080bb5369e017cd759a12daf89e2b8fafe7";
+      tag = "v1.39.6-1797429936-be3ad306cce229ce1db92133f22896ce20ebaae8";
+      digest = "sha256:1e8c95f83ea8b4837790e8277d0cacf585e8dfca29bcb0807967bc1a2c6e8411";
       hashes = {
-        amd64 = "sha256-nySTpzQPliTtN7uHyfuD9sQl6eAofyZNiJz6YNfrRao=";
-        arm64 = "sha256-n9pwzNlc8eBGIIfm3zrgjqyOZSfWhzQA6RxIOe6PX9g=";
+        amd64 = "sha256-/NhK6ZpCNbVEP1nCk3Ujg8Ih81Lo/9I4B6l5vtR9q0c=";
+        arm64 = "sha256-63A9P2tomosjeiqp2mgoz0gFwMu8bDmeYHt/ClKm8po=";
       };
     };
   };
