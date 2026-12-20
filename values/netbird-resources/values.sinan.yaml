@@ -111,6 +111,32 @@ resources:
                   mountPath: /config
                 - name: state
                   mountPath: /var/lib/netbird
+            # NOTE: keeps peers to public addresses, the cilium policy
+            # can't tell their traffic from the gateway's. The rules live in the
+            # pod's network namespace, so they outlast this container
+            # WARN: not a forward or input hook, netbird puts accept
+            # rules for wt0 at the top of every such filter chain it finds
+            - name: firewall
+              # renovate: datasource=docker depName=nicolaka/netshoot
+              image: "nicolaka/netshoot:v0.17"
+              command:
+                - nft
+                - |
+                  table inet exit-node {
+                    chain prerouting {
+                      type filter hook prerouting priority mangle; policy accept;
+                      iifname "wt0" fib daddr type local accept
+                      iifname "wt0" ip daddr {
+                        10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16,
+                        100.64.0.0/10, 169.254.0.0/16
+                      } drop
+                      iifname "wt0" ip6 daddr { fc00::/7, fe80::/10 } drop
+                    }
+                  }
+              securityContext:
+                capabilities:
+                  add:
+                    - NET_ADMIN
           containers:
             - name: netbird
               # renovate: datasource=docker depName=netbirdio/netbird
@@ -119,7 +145,7 @@ resources:
                 - name: NB_MANAGEMENT_URL
                   value: https://netbird.sinanmohd.com
                 - name: NB_HOSTNAME
-                  value: ovy-exit-node
+                  value: ovy-exit
                 - name: NB_SETUP_KEY
                   valueFrom:
                     secretKeyRef:
@@ -155,3 +181,47 @@ resources:
                     path: default.json
             - name: state
               emptyDir: {}
+  # NOTE: the exit node forwards whatever its peers send, keep that to the
+  # internet, pods for the gateways, and ssh and mosh on the node. The firewall
+  # init container keeps peers themselves off pods
+  netbird-exit-node-policy:
+    apiVersion: cilium.io/v2
+    kind: CiliumNetworkPolicy
+    metadata:
+      name: netbird-exit-node
+    spec:
+      endpointSelector:
+        matchLabels:
+          app.kubernetes.io/name: netbird-exit-node
+      egress:
+        - toCIDRSet:
+            - cidr: 0.0.0.0/0
+              except:
+                - 10.0.0.0/8
+                - 172.16.0.0/12
+                - 192.168.0.0/16
+                - 100.64.0.0/10
+                - 169.254.0.0/16
+            - cidr: ::/0
+              except:
+                - fc00::/7
+                - fe80::/10
+        # NOTE: every pod, for the gateways, whose envoy checks this
+        # policy against the route's backend pods. Peers reaching pods directly
+        # are dropped by the firewall init container instead. Not the cluster
+        # entity, that includes the node on every port
+        - toEndpoints:
+            - matchExpressions:
+                - key: k8s:io.kubernetes.pod.namespace
+                  operator: Exists
+        # NOTE: [AGENT]: ovy's public ip is the node, allow what its firewall
+        # opens to the internet: ssh and mosh
+        - toEntities:
+            - host
+          toPorts:
+            - ports:
+                - port: "22"
+                  protocol: TCP
+                - port: "60000"
+                  endPort: 61000
+                  protocol: UDP
