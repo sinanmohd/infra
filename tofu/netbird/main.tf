@@ -146,7 +146,7 @@ resource "netbird_token" "operator" {
   expiration_days = 365
 }
 
-# TODO: [AGENT]: move to the netbird provider once it has proxy tokens
+# TODO: move to the netbird provider once it has proxy tokens
 resource "restapi_object" "proxy_token" {
   path = "/reverse-proxies/proxy-tokens"
   data = jsonencode({
