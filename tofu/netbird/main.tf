@@ -118,3 +118,17 @@ resource "netbird_policy" "owner_exit_node" {
     }
   }
 }
+
+resource "netbird_user" "operator" {
+  name            = "netbird-operator"
+  is_service_user = true
+  role            = "admin"
+}
+
+# NOTE: the operator reads it from the netbird-mgmt-api-key secret in
+# values/netbird-resources, refresh that after a replace
+resource "netbird_token" "operator" {
+  user_id         = netbird_user.operator.id
+  name            = "ovy"
+  expiration_days = 365
+}
