@@ -3,7 +3,6 @@ let
   k8sCfg = config.sinan.k8s;
   wanInterface = "eno1";
   lbInterface = "lb";
-  lbPeerInterface = "lb-peer";
   lbHost = "192.168.44.1";
   lbHost6 = "fd12:b0d8:44::1";
 in
@@ -45,7 +44,6 @@ in
         values.devices = [
           wanInterface
           lbInterface
-          lbPeerInterface
         ];
       };
       bootstrap.charts = {
@@ -123,6 +121,20 @@ in
     ];
     apiserver.advertiseAddress = lbHost;
     kubelet.nodeIp = "${lbHost},${lbHost6}";
+  };
+
+  systemd.network = {
+    netdevs."20-${lbInterface}".netdevConfig = {
+      Kind = "dummy";
+      Name = lbInterface;
+    };
+    networks."40-${lbInterface}" = {
+      matchConfig.Name = lbInterface;
+      networkConfig.Address = [
+        "${lbHost}/24"
+        "${lbHost6}/64"
+      ];
+    };
   };
 
   # NOTE: only pod -> node, single node
