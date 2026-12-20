@@ -2,7 +2,7 @@ $ORIGIN sinanmohd.com.
 $TTL 2d
 
 @	IN	SOA	ns1	hostmaster (
-			2026122001 ; serial
+			2026122002 ; serial
 			2h         ; refresh
 			5m         ; retry
 			1d         ; expire
@@ -54,3 +54,4 @@ auth		IN	CNAME	gateway.ovy
 netbird		IN	CNAME	gateway.ovy
 
 _acme-challenge	IN	NS	ns1
+_acme-challenge.ovy	IN	NS	ns1
