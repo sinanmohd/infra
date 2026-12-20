@@ -13,10 +13,10 @@ let
   libSinan = inputsSinan.self.lib { inherit pkgs; };
 
   # renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
-  gatewayApiVersion = "v1.7.0";
+  gatewayApiVersion = "v1.7.1";
   gatewayApiCrds = pkgs.fetchurl {
     url = "https://github.com/kubernetes-sigs/gateway-api/releases/download/${gatewayApiVersion}/standard-install.yaml";
-    hash = "sha256-TiYCxMvhr7w5TYb0rGUi4aUmOwETO7oeQKbRpUnnU6E=";
+    hash = "sha256-z56iodU67Gi6zGzEeYXN2BQ7b7IX725pRGk1Vay2f1Q=";
   };
 
   k8sCa = config.sinan.certToolkit.cas.kubernetes;
