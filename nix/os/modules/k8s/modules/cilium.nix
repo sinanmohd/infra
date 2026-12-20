@@ -31,8 +31,8 @@ let
       tag = "v1.20.6";
       digest = "sha256:1c74d06a0214bb81b427a4b1f975834664348aad8519b0a1b070b90a0db6fee7";
       hashes = {
-        amd64 = "sha256-m0MQcdDezFn/lsxNIPPB9BYO+06J4wed4yALb4tlUNU=";
-        arm64 = "sha256-fvzlwxIsceytfdcqDGoxjUYTsvbdOMuWxHLgI047Qfc=";
+        amd64 = "sha256-/gXMQsk4X+gl1dwb5i1taFVkTsYk9m2dq2tGU7Lg4I4=";
+        arm64 = "sha256-c2H1vYw1MdYqYjkRLooB04MWh4mJTk6eMSOWGnNtH8Q=";
       };
     };
     operator = libSinan.ociImagePull {
@@ -40,8 +40,8 @@ let
       tag = "v1.20.6";
       digest = "sha256:f921e4fa5085f5b9f4d58778e41abe523c67ddc06903968c28554506fb37ad6c";
       hashes = {
-        amd64 = "sha256-Jin7BUmNXpI3ST3s+nUPniVXrvgqQU3NbdJmP+8JXqo=";
-        arm64 = "sha256-cJ4VkrRAWpEGtpsKyGMGzz/4mOaiadFDtPjzJunD4O4=";
+        amd64 = "sha256-UXjGu3pM6hrgiUSK2jIoX9y/II4Ex1/IGbapQ9u6pjc=";
+        arm64 = "sha256-AbF9c5HIIVEzN0Sx1diplxEsNp79LT/K4pYF4zuMnyA=";
       };
     };
     hubbleRelay = libSinan.ociImagePull {
@@ -49,8 +49,8 @@ let
       tag = "v1.20.6";
       digest = "sha256:7fbe96cdbc3662a598a8dfb3e547f877822402a108b617d757041d0f1a0166b6";
       hashes = {
-        amd64 = "sha256-dIy3Ued0hWLwb5vH7b+GeX8DY1PdY2GM9VZqGtsx8yQ=";
-        arm64 = "sha256-GxuRaFfTLkhNcRnEF9OBE+bz7LcUlEOFOVJJ6bZEYlI=";
+        amd64 = "sha256-yPy2gMTWeLu5iinNYXibcn1bEvRKU2AfY/Wf7Q0y7Gg=";
+        arm64 = "sha256-chIqKvsOWIi6wfiEpuKEDAaboYaDE3bojY1UuaYC1Mo=";
       };
     };
     hubbleUi = libSinan.ociImagePull {
@@ -58,8 +58,8 @@ let
       tag = "v0.13.7";
       digest = "sha256:1773bca237e3fc3d922b50f6d0e40ef17f8eca3fe5cd1abc6620eef88a640346";
       hashes = {
-        amd64 = "sha256-X5xmaLTOwlk6Cyk0/ggRKUEcx+LnTk+U5fhGGhoWdrk=";
-        arm64 = "sha256-0O56lTtQIw06O4uykEn/njTKNxhVKOi+xXtIrAqVkRY=";
+        amd64 = "sha256-/OfNN4Am0ZkW+bMbcKz8mJCQQaoX9CWrxi/8EOoVsCg=";
+        arm64 = "sha256-b8pPVqOv19bcGnCtpDF9cmt+IWQsLfGc0xP2/xXtfuw=";
       };
     };
     hubbleUiBackend = libSinan.ociImagePull {
@@ -67,8 +67,8 @@ let
       tag = "v0.13.7";
       digest = "sha256:e47a10fb74ee01ac6230895dafb2f180558fbfc4ff3cc0409e767ee995525b0f";
       hashes = {
-        amd64 = "sha256-CVpVtNys5owMO+5GJPvQmFRhErGfV+cn7UDU6/g8M94=";
-        arm64 = "sha256-ANmuaZeVAAlY+q0XEYHfyhaXEIovm9CrWXFnzUa+D1Y=";
+        amd64 = "sha256-Ut+GV99ZThrBlCpyvl02JrMU6pA/IaYw/cjDz2oXhPE=";
+        arm64 = "sha256-2Ngz7Sbo3NJSwWsEV8qYbUraU1JCC6QaSRQW5abbiu0=";
       };
     };
     certgen = libSinan.ociImagePull {
@@ -76,8 +76,8 @@ let
       tag = "v0.4.15";
       digest = "sha256:2f3b4dc1b2e16e57622a600922bb21d04f17448b68bae494c0c427f6b38fabf4";
       hashes = {
-        amd64 = "sha256-fUal2+dR88FFTs2qc3qFpCVsSoNLiSONufmPYZOJcuY=";
-        arm64 = "sha256-j8RkocqG+7Pt/0kWjc19T1DfUXNesoCnFcIMYkHn2I4=";
+        amd64 = "sha256-mDjxS+cRLni7Ic5jqKPh7fkK/5DkO7OET/OwupIX/30=";
+        arm64 = "sha256-J1x5B8bAVBQ1nDV+6mcRapS1qRWQu4lNnCc13wQZ6vg=";
       };
     };
     envoy = libSinan.ociImagePull {
@@ -85,8 +85,8 @@ let
       tag = "v1.39.6-1797429936-be3ad306cce229ce1db92133f22896ce20ebaae8";
       digest = "sha256:1e8c95f83ea8b4837790e8277d0cacf585e8dfca29bcb0807967bc1a2c6e8411";
       hashes = {
-        amd64 = "sha256-/NhK6ZpCNbVEP1nCk3Ujg8Ih81Lo/9I4B6l5vtR9q0c=";
-        arm64 = "sha256-63A9P2tomosjeiqp2mgoz0gFwMu8bDmeYHt/ClKm8po=";
+        amd64 = "sha256-Rgs4pNVSprCXxY6PIf0ZLHGbw1tpXJjOxDKGKsLryos=";
+        arm64 = "sha256-PKZRnm5ekEF4Ai7g7U2j9Q1e9bYxXmx9G7N7zpzkKyI=";
       };
     };
   };
