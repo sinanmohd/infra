@@ -245,6 +245,12 @@ spec:
                 targetRevision: 12.2.6
                 helm:
                   releaseName: velero
+                  valueFiles:
+                    - "$values/values/velero/values.sinan.yaml"
+                    - "$values/values/velero/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: netbird
             namespace: netbird
             project: platform

@@ -1,0 +1,27 @@
+snapshotsEnabled: false
+deployNodeAgent: true
+configuration:
+  volumeSnapshotLocation: []
+  backupStorageLocation:
+    - name: "backblaze-b2"
+      provider: "aws"
+      bucket: "com-sinanmohd-backups"
+      default: true
+      prefix: "velero"
+      config:
+        region: "eu-central-003"
+        checksumAlgorithm: ""
+        s3Url: "https://s3.eu-central-003.backblazeb2.com"
+  features: EnableCSI
+  logLevel: "warning"
+  defaultSnapshotMoveData: true
+  defaultItemOperationTimeout: 12h
+  defaultBackupStorageLocation: backblaze-b2
+
+initContainers:
+  - name: velero-plugin-for-aws
+    image: velero/velero-plugin-for-aws:v1.14.5
+    imagePullPolicy: IfNotPresent
+    volumeMounts:
+      - mountPath: /target
+        name: plugins
