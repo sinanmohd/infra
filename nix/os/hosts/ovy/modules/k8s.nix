@@ -6,7 +6,6 @@ let
   lbPeerInterface = "lb-peer";
   lbHost = "192.168.44.1";
   lbHost6 = "fd12:b0d8:44::1";
-  gatewayHost = "192.168.44.192";
 in
 {
   imports = [
@@ -19,19 +18,29 @@ in
       ipv6.enable = true;
       linstor.enable = true;
       cilium = {
-        # NOTE: we only have one public ipv4, so ipv4 LoadBalancers live on
-        # lb iface and the public ip gets dnat'd to them. ipv6 ones are public
-        # from our /64, ovh looks them up with ndp on wan, so announce there
         loadBalancer = {
           interface = wanInterface;
-          blocks = [
-            {
-              cidr = "192.168.44.192/26";
-            }
-            {
-              cidr = "2001:41d0:602:347d::ffff:0/112";
-            }
-          ];
+          pools = {
+            default.blocks = [
+              {
+                cidr = "192.168.44.192/26";
+              }
+              {
+                cidr = "fd12:b0d8:44::ffff:0/112";
+              }
+            ];
+            public = {
+              blocks = [
+                {
+                  cidr = "51.83.237.125/32";
+                }
+                {
+                  cidr = "2001:41d0:602:347d::ffff:0/112";
+                }
+              ];
+              serviceSelector.matchLabels.lb-pool = "public";
+            };
+          };
         };
         values.devices = [
           wanInterface
@@ -114,41 +123,6 @@ in
     ];
     apiserver.advertiseAddress = lbHost;
     kubelet.nodeIp = "${lbHost},${lbHost6}";
-  };
-
-  networking = {
-    nat = {
-      enable = true;
-      externalInterface = wanInterface;
-      forwardPorts = [
-        {
-          sourcePort = 80;
-          destination = "${gatewayHost}:80";
-          proto = "tcp";
-        }
-        {
-          sourcePort = 443;
-          destination = "${gatewayHost}:443";
-          proto = "tcp";
-        }
-        {
-          sourcePort = 3478;
-          destination = "${gatewayHost}:3478";
-          proto = "udp";
-        }
-      ];
-    };
-    # NOTE: the gateway's listeners, dnat'd from the public ipv4
-    # - 80 http, gateway-system/gateway-system-public serves it
-    # - 443 https, gateway-system/gateway-system-public serves it
-    # - 3478 stun, netbird/netbird-relay serves it through the udp listener
-    firewall.interfaces.${wanInterface} = {
-      allowedTCPPorts = [
-        80
-        443
-      ];
-      allowedUDPPorts = [ 3478 ];
-    };
   };
 
   # NOTE: only pod -> node, single node
