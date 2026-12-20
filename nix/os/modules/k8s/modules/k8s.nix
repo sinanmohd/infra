@@ -629,6 +629,9 @@ in
           resolvConf = lib.mkIf config.services.resolved.enable (
             lib.mkDefault "/run/systemd/resolve/resolv.conf"
           );
+          # NOTE: kernel quirk, pods inherit ipv4 forwarding from the node,
+          # ipv6 from the kernel defaults instead (off)
+          allowedUnsafeSysctls = lib.mkIf cfg.ipv6.enable [ "net.ipv6.conf.all.forwarding" ];
         };
 
         # NOTE: upstream taints master only nodes with unschedulable and the
