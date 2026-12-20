@@ -28,11 +28,19 @@ backend:
       envFromSecret:
         IDP_CLIENT_SECRET: netbird-keycloak/client-secret
       config:
+        # NOTE: public stun, ours runs in the cluster and pods asking it learn
+        # their own address instead of the node's public one
         stuns:
           - proto: udp
-            uri: stun:netbird.sinanmohd.com:3478
-            username: ""
-            password: ""
+            uri: stun:stun.cloudflare.com:3478
+          - proto: udp
+            uri: stun:stun.l.google.com:19302
+          - proto: udp
+            uri: stun:stun1.l.google.com:19302
+          - proto: udp
+            uri: stun:stun.nextcloud.com:3478
+          - proto: udp
+            uri: stun:global.stun.twilio.com:3478
         relay:
           addresses:
             - rels://netbird.sinanmohd.com:443
@@ -86,6 +94,6 @@ backend:
       config:
         exposedAddress: rels://netbird.sinanmohd.com:443
         stun:
-          enabled: true
+          enabled: false
       service:
-        stun: true
+        stun: false

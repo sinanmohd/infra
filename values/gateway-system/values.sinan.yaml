@@ -30,12 +30,6 @@ gateways:
           allowedRoutes:
             namespaces:
               from: All
-        - name: stun
-          protocol: UDP
-          port: 3478
-          allowedRoutes:
-            namespaces:
-              from: All
   private:
     spec:
       gatewayClassName: cilium

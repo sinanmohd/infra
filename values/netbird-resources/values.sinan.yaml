@@ -66,20 +66,6 @@ resources:
           backendRefs:
             - name: netbird-signal-grpc
               port: 80
-  netbird-stun:
-    apiVersion: gateway.networking.k8s.io/v1
-    kind: UDPRoute
-    metadata:
-      name: netbird-stun
-    spec:
-      parentRefs:
-        - name: gateway-system-public
-          namespace: gateway-system
-          sectionName: stun
-      rules:
-        - backendRefs:
-            - name: netbird-relay
-              port: 3478
   # NOTE: exit nodes list peers, not groups, so its identity (default.json)
   # comes from the secret, the exit node itself is set in the dashboard
   netbird-exit-node-deployment:
@@ -228,8 +214,8 @@ resources:
             - matchExpressions:
                 - key: k8s:io.kubernetes.pod.namespace
                   operator: Exists
-        # NOTE: [AGENT]: ovy's public ip is the node, allow what its firewall
-        # opens to the internet: ssh and mosh
+        # NOTE: ovy's public ip is the node, allow what its firewall opens to
+        # the internet: ssh and mosh
         - toEntities:
             - host
           toPorts:
