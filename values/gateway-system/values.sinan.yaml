@@ -36,6 +36,30 @@ gateways:
           allowedRoutes:
             namespaces:
               from: All
+  private:
+    spec:
+      gatewayClassName: cilium
+      infrastructure:
+        labels:
+          lb-pool: private
+      listeners:
+        - name: http
+          protocol: HTTP
+          port: 80
+          allowedRoutes:
+            namespaces:
+              from: All
+        - name: https
+          protocol: HTTPS
+          port: 443
+          hostname: "*.sinanmohd.com"
+          tls:
+            mode: Terminate
+            certificateRefs:
+              - name: sinanmohd-com-tls
+          allowedRoutes:
+            namespaces:
+              from: All
 
 extraObjects:
   sinanmohd-com-tls:
@@ -50,6 +74,7 @@ extraObjects:
       # argocd.sinanmohd.com needs _acme-challenge.argocd, which is not there
       dnsNames:
         - "*.sinanmohd.com"
+        - "*.ovy.sinanmohd.com"
       issuerRef:
         kind: ClusterIssuer
         name: letsencrypt
