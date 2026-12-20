@@ -14,6 +14,8 @@ dashboard:
 backend:
   split:
     management:
+      server:
+        dnsDomain: nb.sinanmohd.com
       persistence:
         storageClass: linstor-local-thick
       activityEventStore:
