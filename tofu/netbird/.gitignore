@@ -1,0 +1,3 @@
+.terraform/
+# NOTE: [AGENT]: local until the state moves to s3
+terraform.tfstate*

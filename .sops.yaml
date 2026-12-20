@@ -41,6 +41,11 @@ creation_rules:
           - *sinan
           - *machine_ovy
 
+  - path_regex: tofu/.*
+    key_groups:
+      - age:
+          - *sinan
+
   - path_regex: values/argocd/.*
     key_groups:
       - age:

@@ -1,0 +1,120 @@
+data "netbird_user" "owner" {
+  email = var.owner_email
+}
+
+resource "netbird_group" "owner" {
+  name = "owner"
+
+  lifecycle {
+    ignore_changes = [peers]
+  }
+}
+
+import {
+  to = netbird_user.owner
+  id = data.netbird_user.owner.id
+}
+
+resource "netbird_user" "owner" {
+  is_service_user = false
+  role            = "owner"
+  auto_groups     = [netbird_group.owner.id]
+
+  # WARN: destroying this deletes the account owner
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "netbird_dns_zone" "ovy" {
+  name                = "ovy.sinanmohd.com"
+  domain              = "ovy.sinanmohd.com"
+  enabled             = true
+  distribution_groups = [netbird_group.owner.id]
+}
+
+resource "netbird_dns_record" "private_gateway" {
+  for_each = var.private_services
+
+  zone_id = netbird_dns_zone.ovy.id
+  name    = "${each.key}.${netbird_dns_zone.ovy.domain}"
+  type    = "CNAME"
+  content = "cilium-gateway-gateway-system-private.gateway-system.${netbird_dns_zone.ovy.domain}"
+}
+
+resource "netbird_group" "private_gateway" {
+  name = "private-gateway"
+
+  lifecycle {
+    ignore_changes = [peers, resources]
+  }
+}
+
+data "netbird_group" "all" {
+  name = "All"
+}
+
+resource "netbird_policy" "owner" {
+  name    = "owner"
+  enabled = true
+
+  rule {
+    name          = "owner to everything"
+    action        = "accept"
+    enabled       = true
+    bidirectional = false
+    protocol      = "all"
+    sources       = [netbird_group.owner.id]
+    destinations = [
+      data.netbird_group.all.id,
+      netbird_group.private_gateway.id,
+    ]
+  }
+}
+
+data "netbird_peer" "exit_node" {
+  for_each = toset(flatten([for exit_node in var.exit_nodes : exit_node.peers]))
+
+  name = each.key
+}
+
+# TODO: move to the netbird provider once it has exit nodes
+resource "restapi_object" "exit_node" {
+  for_each = var.exit_nodes
+
+  path = "/exit-nodes"
+  data = jsonencode({
+    name        = each.key
+    description = each.value.description
+    enabled     = true
+    auto_apply  = true
+    peers = [
+      for peer in each.value.peers : {
+        peer_id = data.netbird_peer.exit_node[peer].id
+        enabled = true
+        metric  = 9999
+      }
+    ]
+  })
+}
+
+# NOTE: netbird wants an exit node as the only rule of its policy
+resource "netbird_policy" "owner_exit_node" {
+  for_each = var.exit_nodes
+
+  name    = "owner to exit node ${each.key}"
+  enabled = true
+
+  rule {
+    name          = "owner to exit node ${each.key}"
+    action        = "accept"
+    enabled       = true
+    bidirectional = false
+    protocol      = "all"
+    sources       = [netbird_group.owner.id]
+    destination_resource = {
+      type = "exit_node"
+      id   = restapi_object.exit_node[each.key].id
+    }
+  }
+}
