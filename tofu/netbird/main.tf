@@ -26,9 +26,22 @@ resource "netbird_user" "owner" {
   }
 }
 
-resource "netbird_dns_zone" "ovy" {
-  name                = "ovy.sinanmohd.com"
-  domain              = "ovy.sinanmohd.com"
+# NOTE: netbird refuses every name in its zones that it holds no record for,
+# instead of passing it on to the public dns. So no zone may cover a name knot
+# serves, like ovy.sinanmohd.com and gateway.ovy.sinanmohd.com. The operator's
+# records get a subdomain of their own, each private service a zone of its own
+resource "netbird_dns_zone" "k8s_ovy" {
+  name                = "k8s.ovy.sinanmohd.com"
+  domain              = "k8s.ovy.sinanmohd.com"
+  enabled             = true
+  distribution_groups = [netbird_group.owner.id]
+}
+
+resource "netbird_dns_zone" "private_gateway" {
+  for_each = var.private_services
+
+  name                = "${each.key}.ovy.sinanmohd.com"
+  domain              = "${each.key}.ovy.sinanmohd.com"
   enabled             = true
   distribution_groups = [netbird_group.owner.id]
 }
@@ -36,10 +49,10 @@ resource "netbird_dns_zone" "ovy" {
 resource "netbird_dns_record" "private_gateway" {
   for_each = var.private_services
 
-  zone_id = netbird_dns_zone.ovy.id
-  name    = "${each.key}.${netbird_dns_zone.ovy.domain}"
+  zone_id = netbird_dns_zone.private_gateway[each.key].id
+  name    = netbird_dns_zone.private_gateway[each.key].domain
   type    = "CNAME"
-  content = "cilium-gateway-gateway-system-private.gateway-system.${netbird_dns_zone.ovy.domain}"
+  content = "cilium-gateway-gateway-system-private.gateway-system.${netbird_dns_zone.k8s_ovy.domain}"
 }
 
 resource "netbird_group" "private_gateway" {

@@ -239,8 +239,8 @@ resources:
                 - port: "60000"
                   endPort: 61000
                   protocol: UDP
-  # NOTE: the operator's router. <service>.<namespace>.ovy.sinanmohd.com in the
-  # netbird zone of that name, which has to exist already
+  # NOTE: the operator's router. <service>.<namespace>.k8s.ovy.sinanmohd.com in
+  # the netbird zone of that name, which has to exist already
   netbird-router-ovy:
     apiVersion: netbird.io/v1alpha1
     kind: NetworkRouter
@@ -248,7 +248,7 @@ resources:
       name: ovy
     spec:
       dnsZoneRef:
-        name: ovy.sinanmohd.com
+        name: k8s.ovy.sinanmohd.com
       workloadOverride:
         replicas: 1
         # NOTE: the operator runs routers privileged, but like the
