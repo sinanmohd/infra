@@ -20,14 +20,17 @@ in
         loadBalancer = {
           interface = wanInterface;
           pools = {
-            default.blocks = [
-              {
-                cidr = "192.168.44.192/26";
-              }
-              {
-                cidr = "fd12:b0d8:44::ffff:0/112";
-              }
-            ];
+            private = {
+              blocks = [
+                {
+                  cidr = "192.168.44.192/26";
+                }
+                {
+                  cidr = "fd12:b0d8:44::ffff:0/112";
+                }
+              ];
+              serviceSelector.matchLabels.lb-pool = "private";
+            };
             public = {
               blocks = [
                 {
