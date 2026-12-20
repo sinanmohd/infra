@@ -63,6 +63,14 @@ resource "netbird_group" "private_gateway" {
   }
 }
 
+resource "netbird_group" "kube_api" {
+  name = "kube-api"
+
+  lifecycle {
+    ignore_changes = [peers, resources]
+  }
+}
+
 data "netbird_group" "all" {
   name = "All"
 }
@@ -81,6 +89,7 @@ resource "netbird_policy" "owner" {
     destinations = [
       data.netbird_group.all.id,
       netbird_group.private_gateway.id,
+      netbird_group.kube_api.id,
     ]
   }
 }

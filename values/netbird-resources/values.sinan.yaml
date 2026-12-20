@@ -260,6 +260,20 @@ resources:
       # NOTE: the group and its policy are in tofu/netbird
       groups:
         - name: private-gateway
+  netbird-resource-kube-api:
+    apiVersion: netbird.io/v1alpha1
+    kind: NetworkResource
+    metadata:
+      name: kube-api
+      namespace: default
+    spec:
+      networkRouterRef:
+        name: ovy
+        namespace: netbird
+      serviceRef:
+        name: kubernetes
+      groups:
+        - name: kube-api
   netbird-proxy-tls:
     apiVersion: cert-manager.io/v1
     kind: Certificate

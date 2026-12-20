@@ -12,6 +12,8 @@ realms:
         client:
           argocd:
             - name: admin
+          kubernetes:
+            - name: cluster-admin
       # NOTE: netbird's idp manager reads users through it
       users:
         - username: service-account-netbird-backend
@@ -31,6 +33,8 @@ realms:
               - realm-admin
             argocd:
               - admin
+            kubernetes:
+              - cluster-admin
     clients:
       netbird-client:
         name: NetBird
@@ -86,6 +90,29 @@ realms:
             protocolMapper: oidc-usermodel-client-role-mapper
             config:
               usermodel.clientRoleMapping.clientId: argocd
+              claim.name: groups
+              jsonType.label: String
+              multivalued: "true"
+              id.token.claim: "true"
+              access.token.claim: "true"
+              userinfo.token.claim: "true"
+      kubernetes:
+        name: Kubernetes
+        enabled: true
+        publicClient: true
+        standardFlowEnabled: true
+        directAccessGrantsEnabled: false
+        redirectUris:
+          - http://localhost:8000
+          - http://localhost:18000
+        attributes:
+          pkce.code.challenge.method: S256
+        protocolMappers:
+          - name: groups
+            protocol: openid-connect
+            protocolMapper: oidc-usermodel-client-role-mapper
+            config:
+              usermodel.clientRoleMapping.clientId: kubernetes
               claim.name: groups
               jsonType.label: String
               multivalued: "true"

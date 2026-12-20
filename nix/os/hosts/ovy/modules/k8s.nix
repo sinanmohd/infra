@@ -1,6 +1,30 @@
-{ config, ... }:
+{ config, pkgs, ... }:
 let
   k8sCfg = config.sinan.k8s;
+  authConfig = pkgs.writeText "authentication-config.json" (
+    builtins.toJSON {
+      apiVersion = "apiserver.config.k8s.io/v1";
+      kind = "AuthenticationConfiguration";
+      jwt = [
+        {
+          issuer = {
+            url = "https://auth.sinanmohd.com/realms/core";
+            audiences = [ "kubernetes" ];
+          };
+          claimMappings = {
+            username = {
+              claim = "preferred_username";
+              prefix = "oidc:";
+            };
+            groups = {
+              claim = "groups";
+              prefix = "oidc:";
+            };
+          };
+        }
+      ];
+    }
+  );
   wanInterface = "eno1";
   lbInterface = "lb";
   lbHost = "192.168.44.1";
@@ -122,7 +146,30 @@ in
       "master"
       "node"
     ];
-    apiserver.advertiseAddress = lbHost;
+    apiserver = {
+      advertiseAddress = lbHost;
+      extraOpts = "--authentication-config=${authConfig}";
+    };
+    addonManager.addons.oidc-cluster-admin = {
+      apiVersion = "rbac.authorization.k8s.io/v1";
+      kind = "ClusterRoleBinding";
+      metadata = {
+        name = "oidc-cluster-admin";
+        labels."addonmanager.kubernetes.io/mode" = "Reconcile";
+      };
+      roleRef = {
+        apiGroup = "rbac.authorization.k8s.io";
+        kind = "ClusterRole";
+        name = "cluster-admin";
+      };
+      subjects = [
+        {
+          apiGroup = "rbac.authorization.k8s.io";
+          kind = "Group";
+          name = "oidc:cluster-admin";
+        }
+      ];
+    };
     kubelet.nodeIp = "${lbHost},${lbHost6}";
   };
 

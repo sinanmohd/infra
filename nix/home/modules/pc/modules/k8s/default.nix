@@ -62,5 +62,6 @@
     kubectl-example
     kubectl-evict-pod
     kubectl-view-allocations
+    kubelogin-oidc
   ];
 }
