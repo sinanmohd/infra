@@ -54,6 +54,15 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: trust-manager
+            namespace: cert-manager
+            project: platform
+            sources:
+              - repoURL: https://charts.jetstack.io
+                chart: trust-manager
+                targetRevision: v0.26.0
+                helm:
+                  releaseName: trust-manager
           - name: cilium-resources
             namespace: kube-system
             project: platform

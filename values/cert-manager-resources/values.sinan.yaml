@@ -19,3 +19,19 @@ resources:
                 tsigSecretSecretRef:
                   name: rfc2136-tsig
                   key: secret
+  # NOTE: the public cas trust-manager ships, for gateways checking backends with
+  # public certificates. Cilium takes them only from a configmap
+  ca-certificates:
+    apiVersion: trust.cert-manager.io/v1alpha1
+    kind: Bundle
+    metadata:
+      name: ca-certificates
+    spec:
+      sources:
+        - useDefaultCAs: true
+      target:
+        configMap:
+          key: ca.crt
+        namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: netbird
