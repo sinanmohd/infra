@@ -10,6 +10,7 @@ realms:
       realm: core
       ssoSessionIdleTimeout: 604800
       ssoSessionMaxLifespan: 1209600
+      rememberMe: true
       roles:
         client:
           argocd:
