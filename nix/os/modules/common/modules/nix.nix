@@ -13,7 +13,7 @@
 
   system.autoUpgrade = {
     enable = true;
-    flake = "git+https://github.com/sinanmohd/infra?ref=master";
+    flake = lib.mkDefault "git+https://github.com/sinanmohd/infra?ref=master";
     dates = "04:00";
     randomizedDelaySec = "45min";
   };
