@@ -113,6 +113,7 @@ realms:
           - https://rustfs.sinanmohd.com
         attributes:
           pkce.code.challenge.method: S256
+          post.logout.redirect.uris: https://rustfs.sinanmohd.com/rustfs/console/auth/login
         protocolMappers:
           # NOTE: rustfs matches these roles as iam policies
           - name: groups
