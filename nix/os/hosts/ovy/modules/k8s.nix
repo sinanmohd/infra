@@ -150,6 +150,50 @@ in
       advertiseAddress = lbHost;
       extraOpts = "--authentication-config=${authConfig}";
     };
+    addonManager.bootstrapAddons = {
+      oidc-addon-manager-cr = {
+        apiVersion = "rbac.authorization.k8s.io/v1";
+        kind = "ClusterRole";
+        metadata.name = "system:kube-addon-manager:oidc";
+        rules = [
+          {
+            apiGroups = [ "rbac.authorization.k8s.io" ];
+            resources = [ "clusterrolebindings" ];
+            verbs = [
+              "get"
+              "list"
+              "watch"
+              "create"
+              "update"
+              "patch"
+              "delete"
+            ];
+          }
+          {
+            apiGroups = [ "rbac.authorization.k8s.io" ];
+            resources = [ "clusterroles" ];
+            resourceNames = [ "cluster-admin" ];
+            verbs = [ "bind" ];
+          }
+        ];
+      };
+      oidc-addon-manager-crb = {
+        apiVersion = "rbac.authorization.k8s.io/v1";
+        kind = "ClusterRoleBinding";
+        metadata.name = "system:kube-addon-manager:oidc";
+        roleRef = {
+          apiGroup = "rbac.authorization.k8s.io";
+          kind = "ClusterRole";
+          name = "system:kube-addon-manager:oidc";
+        };
+        subjects = [
+          {
+            kind = "User";
+            name = "system:kube-addon-manager";
+          }
+        ];
+      };
+    };
     addonManager.addons.oidc-cluster-admin = {
       apiVersion = "rbac.authorization.k8s.io/v1";
       kind = "ClusterRoleBinding";
