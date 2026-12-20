@@ -74,7 +74,7 @@ repoServer:
           value: "1.38.0"
         - name: VALS_VERSION
           # renovate: datasource=github-releases depName=helmfile/vals extractVersion=^v(?<version>.+)$
-          value: "0.53.0"
+          value: "0.54.0"
         - name: SOPS_VERSION
           # renovate: datasource=github-releases depName=getsops/sops extractVersion=^v(?<version>.+)$
           value: "3.13.3"
