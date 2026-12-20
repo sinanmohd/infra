@@ -78,3 +78,83 @@ resources:
         - backendRefs:
             - name: netbird-relay
               port: 3478
+  # NOTE: the exit node, a client like the netbird operator's routing peers.
+  # Netbird's exit nodes list peers, not groups, so its identity, the keys in
+  # its default.json, comes from the secret, and it enrolls once with a
+  # one-off setup key. The exit node itself lives in netbird, set in the
+  # dashboard
+  netbird-exit-node:
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: netbird-exit-node
+    spec:
+      strategy:
+        type: Recreate
+      selector:
+        matchLabels:
+          app.kubernetes.io/name: netbird-exit-node
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: netbird-exit-node
+        spec:
+          securityContext:
+            sysctls:
+              - name: net.ipv6.conf.all.forwarding
+                value: "1"
+          # NOTE: the client writes its config back, so it can't be ready only
+          initContainers:
+            - name: config
+              # renovate: datasource=docker depName=netbirdio/netbird
+              image: "netbirdio/netbird:0.85.2"
+              command: [cp, /config/default.json, /var/lib/netbird/default.json]
+              volumeMounts:
+                - name: config
+                  mountPath: /config
+                - name: state
+                  mountPath: /var/lib/netbird
+          containers:
+            - name: netbird
+              # renovate: datasource=docker depName=netbirdio/netbird
+              image: "netbirdio/netbird:0.85.2"
+              env:
+                - name: NB_MANAGEMENT_URL
+                  value: https://netbird.sinanmohd.com
+                - name: NB_HOSTNAME
+                  value: ovy-exit-node
+                - name: NB_SETUP_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: netbird-exit-node
+                      key: setup-key
+              securityContext:
+                capabilities:
+                  add:
+                    - NET_ADMIN
+              volumeMounts:
+                - name: state
+                  mountPath: /var/lib/netbird
+              startupProbe:
+                exec:
+                  command: [netbird, status, --check, startup]
+                periodSeconds: 10
+                failureThreshold: 30
+              readinessProbe:
+                exec:
+                  command: [netbird, status, --check, ready]
+                periodSeconds: 10
+              livenessProbe:
+                exec:
+                  command: [netbird, status, --check, ready]
+                periodSeconds: 10
+                failureThreshold: 6
+          volumes:
+            - name: config
+              secret:
+                secretName: netbird-exit-node
+                items:
+                  - key: default.json
+                    path: default.json
+            - name: state
+              emptyDir: {}
