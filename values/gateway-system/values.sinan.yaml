@@ -30,6 +30,17 @@ gateways:
           allowedRoutes:
             namespaces:
               from: All
+        # NOTE: the netbird proxy terminates tls itself, its login pages sit in
+        # front of every service it publishes
+        - name: netbird-proxy
+          protocol: TLS
+          port: 443
+          hostname: "*.proxy.sinanmohd.com"
+          tls:
+            mode: Passthrough
+          allowedRoutes:
+            namespaces:
+              from: All
   private:
     spec:
       gatewayClassName: cilium

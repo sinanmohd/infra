@@ -145,3 +145,21 @@ resource "netbird_token" "operator" {
   name            = "ovy"
   expiration_days = 365
 }
+
+# TODO: [AGENT]: move to the netbird provider once it has proxy tokens
+resource "restapi_object" "proxy_token" {
+  path = "/reverse-proxies/proxy-tokens"
+  data = jsonencode({
+    name       = "ovy"
+    expires_in = 0
+  })
+
+  # NOTE: tokens can only be listed, not read one by one
+  read_path = "/reverse-proxies/proxy-tokens"
+  read_search = {
+    search_key   = "id"
+    search_value = "{id}"
+  }
+  # NOTE: the list leaves out expires_in, and tokens have no update
+  ignore_all_server_changes = true
+}

@@ -260,3 +260,113 @@ resources:
       # NOTE: the group and its policy are in tofu/netbird
       groups:
         - name: private-gateway
+  netbird-proxy-tls:
+    apiVersion: cert-manager.io/v1
+    kind: Certificate
+    metadata:
+      name: netbird-proxy-tls
+    spec:
+      secretName: netbird-proxy-tls
+      dnsNames:
+        - "*.proxy.sinanmohd.com"
+      issuerRef:
+        kind: ClusterIssuer
+        name: letsencrypt
+  # NOTE: its token (netbird-proxy-token) comes from tofu/netbird
+  netbird-proxy-deployment:
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: netbird-proxy
+    spec:
+      selector:
+        matchLabels:
+          app.kubernetes.io/name: netbird-proxy
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: netbird-proxy
+        spec:
+          containers:
+            - name: netbird-proxy
+              # renovate: datasource=docker depName=netbirdio/reverse-proxy
+              image: "netbirdio/reverse-proxy:0.85.2"
+              env:
+                - name: NB_PROXY_MANAGEMENT_ADDRESS
+                  value: https://netbird.sinanmohd.com:443
+                - name: NB_PROXY_DOMAIN
+                  value: proxy.sinanmohd.com
+                - name: NB_PROXY_REQUIRE_SUBDOMAIN
+                  value: "true"
+                # NOTE: only 443 reaches it, through the gateway
+                - name: NB_PROXY_SUPPORTS_CUSTOM_PORTS
+                  value: "false"
+                - name: NB_PROXY_CERTIFICATE_DIRECTORY
+                  value: /certs
+                - name: NB_PROXY_HEALTH_ADDRESS
+                  value: :8080
+              envFrom:
+                - secretRef:
+                    name: netbird-proxy-token
+              ports:
+                - name: https
+                  containerPort: 8443
+                - name: health
+                  containerPort: 8080
+              volumeMounts:
+                - name: certs
+                  mountPath: /certs
+                  readOnly: true
+                - name: state
+                  mountPath: /var/lib/netbird
+              startupProbe:
+                httpGet:
+                  path: /healthz/startup
+                  port: health
+                periodSeconds: 10
+                failureThreshold: 30
+              readinessProbe:
+                httpGet:
+                  path: /healthz/ready
+                  port: health
+                periodSeconds: 10
+              livenessProbe:
+                httpGet:
+                  path: /healthz/live
+                  port: health
+                periodSeconds: 10
+                failureThreshold: 6
+          volumes:
+            - name: certs
+              secret:
+                secretName: netbird-proxy-tls
+            - name: state
+              emptyDir: {}
+  netbird-proxy-service:
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: netbird-proxy
+    spec:
+      selector:
+        app.kubernetes.io/name: netbird-proxy
+      ports:
+        - name: https
+          port: 443
+          targetPort: https
+  netbird-proxy-route:
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: TLSRoute
+    metadata:
+      name: netbird-proxy
+    spec:
+      parentRefs:
+        - name: gateway-system-public
+          namespace: gateway-system
+          sectionName: netbird-proxy
+      hostnames:
+        - "*.proxy.sinanmohd.com"
+      rules:
+        - backendRefs:
+            - name: netbird-proxy
+              port: 443

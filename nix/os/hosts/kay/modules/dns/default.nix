@@ -193,6 +193,11 @@ in
           template = "acme";
         }
         {
+          domain = "_acme-challenge.proxy.sinanmohd.com";
+          file = acmeSOA;
+          template = "acme";
+        }
+        {
           domain = "5.6.e.e.0.7.4.0.1.0.0.2.ip6.arpa";
           file = ./5.6.e.e.0.7.4.0.1.0.0.2.ip6.arpa.zone;
         }
