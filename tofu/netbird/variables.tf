@@ -13,6 +13,7 @@ variable "private_services" {
   type        = set(string)
   default = [
     "argocd",
+    "hubble",
   ]
 }
 
