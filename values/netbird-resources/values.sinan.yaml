@@ -143,9 +143,9 @@ resources:
                       name: netbird-exit-node
                       key: setup-key
               # NOTE: lets peers in first, cilium's nat alone only takes replies
-              # so both ends behind nat end up relayed. Netbird's default port,
-              # which the node's nat keeps on the way out, so the public address
-              # peers learn over stun is this one
+              # so both ends behind nat end up relayed. The NB_WIREGUARD_PORT
+              # pinned above, which the node's nat keeps on the way out, so the
+              # public address peers learn over stun is this one
               ports:
                 - name: wireguard
                   containerPort: 47502
