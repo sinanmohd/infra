@@ -148,19 +148,22 @@ resources:
                   value: https://netbird.sinanmohd.com
                 - name: NB_HOSTNAME
                   value: ovy-exit
+                  # NOTE: the config has no port, so netbird would pick random
+                - name: NB_WIREGUARD_PORT
+                  value: "47502"
                 - name: NB_SETUP_KEY
                   valueFrom:
                     secretKeyRef:
                       name: netbird-exit-node
                       key: setup-key
-              # NOTE: lets peers in first, cilium's nat alone only takes
-              # replies so both ends behind nat end up relayed. Netbird's default
-              # port, which the node's nat keeps on the way out, so the public
-              # address peers learn over stun is this one
+              # NOTE: lets peers in first, cilium's nat alone only takes replies
+              # so both ends behind nat end up relayed. Netbird's default port,
+              # which the node's nat keeps on the way out, so the public address
+              # peers learn over stun is this one
               ports:
                 - name: wireguard
-                  containerPort: 51820
-                  hostPort: 51820
+                  containerPort: 47502
+                  hostPort: 47502
                   protocol: UDP
               securityContext:
                 capabilities:
