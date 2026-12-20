@@ -1,0 +1,49 @@
+mode:
+  standalone:
+    enabled: true
+  distributed:
+    enabled: false
+
+replicaCount: 1
+
+storageclass:
+  name: linstor-local-thin
+  dataStorageSize: 32Gi
+
+config:
+  rustfs:
+    # NOTE: empty sends logs to stdout instead of a separate pvc
+    obs_log_directory: ""
+
+affinity:
+  podAntiAffinity:
+    enabled: false
+
+ingress:
+  enabled: false
+
+gatewayApi:
+  enabled: false
+
+extraEnv:
+  - name: RUSTFS_BROWSER_REDIRECT_URL
+    value: https://rustfs.sinanmohd.com
+  - name: RUSTFS_IDENTITY_OPENID_ENABLE
+    value: "on"
+  - name: RUSTFS_IDENTITY_OPENID_CONFIG_URL
+    value: https://auth.sinanmohd.com/realms/core
+  - name: RUSTFS_IDENTITY_OPENID_CLIENT_ID
+    value: rustfs
+  - name: RUSTFS_IDENTITY_OPENID_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: rustfs-oidc
+        key: client-secret
+  - name: RUSTFS_IDENTITY_OPENID_SCOPES
+    value: openid,profile,email
+  - name: RUSTFS_IDENTITY_OPENID_GROUPS_CLAIM
+    value: groups
+  - name: RUSTFS_IDENTITY_OPENID_USERNAME_CLAIM
+    value: preferred_username
+  - name: RUSTFS_IDENTITY_OPENID_DISPLAY_NAME
+    value: Keycloak

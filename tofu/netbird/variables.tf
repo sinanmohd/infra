@@ -9,12 +9,13 @@ variable "owner_email" {
 }
 
 variable "private_services" {
-  description = "Names under the ovy zone served by the private gateway"
+  description = "Names under sinanmohd.com served by the private gateway"
   type        = set(string)
   default = [
-    "argocd",
-    "hubble",
-    "kube",
+    "argocd.ovy",
+    "hubble.ovy",
+    "kube.ovy",
+    "rustfs",
   ]
 }
 

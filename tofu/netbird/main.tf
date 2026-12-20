@@ -40,8 +40,8 @@ resource "netbird_dns_zone" "k8s_ovy" {
 resource "netbird_dns_zone" "private_gateway" {
   for_each = var.private_services
 
-  name                = "${each.key}.ovy.sinanmohd.com"
-  domain              = "${each.key}.ovy.sinanmohd.com"
+  name                = "${each.key}.sinanmohd.com"
+  domain              = "${each.key}.sinanmohd.com"
   enabled             = true
   distribution_groups = [netbird_group.owner.id]
 }

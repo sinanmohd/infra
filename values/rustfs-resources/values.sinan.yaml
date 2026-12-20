@@ -1,0 +1,36 @@
+resources:
+  rustfs-console:
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: HTTPRoute
+    metadata:
+      name: rustfs-console
+    spec:
+      parentRefs:
+        - name: gateway-system-private
+          namespace: gateway-system
+          sectionName: https
+      hostnames:
+        - rustfs.sinanmohd.com
+      rules:
+        - backendRefs:
+            - name: rustfs-svc
+              port: 9001
+  rustfs-s3:
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: HTTPRoute
+    metadata:
+      name: rustfs-s3
+    spec:
+      parentRefs:
+        - name: gateway-system-public
+          namespace: gateway-system
+          sectionName: https
+      hostnames:
+        - s3.sinanmohd.com
+      rules:
+        - backendRefs:
+            - name: rustfs-svc
+              port: 9000
+          # NOTE: avoid gateway timeouts on large uploads and downloads
+          timeouts:
+            request: "0s"

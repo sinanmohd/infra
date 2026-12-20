@@ -100,7 +100,7 @@
         type = "lvm_vg";
         lvs = {
           vg1_thinpool = {
-            size = "1G";
+            size = "32G";
             lvm_type = "thin-pool";
             extraArgs = [
               "--chunksize"

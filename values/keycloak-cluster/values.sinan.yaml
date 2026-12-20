@@ -14,6 +14,8 @@ realms:
             - name: admin
           kubernetes:
             - name: cluster-admin
+          rustfs:
+            - name: consoleAdmin
       # NOTE: netbird's idp manager reads users through it
       users:
         - username: service-account-netbird-backend
@@ -35,6 +37,8 @@ realms:
               - admin
             kubernetes:
               - cluster-admin
+            rustfs:
+              - consoleAdmin
     clients:
       netbird-client:
         name: NetBird
@@ -90,6 +94,32 @@ realms:
             protocolMapper: oidc-usermodel-client-role-mapper
             config:
               usermodel.clientRoleMapping.clientId: argocd
+              claim.name: groups
+              jsonType.label: String
+              multivalued: "true"
+              id.token.claim: "true"
+              access.token.claim: "true"
+              userinfo.token.claim: "true"
+      rustfs:
+        name: RustFS
+        enabled: true
+        publicClient: false
+        clientAuthenticatorType: client-secret
+        standardFlowEnabled: true
+        directAccessGrantsEnabled: false
+        redirectUris:
+          - https://rustfs.sinanmohd.com/rustfs/admin/v3/oidc/callback/default
+        webOrigins:
+          - https://rustfs.sinanmohd.com
+        attributes:
+          pkce.code.challenge.method: S256
+        protocolMappers:
+          # NOTE: rustfs matches these roles as iam policies
+          - name: groups
+            protocol: openid-connect
+            protocolMapper: oidc-usermodel-client-role-mapper
+            config:
+              usermodel.clientRoleMapping.clientId: rustfs
               claim.name: groups
               jsonType.label: String
               multivalued: "true"

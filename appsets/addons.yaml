@@ -206,6 +206,36 @@ spec:
                 targetRevision: 0.132.0
                 helm:
                   releaseName: opentelemetry-operator
+          - name: rustfs
+            namespace: rustfs
+            project: platform
+            sources:
+              - repoURL: https://charts.rustfs.com
+                chart: rustfs
+                targetRevision: 1.1.0
+                helm:
+                  releaseName: rustfs
+                  valueFiles:
+                    - "$values/values/rustfs/values.sinan.yaml"
+                    - "$values/values/rustfs/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
+          - name: rustfs-resources
+            namespace: rustfs
+            project: platform
+            sources:
+              - repoURL: https://bedag.github.io/helm-charts/
+                chart: raw
+                targetRevision: 2.0.2
+                helm:
+                  releaseName: rustfs-resources
+                  valueFiles:
+                    - "$values/values/rustfs-resources/values.sinan.yaml"
+                    - "$values/values/rustfs-resources/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: velero
             namespace: velero
             project: platform
