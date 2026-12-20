@@ -38,7 +38,7 @@ let
         cilium = {
           loadBalancer = {
             interface = "eth1";
-            blocks = [
+            pools.default.blocks = [
               {
                 start = "192.168.1.${toString loadBalancerRange.first}";
                 stop = "192.168.1.${toString loadBalancerRange.last}";

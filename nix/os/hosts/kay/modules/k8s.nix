@@ -18,7 +18,7 @@ in
       loadBalancer = {
         interface = lanInterface;
         # NOTE: dhcp stops at .191, see router.nix
-        blocks = [
+        pools.default.blocks = [
           {
             cidr = "192.168.43.192/26";
           }

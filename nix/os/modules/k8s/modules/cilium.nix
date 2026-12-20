@@ -201,21 +201,50 @@ in
         '';
       };
 
-      blocks = lib.mkOption {
-        type = lib.types.listOf (lib.types.attrsOf lib.types.str);
-        default = [ ];
-        example = [
-          {
-            start = "192.168.1.200";
-            stop = "192.168.1.250";
+      pools = lib.mkOption {
+        type = lib.types.attrsOf (
+          lib.types.submodule {
+            options = {
+              blocks = lib.mkOption {
+                type = lib.types.listOf (lib.types.attrsOf lib.types.str);
+                example = [
+                  {
+                    start = "192.168.1.200";
+                    stop = "192.168.1.250";
+                  }
+                  {
+                    cidr = "2001:db8::/112";
+                  }
+                ];
+                description = ''
+                  IP blocks of the pool, each either `{ cidr = "..."; }` or
+                  `{ start = "..."; stop = "..."; }`
+                '';
+              };
+              serviceSelector = lib.mkOption {
+                type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);
+                default = null;
+                example = {
+                  matchLabels.lb-pool = "public";
+                };
+                description = ''
+                  Label selector of the Services that may get addresses from
+                  the pool, any Service when null
+                '';
+              };
+            };
           }
-          {
-            cidr = "2001:db8::/112";
-          }
-        ];
+        );
+        default = { };
+        example = {
+          default.blocks = [
+            {
+              cidr = "192.168.1.192/26";
+            }
+          ];
+        };
         description = ''
-          IP blocks of the `CiliumLoadBalancerIPPool`, each either
-          `{ cidr = "..."; }` or `{ start = "..."; stop = "..."; }`
+          `CiliumLoadBalancerIPPool`s by name
         '';
       };
     };
@@ -225,9 +254,8 @@ in
     assertions = [
       {
         assertion =
-          cfg.loadBalancer.blocks != [ ] && config.sinan.k8s.ipv6.enable
-          -> cfg.loadBalancer.interface != null;
-        message = "sinan.k8s.cilium.loadBalancer.interface must be set when sinan.k8s.ipv6.enable and blocks are set";
+          cfg.loadBalancer.pools != { } && config.sinan.k8s.ipv6.enable -> cfg.loadBalancer.interface != null;
+        message = "sinan.k8s.cilium.loadBalancer.interface must be set when sinan.k8s.ipv6.enable and pools are set";
       }
     ];
 
@@ -243,7 +271,7 @@ in
             kubeVersion = "v${k8sCfg.package.version}";
             values = lib.recursiveUpdate values cfg.values;
           })
-          (lib.mkIf (cfg.loadBalancer.blocks != [ ]) {
+          (lib.mkIf (cfg.loadBalancer.pools != { }) {
             cilium-lb-addon-manager-cr = {
               apiVersion = "rbac.authorization.k8s.io/v1";
               kind = "ClusterRole";
@@ -285,31 +313,41 @@ in
             };
           })
         ];
-        addons = lib.mkIf (cfg.loadBalancer.blocks != [ ]) {
-          cilium-lb-ip-pool = {
-            apiVersion = "cilium.io/v2";
-            kind = "CiliumLoadBalancerIPPool";
-            metadata = {
-              name = "default";
-              labels."addonmanager.kubernetes.io/mode" = "Reconcile";
-            };
-            spec.blocks = cfg.loadBalancer.blocks;
-          };
-          cilium-l2-announcement-policy = {
-            apiVersion = "cilium.io/v2alpha1";
-            kind = "CiliumL2AnnouncementPolicy";
-            metadata = {
-              name = "default";
-              labels."addonmanager.kubernetes.io/mode" = "Reconcile";
-            };
-            spec = {
-              loadBalancerIPs = true;
+        addons = lib.mkIf (cfg.loadBalancer.pools != { }) (
+          lib.mapAttrs' (
+            name: pool:
+            lib.nameValuePair "cilium-lb-ip-pool-${name}" {
+              apiVersion = "cilium.io/v2";
+              kind = "CiliumLoadBalancerIPPool";
+              metadata = {
+                inherit name;
+                labels."addonmanager.kubernetes.io/mode" = "Reconcile";
+              };
+              spec = {
+                inherit (pool) blocks;
+              }
+              // lib.optionalAttrs (pool.serviceSelector != null) {
+                inherit (pool) serviceSelector;
+              };
             }
-            // lib.optionalAttrs (cfg.loadBalancer.interface != null) {
-              interfaces = [ "^${lib.escapeRegex cfg.loadBalancer.interface}$" ];
+          ) cfg.loadBalancer.pools
+          // {
+            cilium-l2-announcement-policy = {
+              apiVersion = "cilium.io/v2alpha1";
+              kind = "CiliumL2AnnouncementPolicy";
+              metadata = {
+                name = "default";
+                labels."addonmanager.kubernetes.io/mode" = "Reconcile";
+              };
+              spec = {
+                loadBalancerIPs = true;
+              }
+              // lib.optionalAttrs (cfg.loadBalancer.interface != null) {
+                interfaces = [ "^${lib.escapeRegex cfg.loadBalancer.interface}$" ];
+              };
             };
-          };
-        };
+          }
+        );
       };
 
       flannel.enable = false;
