@@ -55,8 +55,8 @@ resources:
         - matches:
             - method:
                 service: management.ManagementService
-            # TODO: enable netbird's reverse proxy, and match
-            # management.ProxyService here for it
+            - method:
+                service: management.ProxyService
           backendRefs:
             - name: netbird-management-grpc
               port: 80
