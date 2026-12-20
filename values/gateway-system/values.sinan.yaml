@@ -63,8 +63,9 @@ extraObjects:
       name: sinanmohd-com-tls
     spec:
       secretName: sinanmohd-com-tls
-      # NOTE: only *.sinanmohd.com and sinanmohd.com can be issued, kay only
-      # takes updates to _acme-challenge.sinanmohd.com. A name like
+      # NOTE: kay only takes updates to _acme-challenge of sinanmohd.com,
+      # ovy.sinanmohd.com and proxy.sinanmohd.com, so only those names and the
+      # wildcards right under them can be issued. A name like
       # argocd.sinanmohd.com needs _acme-challenge.argocd, which is not there
       dnsNames:
         - "*.sinanmohd.com"
