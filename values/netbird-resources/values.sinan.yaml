@@ -8,6 +8,7 @@ resources:
       parentRefs:
         - name: gateway-system-public
           namespace: gateway-system
+          sectionName: https
       hostnames:
         - netbird.sinanmohd.com
       rules:
@@ -47,6 +48,7 @@ resources:
       parentRefs:
         - name: gateway-system-public
           namespace: gateway-system
+          sectionName: https
       hostnames:
         - netbird.sinanmohd.com
       rules:
