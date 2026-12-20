@@ -108,6 +108,7 @@ let
 
   values = {
     kubeProxyReplacement = true;
+    bpf.masquerade = true;
     ipam.mode = "kubernetes";
     rollOutCiliumPods = true;
     image = imageValues images.cilium;
