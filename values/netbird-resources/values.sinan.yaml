@@ -78,12 +78,9 @@ resources:
         - backendRefs:
             - name: netbird-relay
               port: 3478
-  # NOTE: the exit node, a client like the netbird operator's routing peers.
-  # Netbird's exit nodes list peers, not groups, so its identity, the keys in
-  # its default.json, comes from the secret, and it enrolls once with a
-  # one-off setup key. The exit node itself lives in netbird, set in the
-  # dashboard
-  netbird-exit-node:
+  # NOTE: exit nodes list peers, not groups, so its identity (default.json)
+  # comes from the secret, the exit node itself is set in the dashboard
+  netbird-exit-node-deployment:
     apiVersion: apps/v1
     kind: Deployment
     metadata:
