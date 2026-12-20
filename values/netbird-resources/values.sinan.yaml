@@ -305,6 +305,11 @@ resources:
                   value: /certs
                 - name: NB_PROXY_HEALTH_ADDRESS
                   value: :8080
+                # NOTE: the gateway connects from cilium's ingress
+                # address, picked from the pod ranges, and puts the visitor in
+                # x-forwarded-for. netbird-proxy-policy keeps other pods out
+                - name: NB_PROXY_TRUSTED_PROXIES
+                  value: 10.42.0.0/16,fd12:b0d8:b00b::/56
               envFrom:
                 - secretRef:
                     name: netbird-proxy-token
@@ -342,6 +347,36 @@ resources:
                 secretName: netbird-proxy-tls
             - name: state
               emptyDir: {}
+  # NOTE: https only from the gateway, the kubelet for the probes, and
+  # any udp for wireguard
+  netbird-proxy-policy:
+    apiVersion: cilium.io/v2
+    kind: CiliumNetworkPolicy
+    metadata:
+      name: netbird-proxy
+    spec:
+      endpointSelector:
+        matchLabels:
+          app.kubernetes.io/name: netbird-proxy
+      ingress:
+        - fromEntities:
+            - ingress
+          toPorts:
+            - ports:
+                - port: "8443"
+                  protocol: TCP
+        - fromEntities:
+            - host
+          toPorts:
+            - ports:
+                - port: "8080"
+                  protocol: TCP
+        - fromEntities:
+            - all
+          toPorts:
+            - ports:
+                - port: "0"
+                  protocol: UDP
   netbird-proxy-service:
     apiVersion: v1
     kind: Service
