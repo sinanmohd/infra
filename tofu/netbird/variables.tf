@@ -14,6 +14,7 @@ variable "private_services" {
   default = [
     "argocd",
     "hubble",
+    "kube",
   ]
 }
 

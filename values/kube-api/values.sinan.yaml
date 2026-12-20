@@ -1,0 +1,37 @@
+resources:
+  kube-api:
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: HTTPRoute
+    metadata:
+      name: kube-api
+    spec:
+      parentRefs:
+        - name: gateway-system-private
+          namespace: gateway-system
+          sectionName: https
+      hostnames:
+        - kube.ovy.sinanmohd.com
+      rules:
+        - backendRefs:
+            - name: kubernetes
+              port: 443
+          # NOTE: watches, logs -f and exec hold the request open
+          timeouts:
+            request: "0s"
+  kube-api-backend-tls:
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: BackendTLSPolicy
+    metadata:
+      name: kube-api
+    spec:
+      targetRefs:
+        - group: ""
+          kind: Service
+          name: kubernetes
+          sectionName: https
+      validation:
+        hostname: kubernetes.default
+        caCertificateRefs:
+          - group: ""
+            kind: ConfigMap
+            name: kube-root-ca.crt
