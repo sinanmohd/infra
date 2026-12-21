@@ -338,15 +338,6 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
-          - name: prometheus-operator-crds
-            namespace: monitoring
-            project: platform
-            sources:
-              - repoURL: https://prometheus-community.github.io/helm-charts
-                chart: prometheus-operator-crds
-                targetRevision: 34.0.0
-                helm:
-                  releaseName: prometheus-operator-crds
           - name: victoria-metrics
             namespace: monitoring
             project: platform
