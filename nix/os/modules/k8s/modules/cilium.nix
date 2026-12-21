@@ -9,6 +9,7 @@ let
   cfg = config.sinan.k8s.cilium;
   k8sCfg = config.services.kubernetes;
   kubeVipCfg = config.sinan.k8s.kubeVip;
+  hasPrometheusOperatorCrds = config.sinan.k8s.prometheusOperatorCrds.enable;
   isSingleNode = lib.elem "master" k8sCfg.roles && lib.length config.sinan.k8s.etcdMembers == 1;
 
   kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
@@ -135,12 +136,17 @@ let
         repository = "quay.io/cilium/operator";
         suffix = "";
       };
+      prometheus = {
+        metricsService = true;
+        serviceMonitor.enabled = hasPrometheusOperatorCrds;
+      };
     }
     // lib.optionalAttrs isSingleNode {
       replicas = 1;
     };
 
     envoy.image = imageValues images.envoy;
+    envoy.prometheus.serviceMonitor.enabled = hasPrometheusOperatorCrds;
     gatewayAPI = {
       gatewayClass.create = "true";
       enableAlpn = true;
@@ -159,8 +165,30 @@ let
         frontend.image = imageValues images.hubbleUi;
         backend.image = imageValues images.hubbleUiBackend;
       };
-      # NOTE: the helm method would render the private keys into /nix/store
+      # WARN: the helm method would render the private keys into /nix/store
       tls.auto.method = "cronJob";
+      # NOTE: the namespace labels are what the hubble dashboards filter on, ips
+      # and dns queries are left out to keep cardinality down
+      metrics.enabled = [
+        "dns:labelsContext=source_namespace,destination_namespace"
+        "drop:labelsContext=source_namespace,destination_namespace"
+        "tcp:labelsContext=source_namespace,destination_namespace"
+        "flow:labelsContext=source_namespace,destination_namespace"
+        "icmp:labelsContext=source_namespace,destination_namespace"
+        "port-distribution"
+        "httpV2:labelsContext=source_namespace,source_workload,destination_namespace,destination_workload,traffic_direction"
+      ];
+      metrics.serviceMonitor.enabled = hasPrometheusOperatorCrds;
+    };
+
+    prometheus = {
+      enabled = true;
+      metricsService = true;
+      serviceMonitor = {
+        enabled = hasPrometheusOperatorCrds;
+        # NOTE: rendered at build time, helm cannot see the crds
+        trustCRDsExist = true;
+      };
     };
   }
   // lib.optionalAttrs config.sinan.k8s.ipv6.enable (
