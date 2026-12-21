@@ -9,7 +9,7 @@ resources:
       # rustfs/rustfs#10670 (1.1.0 strips oidc state set-cookie, #10666)
       image: rustfs/rustfs:1.0.7
       credsSecret:
-        name: rustfs-credentials
+        name: rustfs-user-root
       network:
         ipFamilyPolicy: PreferDualStack
         ipFamilies:
@@ -49,3 +49,40 @@ resources:
           value: preferred_username
         - name: RUSTFS_IDENTITY_OPENID_DISPLAY_NAME
           value: Keycloak
+      policies:
+        - name: opentofu
+          document:
+            configMapKeyRef:
+              name: rustfs-policies
+              key: opentofu.json
+      users:
+        - name: opentofu
+          credsSecret:
+            name: rustfs-user-opentofu
+          policies:
+            - opentofu
+      buckets:
+        - name: opentofu
+          versioning: true
+  rustfs-policies:
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: rustfs-policies
+    data:
+      opentofu.json: |
+        {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": ["s3:GetBucketLocation", "s3:ListBucket"],
+              "Resource": ["arn:aws:s3:::opentofu"]
+            },
+            {
+              "Effect": "Allow",
+              "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+              "Resource": ["arn:aws:s3:::opentofu/*"]
+            }
+          ]
+        }
