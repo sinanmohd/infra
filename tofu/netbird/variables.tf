@@ -18,7 +18,7 @@ variable "private_services" {
   description = "Names under sinanmohd.com served by the private gateway"
   type        = set(string)
   default = [
-    "argocd.ovy",
+    "argocd",
     "hubble.ovy",
     "kube.ovy",
     "rustfs",
