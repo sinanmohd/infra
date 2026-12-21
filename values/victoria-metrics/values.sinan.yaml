@@ -262,6 +262,15 @@ defaultRules:
     # NOTE: by CloudNativePG, https://github.com/cloudnative-pg
     cloudnative-pg:
       url: https://raw.githubusercontent.com/cloudnative-pg/cloudnative-pg/main/docs/src/samples/monitoring/alerts.yaml
+    # NOTE: https://samber.github.io/awesome-prometheus-alerts/rules#velero
+    # NOTE: by Samuel Berthe, https://github.com/samber
+    velero:
+      url: https://raw.githubusercontent.com/samber/awesome-prometheus-alerts/master/dist/rules/velero/embedded-exporter.yml
+    # NOTE: keycloak ships no alerts, this is the only maintained one, on failed
+    # logins. It needs event-metrics-user-enabled
+    # NOTE: by Obmondo, https://github.com/Obmondo/KubeAid
+    keycloak:
+      url: https://raw.githubusercontent.com/Obmondo/KubeAid/master/build/kube-prometheus/mixins/keycloak/prometheus.yaml
     # NOTE: by RustFS, https://github.com/rustfs/rustfs
     rustfs-storage:
       url: https://raw.githubusercontent.com/rustfs/rustfs/1.0.7/.docker/observability/prometheus-rules/rustfs-storage.yml
