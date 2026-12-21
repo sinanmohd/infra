@@ -19,6 +19,10 @@ realms:
             - name: cluster-admin
           rustfs:
             - name: consoleAdmin
+          grafana:
+            - name: admin
+            - name: editor
+            - name: viewer
       # NOTE: netbird's idp manager reads users through it
       users:
         - username: service-account-netbird-backend
@@ -42,6 +46,8 @@ realms:
               - cluster-admin
             rustfs:
               - consoleAdmin
+            grafana:
+              - admin
     clients:
       netbird-client:
         name: NetBird
@@ -124,6 +130,32 @@ realms:
             protocolMapper: oidc-usermodel-client-role-mapper
             config:
               usermodel.clientRoleMapping.clientId: rustfs
+              claim.name: groups
+              jsonType.label: String
+              multivalued: "true"
+              id.token.claim: "true"
+              access.token.claim: "true"
+              userinfo.token.claim: "true"
+      grafana:
+        name: Grafana
+        enabled: true
+        publicClient: false
+        clientAuthenticatorType: client-secret
+        standardFlowEnabled: true
+        directAccessGrantsEnabled: false
+        redirectUris:
+          - https://grafana.sinanmohd.com/login/generic_oauth
+        webOrigins:
+          - https://grafana.sinanmohd.com
+        attributes:
+          pkce.code.challenge.method: S256
+          post.logout.redirect.uris: https://grafana.sinanmohd.com/login
+        protocolMappers:
+          - name: groups
+            protocol: openid-connect
+            protocolMapper: oidc-usermodel-client-role-mapper
+            config:
+              usermodel.clientRoleMapping.clientId: grafana
               claim.name: groups
               jsonType.label: String
               multivalued: "true"
