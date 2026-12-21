@@ -157,3 +157,28 @@ grafana:
         contains(groups[*], 'viewer') && 'Viewer'
       role_attribute_strict: true
       allow_assign_grafana_admin: true
+
+defaultDashboards:
+  sources:
+    # NOTE: https://grafana.com/grafana/dashboards/19993
+    # NOTE: by Adin Hodovic, https://github.com/adinhodovic
+    argocd-operational-overview:
+      url: https://grafana.com/api/dashboards/19993/revisions/latest/download
+    # NOTE: https://grafana.com/grafana/dashboards/19974
+    # NOTE: by Adin Hodovic, https://github.com/adinhodovic
+    argocd-application-overview:
+      url: https://grafana.com/api/dashboards/19974/revisions/latest/download
+    # NOTE: https://grafana.com/grafana/dashboards/19975
+    # NOTE: by Adin Hodovic, https://github.com/adinhodovic
+    argocd-notifications-overview:
+      url: https://grafana.com/api/dashboards/19975/revisions/latest/download
+defaultRules:
+  sources:
+    # NOTE: https://github.com/adinhodovic/argo-cd-mixin
+    # NOTE: by Adin Hodovic, https://github.com/adinhodovic
+    argo-cd:
+      url: https://raw.githubusercontent.com/adinhodovic/argo-cd-mixin/main/prometheus_alerts.yaml
+
+victoria-metrics-operator:
+  operator:
+    prometheus_converter_add_argocd_ignore_annotations: true
