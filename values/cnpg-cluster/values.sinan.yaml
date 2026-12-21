@@ -24,3 +24,6 @@ users:
   netbird:
     databases:
       - netbird
+  grafana:
+    databases:
+      - grafana
