@@ -27,6 +27,13 @@ let
   isSingleNode = isMaster && lib.length cfg.etcdMembers == 1;
   kubectl = lib.getExe' k8sCfg.package "kubectl";
   mkDefaultPriority = (lib.mkDefault null).priority;
+  corednsMetricsPort = 9153;
+  controlPlaneLabel = "node-role.kubernetes.io/control-plane";
+  nodeIpv4 =
+    if k8sCfg.kubelet.nodeIp != null then
+      lib.head (lib.splitString "," k8sCfg.kubelet.nodeIp)
+    else
+      null;
 
   hostAddresses =
     let
@@ -262,16 +269,46 @@ in
       addons:
       if cfg.enable && addons ? coredns-deploy then
         lib.recursiveUpdate addons {
-          coredns-deploy.spec.template.spec.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution =
-            [
+          coredns-deploy.spec.template.spec = {
+            affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution = [
               {
                 labelSelector.matchLabels.k8s-app = "kube-dns";
                 topologyKey = "kubernetes.io/hostname";
               }
             ];
+            containers =
+              let
+                setMetricsPort =
+                  port: port // lib.optionalAttrs (port.name == "metrics") { containerPort = corednsMetricsPort; };
+              in
+              map (
+                container: container // { ports = map setMetricsPort container.ports; }
+              ) addons.coredns-deploy.spec.template.spec.containers;
+          };
+          coredns-svc.metadata.annotations."prometheus.io/port" = toString corednsMetricsPort;
         }
       else
         addons;
+  };
+
+  # TODO: upstream coredns' metrics on 9153. The nixpkgs dns addon hardcodes
+  # 10055, which breaks scrapers by default, they all expect coredns' usual
+  # 9153, like the coredns scrape of victoria-metrics-k8s-stack here. Until
+  # then the corefile, the container port and the service annotation are all
+  # patched to 9153, and a change to the default corefile's prometheus line
+  # silently skips the swap
+  options.services.kubernetes.addons.dns.corefile = lib.mkOption {
+    apply =
+      corefile:
+      if cfg.enable then
+        lib.replaceStrings
+          [ "prometheus :10055" ]
+          [
+            "prometheus :${toString corednsMetricsPort}"
+          ]
+          corefile
+      else
+        corefile;
   };
 
   options.services.kubernetes.kubelet.seedDockerImages = lib.mkOption {
@@ -604,14 +641,32 @@ in
         })
       ];
 
+      # NOTE: listen on the node ip so pods can scrape /metrics
+      # TODO: upstream the usual 10257 and 10259 ports, nixpkgs still uses the
+      # removed insecure ports' 10252 and 10251, and the delegated auth
+      # kubeconfigs, without them every /metrics scrape gets a 403
       controllerManager = lib.mkIf isMaster {
         serviceAccountKeyFile = k8sCa.leaves.serviceAccount.keyPath;
         rootCaFile = k8sCa.root.certPath;
         kubeconfig = clientCert k8sCa.leaves.controllerManagerClient;
+        bindAddress = lib.mkIf (nodeIpv4 != null) nodeIpv4;
+        securePort = 10257;
+        extraOpts =
+          let
+            kubeconfig = k8sCfg.lib.mkKubeConfig "kube-controller-manager" k8sCfg.controllerManager.kubeconfig;
+          in
+          "--authentication-kubeconfig=${kubeconfig} --authorization-kubeconfig=${kubeconfig}";
       };
 
       scheduler = lib.mkIf isMaster {
         kubeconfig = clientCert k8sCa.leaves.schedulerClient;
+        address = lib.mkIf (nodeIpv4 != null) nodeIpv4;
+        port = 10259;
+        extraOpts =
+          let
+            kubeconfig = k8sCfg.lib.mkKubeConfig "kube-scheduler" k8sCfg.scheduler.kubeconfig;
+          in
+          "--authentication-kubeconfig=${kubeconfig} --authorization-kubeconfig=${kubeconfig}";
       };
 
       kubelet = lib.mkIf k8sCfg.kubelet.enable {
@@ -658,6 +713,7 @@ in
       peerCertFile = lib.mkDefault etcdCa.leaves.server.certPath;
       peerKeyFile = lib.mkDefault etcdCa.leaves.server.keyPath;
       peerTrustedCaFile = lib.mkDefault etcdCa.root.certPath;
+      extraConf.LISTEN_METRICS_URLS = lib.mkIf (nodeIpv4 != null) "http://${nodeIpv4}:2381";
     });
 
     sinan.k8s.seedImages = lib.concatLists options.services.kubernetes.kubelet.seedDockerImages.definitions;
@@ -747,6 +803,36 @@ in
           '';
         in
         lib.mkIf (addons != { }) [ "+${bootstrap}" ];
+    };
+
+    # NOTE: kubelet can't set node-role.kubernetes.io on its own for security
+    systemd.services.kube-control-plane-label = lib.mkIf (isMaster && k8sCfg.kubelet.enable) {
+      description = "Kubernetes control plane node label";
+      wantedBy = [ "multi-user.target" ];
+      wants = [
+        "kube-apiserver.service"
+        "kubelet.service"
+      ];
+      after = [
+        "kube-apiserver.service"
+        "kubelet.service"
+      ];
+      environment = {
+        KUBECONFIG = adminKubeconfig;
+        # NOTE: kubectl caches into ~/.kube, keep it in root's home
+        HOME = "/root";
+      };
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        until ${kubectl} label node --overwrite \
+          ${lib.escapeShellArg (lib.toLower k8sCfg.kubelet.hostname)} \
+          ${controlPlaneLabel}= > /dev/null 2>&1; do
+          sleep 1
+        done
+      '';
     };
 
     environment = {

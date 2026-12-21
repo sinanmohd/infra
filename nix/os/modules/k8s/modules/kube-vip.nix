@@ -15,10 +15,6 @@ let
   kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
   libSinan = inputsSinan.self.lib { inherit pkgs; };
 
-  # NOTE: kube-vip talks to the apiserver on localhost and holds its virtual
-  # address, so it may only run on masters, which get this label
-  kubeVipControlPlaneLabel = "kube-vip.infra.sinanmohd.com/control-plane";
-
   # NOTE: the appVersion of the chart release below
   kubeVipImage = libSinan.ociImagePull {
     name = "ghcr.io/kube-vip/kube-vip";
@@ -111,7 +107,7 @@ in
             vip_subnet = if cfg.addressIpv6 != null then "32,128" else "32";
 
             cp_enable = "true";
-            # NOTE: [AGENT]: Cilium handles LoadBalancer services
+            # NOTE: Cilium handles LoadBalancer services
             svc_enable = "false";
             vip_leaderelection = "true";
             # NOTE: on upstream, balances the address over every apiserver with
@@ -124,7 +120,9 @@ in
             KUBERNETES_SERVICE_HOST = "127.0.0.1";
             KUBERNETES_SERVICE_PORT = toString k8sCfg.apiserver.securePort;
           };
-          nodeSelector.${kubeVipControlPlaneLabel} = "true";
+          # NOTE: kube-vip talks to the apiserver on localhost and holds its
+          # virtual address, so it may only run on masters, which get this label
+          nodeSelector."node-role.kubernetes.io/control-plane" = "";
           envValueFrom.vip_nodename.fieldRef.fieldPath = "spec.nodeName";
         } cfg.values;
       };
@@ -137,11 +135,6 @@ in
             "https://${cfg.address}:${toString k8sCfg.apiserver.securePort}"
         );
         apiserver.extraSANs = lib.mkIf isMaster (lib.splitString "," addresses);
-
-        kubelet = lib.mkIf k8sCfg.kubelet.enable {
-          extraOpts = lib.mkIf isMaster "--node-labels=${kubeVipControlPlaneLabel}=true";
-        };
-
       };
     })
   ];
