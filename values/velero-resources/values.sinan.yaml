@@ -1,9 +1,9 @@
 resources:
-  velero-s3-proxy-config:
+  velero-s3-crypt-config:
     apiVersion: v1
     kind: ConfigMap
     metadata:
-      name: velero-s3-proxy
+      name: velero-s3-crypt
     data:
       # NOTE: velero sees one bucket, the combine remotes split it by path.
       # resource tarballs go through crypt, kopia data skips it since kopia
@@ -42,11 +42,11 @@ resources:
           RCLONE_CONFIG_RESOURCES_PASSWORD RCLONE_CONFIG_RESOURCES_PASSWORD2
 
         exec rclone serve s3 "$@" root:
-  velero-s3-proxy-deployment:
+  velero-s3-crypt-deployment:
     apiVersion: apps/v1
     kind: Deployment
     metadata:
-      name: velero-s3-proxy
+      name: velero-s3-crypt
     spec:
       # WARN: the vfs directory cache only sees writes made through its own pod,
       # a second replica would list stale objects to kopia
@@ -55,11 +55,11 @@ resources:
         type: Recreate
       selector:
         matchLabels:
-          app.kubernetes.io/name: velero-s3-proxy
+          app.kubernetes.io/name: velero-s3-crypt
       template:
         metadata:
           labels:
-            app.kubernetes.io/name: velero-s3-proxy
+            app.kubernetes.io/name: velero-s3-crypt
         spec:
           securityContext:
             runAsNonRoot: true
@@ -122,7 +122,7 @@ resources:
           volumes:
             - name: config
               configMap:
-                name: velero-s3-proxy
+                name: velero-s3-crypt
             - name: credentials
               secret:
                 secretName: velero-s3-proxy
@@ -131,33 +131,33 @@ resources:
                 secretName: velero
             - name: tmp
               emptyDir: {}
-  velero-s3-proxy-service:
+  velero-s3-crypt-service:
     apiVersion: v1
     kind: Service
     metadata:
-      name: velero-s3-proxy
+      name: velero-s3-crypt
     spec:
       selector:
-        app.kubernetes.io/name: velero-s3-proxy
+        app.kubernetes.io/name: velero-s3-crypt
       ports:
         - name: s3
           port: 8080
           targetPort: s3
-  velero-s3-proxy-route:
+  velero-s3-crypt-route:
     apiVersion: gateway.networking.k8s.io/v1
     kind: HTTPRoute
     metadata:
-      name: velero-s3-proxy
+      name: velero-s3-crypt
     spec:
       parentRefs:
         - name: gateway-system-private
           namespace: gateway-system
           sectionName: https
       hostnames:
-        - velero-s3.sinanmohd.com
+        - velero-s3-crypt.sinanmohd.com
       rules:
         - backendRefs:
-            - name: velero-s3-proxy
+            - name: velero-s3-crypt
               port: 8080
           timeouts:
             request: "0s"

@@ -16,7 +16,7 @@ variable "private_services" {
     "hubble.ovy",
     "kube.ovy",
     "rustfs",
-    "velero-s3",
+    "velero-s3-crypt",
   ]
 }
 

@@ -10,10 +10,10 @@ configuration:
         region: "eu-central-003"
         checksumAlgorithm: ""
         s3ForcePathStyle: "true"
-        s3Url: "http://velero-s3-proxy.velero.svc:8080"
+        s3Url: "http://velero-s3-crypt.velero.svc:8080"
         # NOTE: presigned urls for the velero cli, which runs outside
         # the cluster and cannot resolve the service name
-        publicUrl: "https://velero-s3.sinanmohd.com"
+        publicUrl: "https://velero-s3-crypt.sinanmohd.com"
   features: EnableCSI
   logLevel: "warning"
   defaultSnapshotMoveData: true
