@@ -39,6 +39,10 @@ spec:
       secret: {{ include "keycloak-cluster.fullname" $ }}-config-cli
     {{- end }}
   {{- end }}
+  {{- with $.Values.additionalOptions }}
+  additionalOptions:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
   http:
     httpEnabled: true
   ingress:

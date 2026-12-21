@@ -31,3 +31,4 @@ imagePullSecrets: []
 
 realms: {}
 affinity: {}
+additionalOptions: []

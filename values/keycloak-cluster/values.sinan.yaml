@@ -1,5 +1,17 @@
 hostname: auth.sinanmohd.com
 
+additionalOptions:
+  - name: metrics-enabled
+    value: "true"
+  # NOTE: the capacity planning dashboard needs the user events
+  - name: event-metrics-user-enabled
+    value: "true"
+  # NOTE: the latency heatmaps and the 250ms slo panels need these
+  - name: http-metrics-histograms-enabled
+    value: "true"
+  - name: http-metrics-slos
+    value: "250"
+
 httpRoute:
   enabled: true
 
