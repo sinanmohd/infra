@@ -1,3 +1,11 @@
 sts:
   tls:
     auto: true
+
+dashboard:
+  namespace: monitoring
+operator:
+  serviceMonitor:
+    enabled: true
+  prometheusRule:
+    enabled: true
