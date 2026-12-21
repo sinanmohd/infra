@@ -101,7 +101,8 @@ data "netbird_peer" "exit_node" {
 resource "restapi_object" "exit_node" {
   for_each = var.exit_nodes
 
-  path = "/exit-nodes"
+  path                    = "/exit-nodes"
+  ignore_server_additions = true
   data = jsonencode({
     name        = each.key
     description = each.value.description
