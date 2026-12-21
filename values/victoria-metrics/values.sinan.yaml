@@ -229,6 +229,10 @@ defaultDashboards:
     # NOTE: by Piraeus Datastore, https://github.com/piraeusdatastore
     piraeus-datastore:
       url: https://raw.githubusercontent.com/piraeusdatastore/helm-charts/linstor-cluster-1.3.2/charts/linstor-cluster/dashboard.json
+    # NOTE: https://grafana.com/grafana/dashboards/22604
+    # NOTE: by reefland, https://github.com/reefland
+    smartctl-exporter:
+      url: https://grafana.com/api/dashboards/22604/revisions/latest/download
     # NOTE: by NetBird, https://github.com/netbirdio/netbird
     netbird-management:
       url: https://raw.githubusercontent.com/netbirdio/netbird/v0.85.2/infrastructure_files/observability/grafana/dashboards/management.json

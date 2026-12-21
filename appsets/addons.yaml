@@ -343,6 +343,20 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: smartctl-exporter
+            namespace: monitoring
+            project: platform
+            sources:
+              - repoURL: https://prometheus-community.github.io/helm-charts
+                chart: prometheus-smartctl-exporter
+                targetRevision: 0.20.1
+                helm:
+                  releaseName: smartctl-exporter
+                  valueFiles:
+                    - "$values/values/smartctl-exporter/values.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: victoria-metrics
             namespace: monitoring
             project: platform
