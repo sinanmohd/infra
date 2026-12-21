@@ -185,14 +185,18 @@ defaultDashboards:
     # NOTE: by the Cilium project, https://github.com/cilium/cilium
     hubble:
       url: https://raw.githubusercontent.com/cilium/cilium/v1.20.6/install/kubernetes/cilium/files/hubble/dashboards/hubble-dashboard.json
+    # TODO: UPSTREAM: the sync job names the configmap after the dashboard
+    # title and keeps its brackets, "Hubble / DNS Overview (Namespace)" becomes
+    # hubble-dns-overview-(namespace), which kubernetes rejects, and that fails
+    # the whole sync job
     # NOTE: https://grafana.com/grafana/dashboards/19424
     # NOTE: by Isovalent, https://github.com/isovalent
-    hubble-network-overview:
-      url: https://grafana.com/api/dashboards/19424/revisions/latest/download
+    # hubble-network-overview:
+    #   url: https://grafana.com/api/dashboards/19424/revisions/latest/download
     # NOTE: https://grafana.com/grafana/dashboards/19425
     # NOTE: by Isovalent, https://github.com/isovalent
-    hubble-dns-overview:
-      url: https://grafana.com/api/dashboards/19425/revisions/latest/download
+    # hubble-dns-overview:
+    #   url: https://grafana.com/api/dashboards/19425/revisions/latest/download
     # NOTE: https://grafana.com/grafana/dashboards/19423
     # NOTE: by Isovalent, https://github.com/isovalent
     hubble-l7-http:
