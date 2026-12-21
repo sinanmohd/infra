@@ -21,6 +21,8 @@ backend:
         tag: sha-33f2be503
       server:
         dnsDomain: nb.sinanmohd.com
+      metrics:
+        enabled: true
       persistence:
         storageClass: linstor-local-thick
       activityEventStore:
@@ -95,5 +97,14 @@ backend:
         exposedAddress: rels://netbird.sinanmohd.com:443
         stun:
           enabled: false
+        metrics:
+          enabled: true
       service:
         stun: false
+    signal:
+      metrics:
+        enabled: true
+
+metrics:
+  serviceMonitor:
+    enabled: true
