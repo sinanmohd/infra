@@ -17,6 +17,8 @@ configuration:
   features: EnableCSI
   logLevel: "warning"
   defaultSnapshotMoveData: true
+  # NOTE: 14 days
+  defaultBackupTTL: 336h
   defaultItemOperationTimeout: 12h
 
 initContainers:
