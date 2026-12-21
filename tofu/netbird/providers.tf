@@ -13,6 +13,27 @@ terraform {
       version = "3.0.1"
     }
   }
+
+  # NOTE:
+  #   export AWS_ACCESS_KEY_ID=opentofu
+  #   export AWS_SECRET_ACCESS_KEY="$(sops decrypt --extract '["resources"]["rustfs-user-opentofu"]["stringData"]["secretkey"]' ../../values/rustfs/secrets.sinan.yaml)"
+  backend "s3" {
+    bucket = "opentofu"
+    key    = "netbird/terraform.tfstate"
+    region = "us-east-1"
+    endpoints = {
+      s3 = "https://s3.sinanmohd.com"
+    }
+    use_path_style = true
+    use_lockfile   = true
+
+    # NOTE: skip the aws only checks
+    skip_credentials_validation = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = true
+    skip_metadata_api_check     = true
+    skip_s3_checksum            = true
+  }
 }
 
 data "sops_file" "secrets" {
