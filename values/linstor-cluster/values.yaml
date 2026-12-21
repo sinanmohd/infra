@@ -44,3 +44,8 @@ storageClasses:
     parameters:
       linstor.csi.linbit.com/storagePool: lvm-thin
       linstor.csi.linbit.com/autoPlace: "3"
+
+monitoring:
+  enabled: true
+  dashboard:
+    enabled: false
