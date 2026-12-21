@@ -225,6 +225,15 @@ defaultDashboards:
     # NOTE: by Piraeus Datastore, https://github.com/piraeusdatastore
     piraeus-datastore:
       url: https://raw.githubusercontent.com/piraeusdatastore/helm-charts/linstor-cluster-1.3.2/charts/linstor-cluster/dashboard.json
+    # NOTE: by NetBird, https://github.com/netbirdio/netbird
+    netbird-management:
+      url: https://raw.githubusercontent.com/netbirdio/netbird/v0.85.2/infrastructure_files/observability/grafana/dashboards/management.json
+    # NOTE: by NetBird, https://github.com/netbirdio/netbird
+    netbird-signal:
+      url: https://raw.githubusercontent.com/netbirdio/netbird/v0.85.2/infrastructure_files/observability/grafana/dashboards/signal.json
+    # NOTE: by NetBird, https://github.com/netbirdio/netbird
+    netbird-relay:
+      url: https://raw.githubusercontent.com/netbirdio/netbird/v0.85.2/infrastructure_files/observability/grafana/dashboards/relay.json
 defaultRules:
   sources:
     # NOTE: https://github.com/adinhodovic/argo-cd-mixin
