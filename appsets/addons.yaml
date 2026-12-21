@@ -141,6 +141,20 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: snapshot-controller
+            namespace: kube-system
+            project: platform
+            sources:
+              - repoURL: https://piraeus.io/helm-charts
+                chart: snapshot-controller
+                targetRevision: 5.4.1
+                helm:
+                  releaseName: snapshot-controller
+                  valueFiles:
+                    - "$values/values/snapshot-controller/values.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: cloudnative-pg
             namespace: cnpg-system
             project: platform
