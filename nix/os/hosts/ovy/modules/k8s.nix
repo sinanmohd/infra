@@ -237,14 +237,18 @@ in
   # - 4244 hubble, hubble-relay/hubble-relay pulls flows from it
   # - 6443 apiserver, pods dial and cilium translates it to node ip
   # - 10250 kubelet, metrics-server/metrics-server dials it for metrics
+  # - 9100 node exporter, monitoring/vmagent scrapes it
+  # - 2381 etcd metrics, monitoring/vmagent scrapes it
+  # - 10257 controller manager, monitoring/vmagent scrapes its metrics
+  # - 10259 scheduler, monitoring/vmagent scrapes its metrics
   networking.firewall.extraInputRules = ''
     iifname { "lxc*", "cilium_*" } \
       ip saddr ${k8sCfg.ipv4.podCidr} \
-      tcp dport { 3366, 3367, 4240, 4244, 6443, 10250 } \
+      tcp dport { 2381, 3366, 3367, 4240, 4244, 6443, 9100, 10250, 10257, 10259 } \
       accept
     iifname { "lxc*", "cilium_*" } \
       ip6 saddr ${k8sCfg.ipv6.podCidr} \
-      tcp dport { 3366, 3367, 4240, 4244, 6443, 10250 } \
+      tcp dport { 2381, 3366, 3367, 4240, 4244, 6443, 9100, 10250, 10257, 10259 } \
       accept
   '';
 }
