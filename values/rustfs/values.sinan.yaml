@@ -10,6 +10,11 @@ resources:
       image: rustfs/rustfs:1.0.7
       credsSecret:
         name: rustfs-credentials
+      network:
+        ipFamilyPolicy: PreferDualStack
+        ipFamilies:
+          - IPv4
+          - IPv6
       pools:
         - name: pool-0
           servers: 1
