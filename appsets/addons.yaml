@@ -338,6 +338,34 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: victoria-metrics
+            namespace: monitoring
+            project: platform
+            sources:
+              - repoURL: https://victoriametrics.github.io/helm-charts
+                chart: victoria-metrics-k8s-stack
+                targetRevision: 0.101.0
+                helm:
+                  releaseName: victoria-metrics
+                  valueFiles:
+                    - "$values/values/victoria-metrics/values.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
+          - name: victoria-metrics-resources
+            namespace: monitoring
+            project: platform
+            sources:
+              - repoURL: https://bedag.github.io/helm-charts/
+                chart: raw
+                targetRevision: 2.0.2
+                helm:
+                  releaseName: victoria-metrics-resources
+                  valueFiles:
+                    - "$values/values/victoria-metrics-resources/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
   template:
     metadata:
       name: "{{.name}}"
