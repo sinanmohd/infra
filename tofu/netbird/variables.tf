@@ -19,6 +19,7 @@ variable "private_services" {
   type        = set(string)
   default = [
     "argocd",
+    "grafana",
     "hubble.ovy",
     "kube.ovy",
     "rustfs",
