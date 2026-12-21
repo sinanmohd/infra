@@ -1,55 +1,46 @@
-image:
+resources:
   rustfs:
-    # TODO: back to the chart's image after a release includes
-    # rustfs/rustfs#10670 (1.1.0 strips oidc state set-cookie, #10666)
-    tag: "1.0.7"
-
-mode:
-  standalone:
-    enabled: true
-  distributed:
-    enabled: false
-
-replicaCount: 1
-
-storageclass:
-  name: linstor-local-thin
-  dataStorageSize: 32Gi
-
-config:
-  rustfs:
-    # NOTE: empty sends logs to stdout instead of a separate pvc
-    obs_log_directory: ""
-
-affinity:
-  podAntiAffinity:
-    enabled: false
-
-ingress:
-  enabled: false
-
-gatewayApi:
-  enabled: false
-
-extraEnv:
-  - name: RUSTFS_BROWSER_REDIRECT_URL
-    value: https://rustfs.sinanmohd.com
-  - name: RUSTFS_IDENTITY_OPENID_ENABLE
-    value: "on"
-  - name: RUSTFS_IDENTITY_OPENID_CONFIG_URL
-    value: https://auth.sinanmohd.com/realms/core
-  - name: RUSTFS_IDENTITY_OPENID_CLIENT_ID
-    value: rustfs
-  - name: RUSTFS_IDENTITY_OPENID_CLIENT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: rustfs-oidc
-        key: client-secret
-  - name: RUSTFS_IDENTITY_OPENID_SCOPES
-    value: openid,profile,email
-  - name: RUSTFS_IDENTITY_OPENID_GROUPS_CLAIM
-    value: groups
-  - name: RUSTFS_IDENTITY_OPENID_USERNAME_CLAIM
-    value: preferred_username
-  - name: RUSTFS_IDENTITY_OPENID_DISPLAY_NAME
-    value: Keycloak
+    apiVersion: rustfs.com/v1alpha1
+    kind: Tenant
+    metadata:
+      name: rustfs
+    spec:
+      # TODO: back to the chart's image after a release includes
+      # rustfs/rustfs#10670 (1.1.0 strips oidc state set-cookie, #10666)
+      image: rustfs/rustfs:1.0.7
+      credsSecret:
+        name: rustfs-credentials
+      pools:
+        - name: pool-0
+          servers: 1
+          persistence:
+            volumesPerServer: 1
+            volumeClaimTemplate:
+              accessModes:
+                - ReadWriteOnce
+              storageClassName: linstor-local-thin
+              resources:
+                requests:
+                  storage: 32Gi
+      env:
+        - name: RUSTFS_BROWSER_REDIRECT_URL
+          value: https://rustfs.sinanmohd.com
+        - name: RUSTFS_IDENTITY_OPENID_ENABLE
+          value: "on"
+        - name: RUSTFS_IDENTITY_OPENID_CONFIG_URL
+          value: https://auth.sinanmohd.com/realms/core
+        - name: RUSTFS_IDENTITY_OPENID_CLIENT_ID
+          value: rustfs
+        - name: RUSTFS_IDENTITY_OPENID_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: rustfs-oidc
+              key: client-secret
+        - name: RUSTFS_IDENTITY_OPENID_SCOPES
+          value: openid,profile,email
+        - name: RUSTFS_IDENTITY_OPENID_GROUPS_CLAIM
+          value: groups
+        - name: RUSTFS_IDENTITY_OPENID_USERNAME_CLAIM
+          value: preferred_username
+        - name: RUSTFS_IDENTITY_OPENID_DISPLAY_NAME
+          value: Keycloak

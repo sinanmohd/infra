@@ -1,0 +1,3 @@
+sts:
+  tls:
+    auto: true

@@ -13,7 +13,7 @@ resources:
         - rustfs.sinanmohd.com
       rules:
         - backendRefs:
-            - name: rustfs-svc
+            - name: rustfs-console
               port: 9001
   rustfs-s3:
     apiVersion: gateway.networking.k8s.io/v1
@@ -29,8 +29,7 @@ resources:
         - s3.sinanmohd.com
       rules:
         - backendRefs:
-            - name: rustfs-svc
+            - name: rustfs-io
               port: 9000
-          # NOTE: avoid gateway timeouts on large uploads and downloads
           timeouts:
             request: "0s"

@@ -220,13 +220,27 @@ spec:
                 targetRevision: 0.132.0
                 helm:
                   releaseName: opentelemetry-operator
+          - name: rustfs-operator
+            namespace: rustfs-system
+            project: platform
+            sources:
+              - repoURL: https://operator.rustfs.com
+                chart: rustfs-operator
+                targetRevision: 0.0.9
+                helm:
+                  releaseName: rustfs-operator
+                  valueFiles:
+                    - "$values/values/rustfs-operator/values.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: rustfs
             namespace: rustfs
             project: platform
             sources:
-              - repoURL: https://charts.rustfs.com
-                chart: rustfs
-                targetRevision: 1.1.0
+              - repoURL: https://bedag.github.io/helm-charts/
+                chart: raw
+                targetRevision: 2.0.2
                 helm:
                   releaseName: rustfs
                   valueFiles:
