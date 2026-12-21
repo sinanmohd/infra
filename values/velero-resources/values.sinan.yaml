@@ -125,7 +125,7 @@ resources:
                 name: velero-s3-crypt
             - name: credentials
               secret:
-                secretName: velero-s3-proxy
+                secretName: velero-s3-crypt
             - name: velero-credentials
               secret:
                 secretName: velero
