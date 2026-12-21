@@ -27,3 +27,9 @@ initContainers:
     volumeMounts:
       - mountPath: /target
         name: plugins
+
+metrics:
+  serviceMonitor:
+    enabled: true
+  nodeAgentPodMonitor:
+    enabled: true
