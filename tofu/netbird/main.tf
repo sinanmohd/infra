@@ -2,6 +2,12 @@ data "netbird_user" "owner" {
   email = var.owner_email
 }
 
+resource "netbird_account_settings" "this" {
+  peer_login_expiration_enabled = true
+  peer_login_expiration         = 7 * 24 * 60 * 60
+  network_range                 = var.network_range
+}
+
 resource "netbird_group" "owner" {
   name = "owner"
 

@@ -8,6 +8,12 @@ variable "owner_email" {
   default = "sinan@sinanmohd.com"
 }
 
+variable "network_range" {
+  description = "IPv4 range, in CIDR, that netbird assigns peer addresses from"
+  type        = string
+  default     = "100.87.0.0/16"
+}
+
 variable "private_services" {
   description = "Names under sinanmohd.com served by the private gateway"
   type        = set(string)
