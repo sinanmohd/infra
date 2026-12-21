@@ -24,7 +24,8 @@ backend:
       metrics:
         enabled: true
       persistence:
-        storageClass: linstor-local-thick
+        storageClass: linstor-local-thin
+        size: 128Mi
       activityEventStore:
         engine: postgres
       envFromSecret:
