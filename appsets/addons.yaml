@@ -164,6 +164,11 @@ spec:
                 targetRevision: 0.30.0
                 helm:
                   releaseName: cloudnative-pg
+                  valueFiles:
+                    - "$values/values/cloudnative-pg/values.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: cnpg-plugin-pgbackrest
             namespace: cnpg-system
             project: platform

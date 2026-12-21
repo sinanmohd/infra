@@ -48,6 +48,17 @@ spec:
             name: {{ include "cnpg-cluster.fullname" $ }}-backup
             key: ACCESS_SECRET_KEY
 {{- end }}
+{{- if and .Values.backup.create .Values.backup.exporter.enabled }}
+---
+apiVersion: pgbackrest.dalibo.com/v1
+kind: PluginConfig
+metadata:
+  name: {{ include "cnpg-cluster.fullname" $ }}-backup
+spec:
+  exporterConfig:
+    enabled: true
+    collectInterval: {{ .Values.backup.exporter.collectInterval }}
+{{- end }}
 {{- if .Values.backup.create }}
 {{- range $type, $schedule := .Values.backup.schedules }}
 ---

@@ -11,6 +11,10 @@ parameters: {}
 users: {}
 affinity: {}
 
+monitoring:
+  podMonitor:
+    enabled: false
+
 poolers:
   pooler:
     instances: 2
@@ -47,6 +51,10 @@ backup:
     fullType: time
   # NOTE: used as instance UID
   stanza: postgres
+  exporter:
+    enabled: false
+    # NOTE: time between the pgbackrest info runs, each one lists the s3 repo
+    collectInterval: 600
   s3:
     bucket: ""
     endpoint: ""

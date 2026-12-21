@@ -23,6 +23,9 @@ spec:
       isWALArchiver: true
       parameters:
         stanzaRef: {{ include "cnpg-cluster.fullname" $ }}-backup
+        {{- if .Values.backup.exporter.enabled }}
+        pluginConfigRef: {{ include "cnpg-cluster.fullname" $ }}-backup
+        {{- end }}
   {{- end }}
   {{- if .Values.backup.recovery.enabled }}
   {{- if and .Values.backup.create (eq .Values.backup.recovery.stanza .Values.backup.stanza) }}

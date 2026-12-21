@@ -12,6 +12,8 @@ poolers:
 
 backup:
   enabled: true
+  exporter:
+    enabled: true
   s3:
     bucket: com-sinanmohd-backups
     endpoint: s3.eu-central-003.backblazeb2.com
@@ -27,3 +29,6 @@ users:
   grafana:
     databases:
       - grafana
+monitoring:
+  podMonitor:
+    enabled: true
