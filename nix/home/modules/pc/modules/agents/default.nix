@@ -70,6 +70,54 @@ let
     Only tag comments you write. Never add a tag to existing comments,
     and never retag or rewrite them.
 
+    # Sharing files
+
+    You run in a sandbox with your own `/tmp`. It is not the user's
+    `/tmp`, so a `/tmp/...` path you give them leads nowhere. On their
+    side it is the directory in `$NIXPAK_HOST_TMP`: when you point the
+    user to a file you left in `/tmp`, give it as
+    `$NIXPAK_HOST_TMP/<file>`, with the variable expanded to its full
+    path.
+
+    # Missing permissions
+
+    When you need to do something you do not have permission for, like
+    a file outside the sandbox, a command the sandbox blocks, or a
+    cluster or service action your credentials do not allow, do not look
+    for a way around it. By default, write a script that does that step
+    and ask the user to review and run it themselves:
+
+    - keep it short and readable for a human reviewer: plain commands
+      with long flags, a comment on what each step does and why, no
+      obfuscation, nothing fetched and run from elsewhere
+    - only include what you could not do yourself, and make it safe to
+      run twice where you can
+    - put it in `/tmp`, give the user its full host path (see above) and
+      say what it changes
+    - make it save its own output next to itself, so the user does not
+      have to paste it back to you. Wait for that log to appear, poll for
+      it rather than asking the user, then read it and continue on your
+      own. Stop waiting if the user says they will not run it
+
+    Write the output handling like this, so the log only appears once the
+    script is done and ends with its exit status:
+
+        #!/bin/sh
+
+        # NOTE: <what this does, and why the agent could not>
+        main() (
+          set -e
+
+          # NOTE: <what this step does and why>
+          <command>
+        )
+
+        # NOTE: the log appears next to this script when it is done
+        { main; printf 'exit status: %s\n' "$?"; } 2>&1 | tee "$0.log.part"
+        mv "$0.log.part" "$0.log"
+
+    For `/tmp/<name>.sh` that is `/tmp/<name>.sh.log` on your side.
+
     # Shell scripts
 
     Write shell scripts in POSIX sh (`#!/bin/sh`) as far as possible. Use
