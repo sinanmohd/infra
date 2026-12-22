@@ -205,8 +205,6 @@ realms:
           - https://registry.sinanmohd.com/zot/auth/callback/oidc
         webOrigins:
           - https://registry.sinanmohd.com
-        attributes:
-          pkce.code.challenge.method: S256
         protocolMappers:
           - name: groups
             protocol: openid-connect
