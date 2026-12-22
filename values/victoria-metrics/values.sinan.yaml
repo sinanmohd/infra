@@ -15,6 +15,14 @@ vmsingle:
         requests:
           storage: 16Gi
 
+vmagent:
+  spec:
+    # NOTE: default of 200m cpu throttled the scrape bursts and fired
+    # CPUThrottlingHigh
+    resources:
+      limits:
+        cpu: 400m
+
 vlsingle:
   enabled: true
   spec:
