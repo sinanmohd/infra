@@ -29,6 +29,8 @@ realms:
             - name: admin
           kubernetes:
             - name: cluster-admin
+            # NOTE: read only cluster access for coding agents, see sinan.k8s.agent
+            - name: agent
           rustfs:
             - name: consoleAdmin
           grafana:
