@@ -48,11 +48,8 @@ let
     # Comment tags
 
     Start every comment you add with a tag that says what kind of comment
-    it is, followed by `[AGENT]:`, so `NOTE: [AGENT]: <text>` instead of
-    plain `NOTE: <text>`, in whatever comment syntax the language uses
-    (`# TODO: [AGENT]:`, `// FIXME: [AGENT]:`, etc.). Comments with a
-    bare tag are written by the user, so `[AGENT]` keeps agent-written
-    comments easy to spot, audit or strip. The tags are:
+    it is, like `NOTE: <text>`, in whatever comment syntax the language
+    uses (`# TODO:`, `// FIXME:`, etc.). The tags are:
 
     - `NOTE:` explains why the code is the way it is, or context that is
       not obvious from reading it
@@ -70,13 +67,8 @@ let
     descriptions, docstrings) and shebangs are not comments in this
     sense, leave them untagged.
 
-    Only tag comments you write. Never add a tag or `[AGENT]` to existing
-    comments, and never retag or rewrite them.
-
-    When the user removes the `[AGENT]` tag from a comment, they have
-    adopted it as their own. Rewrap that comment so its lines fill up to
-    the 80 character limit again, since dropping the tag leaves the first
-    line short. Only change line breaks, keep the wording as it is.
+    Only tag comments you write. Never add a tag to existing comments,
+    and never retag or rewrite them.
 
     # Shell scripts
 
