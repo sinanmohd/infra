@@ -6,7 +6,7 @@ let
   inherit (pkgs) lib;
   kubelib = nix-kube-generators.lib { inherit pkgs; };
 in
-{
+rec {
   # NOTE: this function links /share, doc, etc... from raw pkgs, so
   # bash-completion, Desktop entries, etc... can be reused
   nixpakEnv =
@@ -119,6 +119,52 @@ in
 
       exec "$@"
     '';
+
+  # NOTE: coding agent rbac and admission policies
+  mkKubeAgentAccess = import ./kube-agent-access.nix;
+
+  # NOTE: run by the nixpak agent wrappers before they enter sandbox
+  # passes a derived agent account instead of your account
+  nixpakKubeAgent =
+    let
+      # NOTE: @USER@ is replaced with $USER at runtime
+      agent = {
+        name = "@USER@-agent";
+        namespace = "kube-system";
+      };
+      manifests = pkgs.writeText "kube-agent.json" (
+        builtins.toJSON {
+          apiVersion = "v1";
+          kind = "List";
+          items = [
+            {
+              apiVersion = "v1";
+              kind = "ServiceAccount";
+              metadata = agent;
+            }
+          ]
+          ++ mkKubeAgentAccess {
+            namePrefix = agent.name;
+            rbacSubject = {
+              kind = "ServiceAccount";
+              inherit (agent) name namespace;
+            };
+            isAgentRequestCel = ''request.userInfo.username == "system:serviceaccount:${agent.namespace}:${agent.name}"'';
+            requestOwnerCel = ''"@USER@"'';
+          };
+        }
+      );
+    in
+    pkgs.writers.writePython3Bin "nixpak-kube-agent" {
+      makeWrapperArgs = [
+        "--prefix"
+        "PATH"
+        ":"
+        (lib.makeBinPath [ pkgs.kubectl ])
+        "--add-flags"
+        "--manifests=${manifests}"
+      ];
+    } (builtins.readFile ./nixpak-kube-agent.py);
 
   /**
     An https URL to a host and port, with the brackets an IPv6 address needs.
