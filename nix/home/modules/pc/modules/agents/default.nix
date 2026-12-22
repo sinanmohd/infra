@@ -150,6 +150,10 @@ let
 
     # Commit description
 
+    Wrap every line of a commit message, subject and description, at 72
+    characters. Do not pass a description as one long `-m` line; write
+    the message with its line breaks, like with `git commit -F -`.
+
     Keep short commit descriptions as they are. When a description runs
     longer than a few lines, start it with an unnamed TLDR for humans: a
     few plain sentences on what changed and why, with no `TLDR:` label.
