@@ -84,15 +84,23 @@ admin role in it first:
 With an `oidc:<owner>` identity the role is `agent-pde-admin` and the
 subject is `--user oidc:<owner>`.
 
+A namespace you create is labelled `sinanmohd.com/pde-owner=<owner>`,
+and you can only manage namespaces carrying your owner: the name alone
+does not decide it, since `pde-foo-bar` could belong to `foo` or to
+`foo-bar`. You cannot change or remove the label. When a namespace with
+one of your names denies you for the label, it was made by someone else;
+ask the user to label it if it should be yours.
+
 Every `pde-*` namespace has these limits, whoever created it:
 
 - pod security `baseline` is enforced, `restricted` warns: no privileged
   containers, host namespaces, host ports or `hostPath` volumes. The
-  labels are put back on every update, removing them does nothing.
+  labels and their versions are put back on every update, changing or
+  removing them does nothing.
 - services cannot be `LoadBalancer` or `NodePort`, or set `externalIPs`.
   Use `ClusterIP`.
-- `HTTPRoute` and `GRPCRoute` may only attach to the private gateway,
-  `gateway-system/gateway-system-private`.
+- routes may only attach to the private gateway,
+  `gateway-system/gateway-system-private`, and only to a `Gateway`.
 - a rolebinding may only bind you or a service account of the same
   namespace, never other users, groups or namespaces.
 

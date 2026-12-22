@@ -6,6 +6,13 @@
   admission policies narrow them down. Every `pde-*` namespace, whoever
   made it, gets pod security and exposure limits.
 
+  The name alone does not say who owns a namespace: `pde-foo-bar` is the
+  base namespace of `foo-bar` and also matches `pde-foo-*` of `foo`. So a
+  namespace is stamped with its owner in the `sinanmohd.com/pde-owner`
+  label when the agent creates it, and the agent may only touch
+  namespaces carrying its own owner. A pde namespace made by anyone else
+  has to be labelled by hand before the agent can manage it.
+
   # Inputs
 
   `args`
@@ -78,6 +85,10 @@ let
   allowedGatewayRefsCel = builtins.toJSON allowedGatewayRefs;
 
   pdeAdmin = "${namePrefix}-pde-admin";
+  ownerLabel = "sinanmohd.com/pde-owner";
+  isOwnedCel =
+    object:
+    ''(has(${object}.metadata.labels) && "${ownerLabel}" in ${object}.metadata.labels && ${object}.metadata.labels["${ownerLabel}"] == variables.owner)'';
   aggregateLabel = "sinanmohd.com/aggregate-to-${pdeAdmin}";
 
   readVerbs = [
@@ -261,6 +272,54 @@ in
   }
   (mkClusterRoleBinding "${namePrefix}-pde-manager" "${namePrefix}-pde-manager")
 
+  # NOTE: records who made a pde namespace, ${namePrefix}-pde-scope goes by
+  # this label since the name is ambiguous between owners. Create only, so an
+  # update never takes over a namespace of someone else
+  {
+    apiVersion = "admissionregistration.k8s.io/v1";
+    kind = "MutatingAdmissionPolicy";
+    metadata.name = "${namePrefix}-pde-owner";
+    spec = {
+      failurePolicy = "Fail";
+      reinvocationPolicy = "Never";
+      matchConstraints.resourceRules = [
+        {
+          apiGroups = [ "" ];
+          apiVersions = [ "v1" ];
+          operations = [ "CREATE" ];
+          resources = [ "namespaces" ];
+        }
+      ];
+      matchConditions = [
+        {
+          name = "is-agent";
+          expression = isAgentRequestCel;
+        }
+      ];
+      variables = [
+        {
+          name = "owner";
+          expression = requestOwnerCel;
+        }
+      ];
+      mutations = [
+        {
+          patchType = "ApplyConfiguration";
+          applyConfiguration.expression = ''
+            Object{
+              metadata: Object.metadata{
+                labels: {
+                  "${ownerLabel}": variables.owner
+                }
+              }
+            }
+          '';
+        }
+      ];
+    };
+  }
+  (mkPolicyBinding "MutatingAdmissionPolicy" "${namePrefix}-pde-owner")
+
   {
     apiVersion = "admissionregistration.k8s.io/v1";
     kind = "ValidatingAdmissionPolicy";
@@ -327,12 +386,31 @@ in
           messageExpression = ''"the agent may only manage namespaces named " + variables.base + " or " + variables.prefix + "*"'';
         }
         {
+          # NOTE: the old object keeps the agent off namespaces of others, the
+          # new one keeps it from giving its own away or dropping the label
+          expression = ''
+            request.resource.resource != "namespaces"
+              || (
+                (request.operation == "CREATE" || ${isOwnedCel "oldObject"})
+                  && (request.operation == "DELETE" || ${isOwnedCel "object"})
+              )
+          '';
+          messageExpression = ''"the agent may only manage namespaces labelled ${ownerLabel}=" + variables.owner'';
+        }
+        {
           expression = ''
             request.resource.resource != "rolebindings"
               || request.namespace == variables.base
               || request.namespace.startsWith(variables.prefix)
           '';
           messageExpression = ''"the agent may only manage rolebindings in the " + variables.base + " or " + variables.prefix + "* namespaces"'';
+        }
+        {
+          expression = ''
+            request.resource.resource != "rolebindings"
+              || ${isOwnedCel "namespaceObject"}
+          '';
+          messageExpression = ''"the agent may only manage rolebindings in namespaces labelled ${ownerLabel}=" + variables.owner'';
         }
         {
           # NOTE: itself or service accounts of the same namespace
@@ -358,7 +436,7 @@ in
 
   # NOTE: full access to a namespace allows privileged or hostPath pods, which
   # is root on the node. Pinned on every write, so removing the labels does not
-  # stick
+  # stick. The versions are pinned too, an old one enforces fewer checks
   {
     apiVersion = "admissionregistration.k8s.io/v1";
     kind = "MutatingAdmissionPolicy";
@@ -391,7 +469,9 @@ in
               metadata: Object.metadata{
                 labels: {
                   "pod-security.kubernetes.io/enforce": "baseline",
-                  "pod-security.kubernetes.io/warn": "restricted"
+                  "pod-security.kubernetes.io/enforce-version": "latest",
+                  "pod-security.kubernetes.io/warn": "restricted",
+                  "pod-security.kubernetes.io/warn-version": "latest"
                 }
               }
             }
@@ -431,6 +511,9 @@ in
           resources = [
             "httproutes"
             "grpcroutes"
+            "tlsroutes"
+            "tcproutes"
+            "udproutes"
           ];
         }
       ];
@@ -462,7 +545,9 @@ in
             request.resource.resource == "services"
               || !has(object.spec.parentRefs)
               || object.spec.parentRefs.all(p,
-                has(p.namespace)
+                (!has(p.group) || p.group == "gateway.networking.k8s.io")
+                  && (!has(p.kind) || p.kind == "Gateway")
+                  && has(p.namespace)
                   && (p.namespace + "/" + p.name) in ${allowedGatewayRefsCel}
               )
           '';
