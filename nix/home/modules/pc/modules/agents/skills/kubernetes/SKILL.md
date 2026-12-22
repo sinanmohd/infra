@@ -31,12 +31,15 @@ It is one of:
 `<owner>` is the user's name, it decides which namespaces are yours (see
 below).
 
-The token is minted when the sandbox starts and expires after 8 hours.
-A context the launcher could not set up (cluster unreachable, login
-skipped) is left out of your kubeconfig. When a context is missing or
-the token has expired, ask the user to restart you. Never look for other
-credentials, like the user's `~/.kube/config`, a token in a file or a
-secret, and never ask the user for theirs.
+The token is minted in the background when the sandbox starts and
+expires after some hours. Until minting is done, `$KUBECONFIG` has
+no clusters, and it is replaced as soon as the tokens are there,
+usually within seconds. A context the launcher could not set up (cluster
+unreachable, login skipped) is left out, and `$KUBECONFIG.log` says
+why. When a context is still missing or the token has expired once
+minting is done, ask the user to restart you. Never look for other
+credentials, like the user's `~/.kube/config`, a token in a file or
+a secret, and never ask the user for theirs.
 
 ## What you can do
 

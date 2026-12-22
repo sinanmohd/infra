@@ -7,6 +7,10 @@ account. The result keeps the clusters and contexts but swaps every user for
 that token, so the user's own credentials never reach the sandbox, and neither
 does anything that can mint more tokens. A context that fails is left out.
 $AGENT_KUBE_CONTEXTS, a space separated list, limits which contexts are used.
+
+With --background it returns at once and does the work in a detached process,
+logging to the kubeconfig path plus .log. Until it is done the sandbox sees a
+kubeconfig without clusters.
 """
 
 import argparse
@@ -35,7 +39,9 @@ VALID_USER = re.compile(r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?$")
 
 
 def err(message: str) -> None:
-    print(f"\033[31;1mnixpak-kube-agent: {message}\033[0m", file=sys.stderr)
+    if sys.stderr.isatty():
+        message = f"\033[31;1m{message}\033[0m"
+    print(f"nixpak-kube-agent: {message}", file=sys.stderr, flush=True)
 
 
 def kubectl(*args: str) -> str | None:
@@ -70,6 +76,34 @@ def write_private(path: str, content: str) -> None:
     except BaseException:
         os.unlink(part)
         raise
+
+
+def detach(log_path: str) -> bool:
+    """Fork a process that is not our child, True in it, False in us.
+
+    The nixpak launcher waits for every child before it exits, so the work
+    runs in a grandchild that init adopts. Its output goes to log_path, as it
+    would otherwise draw over the agent's TUI.
+    """
+    sys.stdout.flush()
+    sys.stderr.flush()
+    child = os.fork()
+    if child > 0:
+        os.waitpid(child, 0)
+        return False
+
+    os.setsid()
+    if os.fork() > 0:
+        os._exit(0)
+
+    log = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    null = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(null, 0)
+    os.dup2(log, 1)
+    os.dup2(log, 2)
+    os.close(null)
+    os.close(log)
+    return True
 
 
 def setup_context(
@@ -156,11 +190,20 @@ def main() -> None:
         required=True,
         help=f"agent manifests, with {USER_PLACEHOLDER} for the user",
     )
+    parser.add_argument(
+        "--background",
+        action="store_true",
+        help="return at once and do the work in a detached process",
+    )
     parser.add_argument("out", help="where to write the agent kubeconfig")
     args = parser.parse_args()
 
     os.umask(0o077)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     write_private(args.out, json.dumps(FALLBACK_KUBECONFIG))
+
+    if args.background and not detach(f"{args.out}.log"):
+        return
 
     user = os.environ.get("USER", "")
     if not VALID_USER.match(user):

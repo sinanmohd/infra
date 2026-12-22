@@ -45,7 +45,7 @@ let
           ];
           # NOTE: isolated agent access
           SOPS_AGE_KEY_FILE = (sloth.concat' sloth.xdgConfigHome "/sops/age/agent.keys.txt");
-          KUBECONFIG = sloth.env "NIXPAK_KUBECONFIG";
+          KUBECONFIG = sloth.concat' (sloth.env "NIXPAK_KUBE_DIR") "/config";
           # NOTE: ssh commit signing through the agent, the private
           # key outside
           SSH_AUTH_SOCK = (sloth.concat' sloth.runtimeDir "/ssh-agent");
@@ -74,7 +74,7 @@ let
           ];
           ro = [
             env.SOPS_AGE_KEY_FILE
-            env.KUBECONFIG
+            (sloth.env "NIXPAK_KUBE_DIR")
             env.SSH_AUTH_SOCK
             (sloth.concat' sloth.homeDir "/.ssh/id_ed25519.pub")
             (sloth.concat' sloth.homeDir "/.ssh/known_hosts")
@@ -114,9 +114,10 @@ pkgsSinan.nixpakEnv {
     rm -f "$NIXPAK_SSH_CONFIG"
     (umask 077 && cat "$HOME/.ssh/config" >"$NIXPAK_SSH_CONFIG")
 
-    # NOTE: kubeconfig with a short lived agent token, see the bind
-    export NIXPAK_KUBECONFIG="$XDG_RUNTIME_DIR/nixpak-opencode-kubeconfig"
-    ${lib.getExe pkgsSinan.nixpak-kube-agent} "$NIXPAK_KUBECONFIG"
+    # NOTE: kubeconfig with a short lived agent token, minted in the
+    # background so the start does not wait on the clusters, see the bind
+    export NIXPAK_KUBE_DIR="$XDG_RUNTIME_DIR/nixpak-opencode-kube"
+    ${lib.getExe pkgsSinan.nixpak-kube-agent} --background "$NIXPAK_KUBE_DIR/config"
 
     if [ -z "$RW_ROOT" ]; then
       if ! rw_root="$(${lib.getExe git} rev-parse --show-toplevel 2>/dev/null)"; then
