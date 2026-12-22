@@ -49,8 +49,14 @@ resources:
           value: preferred_username
         - name: RUSTFS_IDENTITY_OPENID_DISPLAY_NAME
           value: Keycloak
+        # NOTE: the rustfs dashboards and recording rules select by job and
+        # rustfs_cluster_id, which rustfs's own otel collector setup adds,
+        # vmsingle turns rustfs.cluster.id into the label, see
+        # opentelemetry.usePrometheusNaming
         - name: RUSTFS_OBS_METRIC_ENDPOINT
-          value: http://vmsingle-victoria-metrics.monitoring.svc:8428/opentelemetry/v1/metrics
+          value: http://vmsingle-victoria-metrics.monitoring.svc:8428/opentelemetry/v1/metrics?extra_label=job=rustfs
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: rustfs.cluster.id=rustfs
         - name: RUSTFS_OBS_LOG_STDOUT_ENABLED
           value: "true"
       policies:

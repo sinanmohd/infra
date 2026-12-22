@@ -24,6 +24,11 @@ server:
         sectionName: https
     hostnames:
       - argocd.sinanmohd.com
+  # NOTE: the grpc latency panels of the operational dashboard need the
+  # handling time histograms, which are off by default
+  env:
+    - name: ARGOCD_ENABLE_GRPC_TIME_HISTOGRAM
+      value: "true"
   metrics:
     enabled: true
     serviceMonitor:
@@ -34,6 +39,10 @@ controller:
     serviceMonitor:
       enabled: true
 repoServer:
+  # NOTE: see server.env
+  env:
+    - name: ARGOCD_ENABLE_GRPC_TIME_HISTOGRAM
+      value: "true"
   metrics:
     enabled: true
     serviceMonitor:

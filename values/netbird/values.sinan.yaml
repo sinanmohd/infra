@@ -109,3 +109,14 @@ backend:
 metrics:
   serviceMonitor:
     enabled: true
+    # NOTE: the netbird dashboards select by the labels netbird's own
+    # prometheus setup adds, without them their variables stay empty
+    relabelings:
+      - targetLabel: environment
+        replacement: production
+      - sourceLabels:
+          - __meta_kubernetes_service_label_app_kubernetes_io_component
+        targetLabel: application
+      - sourceLabels:
+          - __meta_kubernetes_pod_name
+        targetLabel: host
