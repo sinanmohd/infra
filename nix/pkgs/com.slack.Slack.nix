@@ -2,7 +2,7 @@
   lib,
   pkgs,
   nixpak,
-  libSinan,
+  pkgsSinan,
   policies ? { },
 }:
 let
@@ -86,7 +86,7 @@ let
     };
   };
 in
-libSinan.nixpakEnv {
+pkgsSinan.nixpakEnv {
   inherit pkg_raw;
   pkg_nixpak = wrapped.config.script;
 }

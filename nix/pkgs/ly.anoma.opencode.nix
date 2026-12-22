@@ -3,7 +3,7 @@
   pkgs,
   nixpak,
   git,
-  libSinan,
+  pkgsSinan,
 }:
 let
   pkg_raw = pkgs.opencode;
@@ -97,7 +97,7 @@ let
     };
   };
 in
-libSinan.nixpakEnv {
+pkgsSinan.nixpakEnv {
   inherit pkg_raw;
   pkg_nixpak = pkgs.writeShellScriptBin pkg_raw.meta.mainProgram ''
     err() {
@@ -116,7 +116,7 @@ libSinan.nixpakEnv {
 
     # NOTE: kubeconfig with a short lived agent token, see the bind
     export NIXPAK_KUBECONFIG="$XDG_RUNTIME_DIR/nixpak-opencode-kubeconfig"
-    ${lib.getExe libSinan.nixpakKubeAgent} "$NIXPAK_KUBECONFIG"
+    ${lib.getExe pkgsSinan.nixpak-kube-agent} "$NIXPAK_KUBECONFIG"
 
     if [ -z "$RW_ROOT" ]; then
       if ! rw_root="$(${lib.getExe git} rev-parse --show-toplevel 2>/dev/null)"; then
@@ -141,8 +141,8 @@ libSinan.nixpakEnv {
       export RW_ROOT="$rw_root"
     fi
 
-    exec ${libSinan.nixpakWinch} ${
-      libSinan.nixpakNamed { inherit nixpak pkg_raw; }
+    exec ${pkgsSinan.nixpakWinch} ${
+      pkgsSinan.nixpakNamed { inherit pkg_raw; }
     } ${lib.getExe wrapped.config.script} "$@"
   '';
 }

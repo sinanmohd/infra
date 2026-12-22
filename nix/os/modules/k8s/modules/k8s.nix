@@ -4,13 +4,13 @@
   lib,
   pkgs,
   inputsSinan,
+  libSinan,
   ...
 }:
 let
   cfg = config.sinan.k8s;
   k8sCfg = config.services.kubernetes;
   kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
-  libSinan = inputsSinan.self.lib { inherit pkgs; };
 
   # renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
   gatewayApiVersion = "v1.7.1";

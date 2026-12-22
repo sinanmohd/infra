@@ -4,7 +4,7 @@
   nixpak,
   git,
   buildEnv,
-  libSinan,
+  pkgsSinan,
   # NOTE: useful to ship sandboxed neovim distro, so users can just $ nix run
   extraBins ? [ ],
   configPath ? null,
@@ -77,7 +77,7 @@ let
     };
   };
 in
-libSinan.nixpakEnv {
+pkgsSinan.nixpakEnv {
   inherit pkg_raw;
   pkg_nixpak = pkgs.writeShellScriptBin "nvim" ''
     export NVIM_PATH="$PATH:${nvimBins}/bin"
@@ -101,8 +101,8 @@ libSinan.nixpakEnv {
       fi
     fi
 
-    exec ${libSinan.nixpakWinch} ${
-      libSinan.nixpakNamed { inherit nixpak pkg_raw; }
+    exec ${pkgsSinan.nixpakWinch} ${
+      pkgsSinan.nixpakNamed { inherit pkg_raw; }
     } ${lib.getExe wrapped.config.script} ${if configPath != null then "-u ${configPath}" else ""} "$@"
   '';
 }

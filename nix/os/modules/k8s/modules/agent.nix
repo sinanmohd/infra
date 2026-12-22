@@ -1,13 +1,11 @@
 {
   config,
   lib,
-  pkgs,
-  inputsSinan,
+  libSinan,
   ...
 }:
 let
   cfg = config.sinan.k8s.agent;
-  libSinan = inputsSinan.self.lib { inherit pkgs; };
   prefixLength = toString (lib.stringLength cfg.usernamePrefix);
 
   objects = libSinan.mkKubeAgentAccess {

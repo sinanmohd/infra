@@ -75,10 +75,23 @@
     let
       lib = nixpkgs.lib;
 
-      inputsModule = {
-        key = "inputs.infra.sinanmohd.com";
-        _module.args.inputsSinan = inputs;
-      };
+      mkPkgsSinan =
+        pkgs:
+        import ./nix/pkgs {
+          inherit pkgs nixpak nix-kube-generators;
+          libSinan = self.lib;
+        };
+
+      inputsModule =
+        { pkgs, ... }:
+        {
+          key = "inputs.infra.sinanmohd.com";
+          _module.args = {
+            inputsSinan = inputs;
+            libSinan = self.lib;
+            pkgsSinan = mkPkgsSinan pkgs;
+          };
+        };
 
       nixosImports = [
         inputsModule
@@ -113,54 +126,28 @@
       forAllSystems = f: lib.genAttrs supportedSystems (forSystem f);
     in
     {
-      lib = { pkgs }: import ./nix/lib { inherit pkgs nix-kube-generators; };
+      lib = import ./nix/lib { inherit lib; };
 
       packages = forAllSystems (
         { system, pkgs }:
+        let
+          scope = mkPkgsSinan pkgs;
+        in
         {
+          inherit (scope) nixpak-kube-agent;
           wayland-scripts = pkgs.callPackage ./nix/pkgs/com.sinanmohd.wayland-scripts {
             alacritty = pkgs.alacritty-graphics;
           };
-          claude-code = pkgs.callPackage ./nix/pkgs/com.anthropic.claude-code.nix {
-            inherit nixpak;
-            libSinan = self.lib { inherit pkgs; };
-          };
-          opencode = pkgs.callPackage ./nix/pkgs/ly.anoma.opencode.nix {
-            inherit nixpak;
-            libSinan = self.lib { inherit pkgs; };
-          };
-          antigravity-cli = pkgs.callPackage ./nix/pkgs/com.google.antigravity-cli.nix {
-            inherit nixpak;
-            libSinan = self.lib { inherit pkgs; };
-          };
-          git = pkgs.callPackage ./nix/pkgs/com.git-scm.git.nix {
-            inherit nixpak;
-            libSinan = self.lib { inherit pkgs; };
-          };
-          firefox = pkgs.callPackage ./nix/pkgs/org.mozilla.firefox.nix {
-            inherit nixpak;
-            libSinan = self.lib { inherit pkgs; };
-          };
-          element-desktop = pkgs.callPackage ./nix/pkgs/im.riot.Riot {
-            inherit nixpak;
-            libSinan = self.lib { inherit pkgs; };
-          };
-          chromium = pkgs.callPackage ./nix/pkgs/org.chromium.Chromium.nix {
-            inherit nixpak;
-            libSinan = self.lib { inherit pkgs; };
-          };
-          slack = pkgs.callPackage ./nix/pkgs/com.slack.Slack.nix {
-            inherit nixpak;
-            libSinan = self.lib { inherit pkgs; };
-          };
-          qbittorrent = pkgs.callPackage ./nix/pkgs/org.qbittorrent.qBittorrent.nix {
-            inherit nixpak;
-            libSinan = self.lib { inherit pkgs; };
-          };
-          neovim = pkgs.callPackage ./nix/pkgs/io.neovim.nvim.nix {
-            inherit nixpak;
-            libSinan = self.lib { inherit pkgs; };
-          };
+          claude-code = scope.callPackage ./nix/pkgs/com.anthropic.claude-code.nix { };
+          opencode = scope.callPackage ./nix/pkgs/ly.anoma.opencode.nix { };
+          antigravity-cli = scope.callPackage ./nix/pkgs/com.google.antigravity-cli.nix { };
+          git = scope.callPackage ./nix/pkgs/com.git-scm.git.nix { };
+          firefox = scope.callPackage ./nix/pkgs/org.mozilla.firefox.nix { };
+          element-desktop = scope.callPackage ./nix/pkgs/im.riot.Riot { };
+          chromium = scope.callPackage ./nix/pkgs/org.chromium.Chromium.nix { };
+          slack = scope.callPackage ./nix/pkgs/com.slack.Slack.nix { };
+          qbittorrent = scope.callPackage ./nix/pkgs/org.qbittorrent.qBittorrent.nix { };
+          neovim = scope.callPackage ./nix/pkgs/io.neovim.nvim.nix { };
           nvim-sinan = pkgs.callPackage ./nix/pkgs/com.sinanmohd.nvim {
             neovim = self.packages.${system}.neovim;
           };
@@ -174,7 +161,7 @@
             type = "app";
             meta.description = "Create missing and delete stale certs declared with sinan.certToolkit";
             program = lib.getExe (
-              (self.lib { inherit pkgs; }).mkCertsSync {
+              (mkPkgsSinan pkgs).mkCertsSync {
                 inherit (self) nixosConfigurations;
               }
             );
