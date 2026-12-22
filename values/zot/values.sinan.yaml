@@ -49,14 +49,14 @@ config:
     # remoteCache is off, then it is in the boltdb on the volume
     dedupe: true
     remoteCache: false
+    redirectBlobURL: true
     storageDriver:
       name: s3
       region: us-east-1
-      regionendpoint: http://rustfs-io.rustfs.svc:9000
+      regionendpoint: https://s3.sinanmohd.com
       bucket: zot
       rootdirectory: /zot
       forcepathstyle: true
-      secure: false
   http:
     address: 0.0.0.0
     port: "5000"
