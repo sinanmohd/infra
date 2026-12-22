@@ -65,15 +65,26 @@ resources:
             configMapKeyRef:
               name: rustfs-policies
               key: opentofu.json
+        - name: zot
+          document:
+            configMapKeyRef:
+              name: rustfs-policies
+              key: zot.json
       users:
         - name: opentofu
           credsSecret:
             name: rustfs-user-opentofu
           policies:
             - opentofu
+        - name: zot
+          credsSecret:
+            name: rustfs-user-zot
+          policies:
+            - zot
       buckets:
         - name: opentofu
           versioning: true
+        - name: zot
   rustfs-policies:
     apiVersion: v1
     kind: ConfigMap
@@ -93,6 +104,32 @@ resources:
               "Effect": "Allow",
               "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
               "Resource": ["arn:aws:s3:::opentofu/*"]
+            }
+          ]
+        }
+      zot.json: |
+        {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "s3:GetBucketLocation",
+                "s3:ListBucket",
+                "s3:ListBucketMultipartUploads"
+              ],
+              "Resource": ["arn:aws:s3:::zot"]
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:DeleteObject",
+                "s3:AbortMultipartUpload",
+                "s3:ListMultipartUploadParts"
+              ],
+              "Resource": ["arn:aws:s3:::zot/*"]
             }
           ]
         }
