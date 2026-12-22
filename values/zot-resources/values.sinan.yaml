@@ -1,0 +1,35 @@
+resources:
+  # NOTE: zot ships no alerts or mixin, these are written for this setup
+  zot-alerts:
+    apiVersion: monitoring.coreos.com/v1
+    kind: PrometheusRule
+    metadata:
+      name: zot-alerts
+    spec:
+      groups:
+        - name: zot
+          rules:
+            - alert: ZotHttpServerErrors
+              expr: |
+                sum(rate(zot_http_requests_total{code=~"5.."}[5m]))
+                  /
+                sum(rate(zot_http_requests_total[5m]))
+                  > 0.05
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: Zot answers requests with server errors
+                description: >-
+                  {{ $value | humanizePercentage }} of the requests to zot
+                  failed with a 5xx over the last 5 minutes.
+            - alert: ZotGarbageCollectionFailing
+              expr: increase(zot_gc_runs_total{error="true"}[1h]) > 0
+              for: 2h
+              labels:
+                severity: warning
+              annotations:
+                summary: Zot garbage collection is failing
+                description: >-
+                  Garbage collection runs of zot have been ending in an error
+                  for 2 hours, deleted images keep their space in rustfs.

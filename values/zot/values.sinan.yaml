@@ -1,0 +1,138 @@
+# NOTE: use redis to disable, no postgres backend, dedup and api keys
+persistence: true
+pvc:
+  storage: 128Mi
+  storageClassName: linstor-local-thin
+
+service:
+  type: ClusterIP
+httproute:
+  enabled: true
+  parentRefs:
+    - name: gateway-system-public
+      namespace: gateway-system
+      sectionName: https
+  hostnames:
+    - registry.sinanmohd.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      timeouts:
+        request: "0s"
+
+env:
+  - name: AWS_ACCESS_KEY_ID
+    valueFrom:
+      secretKeyRef:
+        name: zot-s3
+        key: accesskey
+  - name: AWS_SECRET_ACCESS_KEY
+    valueFrom:
+      secretKeyRef:
+        name: zot-s3
+        key: secretkey
+# NOTE: from the zot-resources app
+externalSecrets:
+  - secretName: zot-oidc
+    mountPath: /secret
+
+# NOTE: the chart refuses .config next to its default .configFiles value
+configFiles:
+  config.json: null
+config:
+  storage:
+    rootDirectory: /var/lib/registry
+    # NOTE: a layer shared by images in different repositories is stored
+    # once. On s3 zot expects its dedupe index in dynamodb or redis unless
+    # remoteCache is off, then it is in the boltdb on the volume
+    dedupe: true
+    remoteCache: false
+    storageDriver:
+      name: s3
+      region: us-east-1
+      regionendpoint: http://rustfs-io.rustfs.svc:9000
+      bucket: zot
+      rootdirectory: /zot
+      forcepathstyle: true
+      secure: false
+  http:
+    address: 0.0.0.0
+    port: "5000"
+    externalUrl: https://registry.sinanmohd.com
+    realm: zot
+    auth:
+      failDelay: 1
+      htpasswd:
+        path: /secret/htpasswd
+      # NOTE: for docker and helm, they cannot do oidc
+      apikey: true
+      openid:
+        providers:
+          oidc:
+            name: Keycloak
+            issuer: https://auth.sinanmohd.com/realms/core
+            credentialsFile: /secret/oidc.json
+            scopes:
+              - openid
+              - profile
+              - email
+            claimMapping:
+              username: preferred_username
+              groups: groups
+    accessControl:
+      repositories:
+        # NOTE: images pushed under public/ can be pulled and browsed
+        # without an account. Zot only applies the longest matching pattern,
+        # so the group policies of "**" are repeated here
+        "public/**":
+          anonymousPolicy:
+            - read
+          policies:
+            - groups:
+                - writer
+              actions:
+                - read
+                - create
+                - update
+          defaultPolicy:
+            - read
+        "**":
+          policies:
+            - groups:
+                - writer
+              actions:
+                - read
+                - create
+                - update
+            - groups:
+                - reader
+              actions:
+                - read
+          defaultPolicy: []
+      adminPolicy:
+        groups:
+          - admin
+        actions:
+          - read
+          - create
+          - update
+          - delete
+      metrics:
+        users:
+          - metrics
+  extensions:
+    search:
+      enable: true
+    ui:
+      enable: true
+    metrics:
+      enable: true
+
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    basicAuth:
+      secretName: zot-metrics

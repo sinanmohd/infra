@@ -269,6 +269,35 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: zot
+            namespace: zot
+            project: platform
+            sources:
+              - repoURL: https://zotregistry.dev/helm-charts
+                chart: zot
+                targetRevision: 0.2.2
+                helm:
+                  releaseName: zot
+                  valueFiles:
+                    - "$values/values/zot/values.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
+          - name: zot-resources
+            namespace: zot
+            project: platform
+            sources:
+              - repoURL: https://bedag.github.io/helm-charts/
+                chart: raw
+                targetRevision: 2.0.2
+                helm:
+                  releaseName: zot-resources
+                  valueFiles:
+                    - "$values/values/zot-resources/values.sinan.yaml"
+                    - "$values/values/zot-resources/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: velero
             namespace: velero
             project: platform
