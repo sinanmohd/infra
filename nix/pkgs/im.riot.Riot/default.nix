@@ -2,7 +2,7 @@
   lib,
   pkgs,
   nixpak,
-  libSinan,
+  pkgsSinan,
 }:
 let
   # NOTE: hot reload custom_themes from config.json, Patches the built app.asar
@@ -96,7 +96,7 @@ let
     };
   };
 in
-libSinan.nixpakEnv {
+pkgsSinan.nixpakEnv {
   inherit pkg_raw;
   pkg_nixpak = wrapped.config.script;
 }

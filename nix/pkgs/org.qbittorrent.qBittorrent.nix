@@ -2,7 +2,7 @@
   lib,
   pkgs,
   nixpak,
-  libSinan,
+  pkgsSinan,
 }:
 let
   pkg_raw = pkgs.qbittorrent;
@@ -70,7 +70,7 @@ let
     };
   };
 in
-libSinan.nixpakEnv {
+pkgsSinan.nixpakEnv {
   inherit pkg_raw;
   pkg_nixpak = wrapped.config.script;
 }

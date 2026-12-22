@@ -1,10 +1,66 @@
-# NOTE: rbac and admission policies for coding agents. Outside the pde-<owner>
-# and pde-<owner>-* namespaces the agent reads everything but secrets, inside
-# them it has full access. RBAC cannot match a namespace prefix, so the
-# namespace and rolebinding writes are granted cluster wide and admission
-# policies narrow them down. Every pde-* namespace, whoever made it, gets pod
-# security and exposure limits. Used by sinan.k8s.agent for a group of OIDC
-# users and by nixpakKubeAgent for a service account per user
+/**
+  RBAC and admission policies that let a coding agent read everything
+  but Secrets, and give it full access to its own `pde-<owner>` and
+  `pde-<owner>-*` namespaces. RBAC cannot match a namespace prefix, so
+  the namespace and rolebinding writes are granted cluster wide and
+  admission policies narrow them down. Every `pde-*` namespace, whoever
+  made it, gets pod security and exposure limits.
+
+  # Inputs
+
+  `args`
+
+  : An attribute set containing:
+
+    `namePrefix`
+
+    : Prefix of every object name, like `agent` or `@USER@-agent`
+
+    `rbacSubject`
+
+    : RBAC subject the roles are bound to, a group or service account
+
+    `isAgentRequestCel`
+
+    : CEL bool, true when the admission request comes from the agent
+
+    `requestOwnerCel`
+
+    : CEL string, the owner of the request, which its pde namespaces are
+      named after
+
+    `allowedGateways`
+
+    : Gateways the routes in pde namespaces may attach to, a list of
+      `{ name; namespace; }`, `gateway-system/gateway-system-private` by
+      default
+
+  # Type
+
+  ```
+  mkKubeAgentAccess :: { namePrefix :: String; rbacSubject :: AttrSet; isAgentRequestCel :: String; requestOwnerCel :: String; allowedGateways :: [AttrSet]; } -> [AttrSet]
+  ```
+
+  # Examples
+  :::{.example}
+  ## `mkKubeAgentAccess` usage example
+
+  ```nix
+  # every member of an OIDC group, owner being the username
+  mkKubeAgentAccess {
+    namePrefix = "agent";
+    rbacSubject = {
+      kind = "Group";
+      name = "oidc:agent";
+    };
+    isAgentRequestCel = ''has(request.userInfo.groups) && "oidc:agent" in request.userInfo.groups'';
+    requestOwnerCel = ''request.userInfo.username.substring(5)'';
+  }
+  => [ { kind = "ClusterRoleBinding"; ... } ... ]
+  ```
+
+  :::
+*/
 {
   namePrefix,
   rbacSubject,

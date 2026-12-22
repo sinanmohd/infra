@@ -16,11 +16,11 @@ let
       nodes,
       pkgs,
       inputsSinan,
+      pkgsSinan,
       ...
     }:
     let
       kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
-      libSinan = inputsSinan.self.lib { inherit pkgs; };
 
       # renovate: datasource=docker depName=ghcr.io/piraeusdatastore/piraeus-operator/piraeus
       operatorVersion = "2.12.1";
@@ -38,7 +38,7 @@ let
         chartHash = "sha256-EoJ0xZYOcIeM9TU4g8plUwrvxP3aewfiynQ2/7djXco=";
       };
       images = {
-        operator = libSinan.ociImagePull {
+        operator = pkgsSinan.ociImagePull {
           name = "quay.io/piraeusdatastore/piraeus-operator";
           tag = "v${operatorVersion}";
           digest = "sha256:1ee785f74e247928f36899e8e41b1af552a0ea3b2df5ec5d2adfa3941247535c";
@@ -47,7 +47,7 @@ let
             arm64 = "sha256-X2PD+Sbif+2fCMh7ngtdtKwvLPq4E6VVkhUpazmEMjc=";
           };
         };
-        server = libSinan.ociImagePull {
+        server = pkgsSinan.ociImagePull {
           name = "quay.io/piraeusdatastore/piraeus-server";
           tag = "v1.35.3";
           digest = "sha256:3afe7714b5a926cf40174d0336ebb1fb5805279d85fdaa0b5a82276c34560e94";
@@ -56,7 +56,7 @@ let
             arm64 = "sha256-sARCGvE/5jAr8CKqwwXlxjAasiw/D1A7XzBDHFttL9Y=";
           };
         };
-        csi = libSinan.ociImagePull {
+        csi = pkgsSinan.ociImagePull {
           name = "quay.io/piraeusdatastore/piraeus-csi";
           tag = "v1.13.2";
           digest = "sha256:95be1c68d34501c93c50235e99a6c692be6c03c509754bc11bcd4359049c7b35";
@@ -65,7 +65,7 @@ let
             arm64 = "sha256-l7eog06kW9C6baRQ237PV/QCs21WXGgLiigdbcLyAJ0=";
           };
         };
-        nfsServer = libSinan.ociImagePull {
+        nfsServer = pkgsSinan.ociImagePull {
           name = "quay.io/piraeusdatastore/piraeus-csi-nfs-server";
           tag = "v1.13.2";
           digest = "sha256:cbd7cd57b487c258b8032ee8f0ef0faeb1e1a349b18a9767d54458e7a0d47887";
@@ -74,7 +74,7 @@ let
             arm64 = "sha256-jiYMl3amTi7reiY3s0wyrnTQfWWvulHjnB2HoP9eT+0=";
           };
         };
-        drbdReactor = libSinan.ociImagePull {
+        drbdReactor = pkgsSinan.ociImagePull {
           name = "quay.io/piraeusdatastore/drbd-reactor";
           tag = "v1.12.0";
           digest = "sha256:45d03b2643f888f261a670629856a566962bd61c73f79ea7bf638f8cacae8f4e";
@@ -83,7 +83,7 @@ let
             arm64 = "sha256-NyPFG8ArxJmPHjBRYSVYmE0CrHHPh1IoOjhEAdADrJ8=";
           };
         };
-        haController = libSinan.ociImagePull {
+        haController = pkgsSinan.ociImagePull {
           name = "quay.io/piraeusdatastore/piraeus-ha-controller";
           tag = "v1.3.4";
           digest = "sha256:ac13aebcbc161792373e181234d9660bbb54ac5425024d5d871992a7eb448b65";
@@ -92,7 +92,7 @@ let
             arm64 = "sha256-48P1CLxz0KAS5PG39IAjw9mTWe1gOqOqDQLA37M5tNU=";
           };
         };
-        drbdShutdownGuard = libSinan.ociImagePull {
+        drbdShutdownGuard = pkgsSinan.ociImagePull {
           name = "quay.io/piraeusdatastore/drbd-shutdown-guard";
           tag = "v1.1.2";
           digest = "sha256:a4adba73d07f6ba2605d0594676df47ab143e004991caadea3b7b556ead2db6e";
@@ -101,7 +101,7 @@ let
             arm64 = "sha256-GcYYt2x5T6b03+O4vCLMmdSVAbQKNSlRAOaWU6IJsIw=";
           };
         };
-        affinityController = libSinan.ociImagePull {
+        affinityController = pkgsSinan.ociImagePull {
           name = "quay.io/piraeusdatastore/linstor-affinity-controller";
           tag = "v1.5.0";
           digest = "sha256:27797e5c97d42d7b75af7a45877c6840cdc1be8c6e6d1624dc4a1a46aa79ecbf";
@@ -110,7 +110,7 @@ let
             arm64 = "sha256-dpFwqHSVsaeE7l7YtL4FrpaejKCiObFJY8AydIKT81M=";
           };
         };
-        csiAttacher = libSinan.ociImagePull {
+        csiAttacher = pkgsSinan.ociImagePull {
           name = "registry.k8s.io/sig-storage/csi-attacher";
           tag = "v4.13.0";
           digest = "sha256:d1a26170efed45491074ca4545c81844eee2b9043fb885ac01fb4aed6f8b72d2";
@@ -119,7 +119,7 @@ let
             arm64 = "sha256-8Tdl2OGMFleabcrjIeaev7s+bua5it+XqbUwQoolQxA=";
           };
         };
-        csiLivenessProbe = libSinan.ociImagePull {
+        csiLivenessProbe = pkgsSinan.ociImagePull {
           name = "registry.k8s.io/sig-storage/livenessprobe";
           tag = "v2.20.0";
           digest = "sha256:19f2cf2f40e1987c7943945deca5f65cd4e4bf5cc0657fc78a5df131861578e8";
@@ -128,7 +128,7 @@ let
             arm64 = "sha256-pJyh3rWf42lZKN5FGPiN9t++iP1iOIOyirCWkzamOsk=";
           };
         };
-        csiProvisioner = libSinan.ociImagePull {
+        csiProvisioner = pkgsSinan.ociImagePull {
           name = "registry.k8s.io/sig-storage/csi-provisioner";
           tag = "v6.4.0";
           digest = "sha256:6ebe60fd8ed67a7f8a90d34402e9e706b274e53612d6fa5fbb8285728db622e2";
@@ -137,7 +137,7 @@ let
             arm64 = "sha256-RMH8UQBi1h7Vjk7BJe8RNU/dDzhJ7Qx+KUtsINVupOU=";
           };
         };
-        csiSnapshotter = libSinan.ociImagePull {
+        csiSnapshotter = pkgsSinan.ociImagePull {
           name = "registry.k8s.io/sig-storage/csi-snapshotter";
           tag = "v8.7.0";
           digest = "sha256:b03d3334f8035fa42660b166f6eb819a659a14774da020eb1b6c52cd422eaadb";
@@ -146,7 +146,7 @@ let
             arm64 = "sha256-88XDBmPO0At5XDf7zJUfpOwsVwq216LMC/7cxTABfHM=";
           };
         };
-        csiResizer = libSinan.ociImagePull {
+        csiResizer = pkgsSinan.ociImagePull {
           name = "registry.k8s.io/sig-storage/csi-resizer";
           tag = "v2.3.0";
           digest = "sha256:48fb3deb93cd848e3c8998b6368f4322c93bb5ce4a90d1307b6dda0dbefb9a0e";
@@ -155,7 +155,7 @@ let
             arm64 = "sha256-EXLI9DWaIF10DdVRkcxwhfXQXmxcmngKMrLwAyZki8o=";
           };
         };
-        csiNodeDriverRegistrar = libSinan.ociImagePull {
+        csiNodeDriverRegistrar = pkgsSinan.ociImagePull {
           name = "registry.k8s.io/sig-storage/csi-node-driver-registrar";
           tag = "v2.18.0";
           digest = "sha256:b7fefd08651f00ac4df1a196ed4c621c2451fbb899297fe9fad9e36c667af0c0";

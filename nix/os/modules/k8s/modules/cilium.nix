@@ -3,6 +3,8 @@
   lib,
   pkgs,
   inputsSinan,
+  libSinan,
+  pkgsSinan,
   ...
 }:
 let
@@ -13,7 +15,6 @@ let
   isSingleNode = lib.elem "master" k8sCfg.roles && lib.length config.sinan.k8s.etcdMembers == 1;
 
   kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
-  libSinan = inputsSinan.self.lib { inherit pkgs; };
 
   # NOTE: the image tags and digests below are the ones this chart release
   # pins, bump them together
@@ -27,7 +28,7 @@ let
     chartHash = "sha256-ZWLY1U7HEFKuehY6Gv8pfehaN0ZPhBX8Rqe+kCwfxKo=";
   };
   images = {
-    cilium = libSinan.ociImagePull {
+    cilium = pkgsSinan.ociImagePull {
       name = "quay.io/cilium/cilium";
       tag = "v1.20.6";
       digest = "sha256:1c74d06a0214bb81b427a4b1f975834664348aad8519b0a1b070b90a0db6fee7";
@@ -36,7 +37,7 @@ let
         arm64 = "sha256-c2H1vYw1MdYqYjkRLooB04MWh4mJTk6eMSOWGnNtH8Q=";
       };
     };
-    operator = libSinan.ociImagePull {
+    operator = pkgsSinan.ociImagePull {
       name = "quay.io/cilium/operator-generic";
       tag = "v1.20.6";
       digest = "sha256:f921e4fa5085f5b9f4d58778e41abe523c67ddc06903968c28554506fb37ad6c";
@@ -45,7 +46,7 @@ let
         arm64 = "sha256-AbF9c5HIIVEzN0Sx1diplxEsNp79LT/K4pYF4zuMnyA=";
       };
     };
-    hubbleRelay = libSinan.ociImagePull {
+    hubbleRelay = pkgsSinan.ociImagePull {
       name = "quay.io/cilium/hubble-relay";
       tag = "v1.20.6";
       digest = "sha256:7fbe96cdbc3662a598a8dfb3e547f877822402a108b617d757041d0f1a0166b6";
@@ -54,7 +55,7 @@ let
         arm64 = "sha256-chIqKvsOWIi6wfiEpuKEDAaboYaDE3bojY1UuaYC1Mo=";
       };
     };
-    hubbleUi = libSinan.ociImagePull {
+    hubbleUi = pkgsSinan.ociImagePull {
       name = "quay.io/cilium/hubble-ui";
       tag = "v0.13.7";
       digest = "sha256:1773bca237e3fc3d922b50f6d0e40ef17f8eca3fe5cd1abc6620eef88a640346";
@@ -63,7 +64,7 @@ let
         arm64 = "sha256-b8pPVqOv19bcGnCtpDF9cmt+IWQsLfGc0xP2/xXtfuw=";
       };
     };
-    hubbleUiBackend = libSinan.ociImagePull {
+    hubbleUiBackend = pkgsSinan.ociImagePull {
       name = "quay.io/cilium/hubble-ui-backend";
       tag = "v0.13.7";
       digest = "sha256:e47a10fb74ee01ac6230895dafb2f180558fbfc4ff3cc0409e767ee995525b0f";
@@ -72,7 +73,7 @@ let
         arm64 = "sha256-2Ngz7Sbo3NJSwWsEV8qYbUraU1JCC6QaSRQW5abbiu0=";
       };
     };
-    certgen = libSinan.ociImagePull {
+    certgen = pkgsSinan.ociImagePull {
       name = "quay.io/cilium/certgen";
       tag = "v0.4.15";
       digest = "sha256:2f3b4dc1b2e16e57622a600922bb21d04f17448b68bae494c0c427f6b38fabf4";
@@ -81,7 +82,7 @@ let
         arm64 = "sha256-J1x5B8bAVBQ1nDV+6mcRapS1qRWQu4lNnCc13wQZ6vg=";
       };
     };
-    envoy = libSinan.ociImagePull {
+    envoy = pkgsSinan.ociImagePull {
       name = "quay.io/cilium/cilium-envoy";
       tag = "v1.39.6-1797429936-be3ad306cce229ce1db92133f22896ce20ebaae8";
       digest = "sha256:1e8c95f83ea8b4837790e8277d0cacf585e8dfca29bcb0807967bc1a2c6e8411";
@@ -293,7 +294,7 @@ in
     services.kubernetes = {
       addonManager = {
         bootstrapAddons = lib.mkMerge [
-          (libSinan.mkChartAddons {
+          (pkgsSinan.mkChartAddons {
             name = "cilium";
             namespace = "kube-system";
             inherit chart;

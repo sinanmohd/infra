@@ -3,7 +3,7 @@
   pkgs,
   nixpak,
   git,
-  libSinan,
+  pkgsSinan,
 }:
 let
   pkg_raw = pkgs.claude-code;
@@ -108,7 +108,7 @@ let
     };
   };
 in
-libSinan.nixpakEnv {
+pkgsSinan.nixpakEnv {
   inherit pkg_raw;
   pkg_nixpak = pkgs.writeShellScriptBin "claude" ''
     err() {
@@ -127,7 +127,7 @@ libSinan.nixpakEnv {
 
     # NOTE: kubeconfig with a short lived agent token, see the bind
     export NIXPAK_KUBECONFIG="$XDG_RUNTIME_DIR/nixpak-claude-kubeconfig"
-    ${lib.getExe libSinan.nixpakKubeAgent} "$NIXPAK_KUBECONFIG"
+    ${lib.getExe pkgsSinan.nixpak-kube-agent} "$NIXPAK_KUBECONFIG"
 
     export CLAUDE_CONFIG_DIR="''${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
     # NOTE: inconsistency when setting $CLAUDE_CONFIG_DIR
@@ -158,8 +158,8 @@ libSinan.nixpakEnv {
       export RW_ROOT="$rw_root"
     fi
 
-    exec ${libSinan.nixpakWinch} ${
-      libSinan.nixpakNamed { inherit nixpak pkg_raw; }
+    exec ${pkgsSinan.nixpakWinch} ${
+      pkgsSinan.nixpakNamed { inherit pkg_raw; }
     } ${lib.getExe wrapped.config.script} "$@"
   '';
 }

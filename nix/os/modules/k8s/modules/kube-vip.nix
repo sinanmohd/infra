@@ -3,6 +3,8 @@
   lib,
   pkgs,
   inputsSinan,
+  libSinan,
+  pkgsSinan,
   ...
 }:
 let
@@ -13,10 +15,9 @@ let
   isSingleNode = isMaster && lib.length config.sinan.k8s.etcdMembers == 1;
   mkDefaultPriority = (lib.mkDefault null).priority;
   kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
-  libSinan = inputsSinan.self.lib { inherit pkgs; };
 
   # NOTE: the appVersion of the chart release below
-  kubeVipImage = libSinan.ociImagePull {
+  kubeVipImage = pkgsSinan.ociImagePull {
     name = "ghcr.io/kube-vip/kube-vip";
     tag = "v1.2.4";
     digest = "sha256:dde4c0669d9058c74c69c0bc2f0122e26900e1e4b913c03577cb6e4e28083079";
@@ -86,7 +87,7 @@ in
 
       # NOTE: applied as cluster admin, the chart holds ClusterRoles the addon
       # manager may not grant
-      services.kubernetes.addonManager.bootstrapAddons = libSinan.mkChartAddons {
+      services.kubernetes.addonManager.bootstrapAddons = pkgsSinan.mkChartAddons {
         name = "kube-vip";
         namespace = "kube-system";
         chart = kubelib.downloadHelmChart {

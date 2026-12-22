@@ -4,7 +4,7 @@
   nixpak,
   git,
   buildEnv,
-  libSinan,
+  pkgsSinan,
 }:
 let
   pkg_raw = pkgs.git;
@@ -69,7 +69,7 @@ let
     };
   };
 in
-libSinan.nixpakEnv {
+pkgsSinan.nixpakEnv {
   inherit pkg_raw;
   pkg_nixpak = buildEnv {
     name = "${pkg_raw.pname}-nixpak";
@@ -93,8 +93,8 @@ libSinan.nixpakEnv {
           fi
         fi
 
-        exec ${libSinan.nixpakWinch} ${
-          libSinan.nixpakNamed { inherit nixpak pkg_raw; }
+        exec ${pkgsSinan.nixpakWinch} ${
+          pkgsSinan.nixpakNamed { inherit pkg_raw; }
         } ${lib.getExe wrapped.config.script} "$@"
       '')
     ]
