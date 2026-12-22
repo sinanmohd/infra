@@ -49,9 +49,12 @@ let
           ];
           # NOTE: isolated agent access
           SOPS_AGE_KEY_FILE = (sloth.concat' sloth.xdgConfigHome "/sops/age/agent.keys.txt");
-          KUBECONFIG = (sloth.concat' sloth.homeDir "/.kube/agent.config");
+          KUBECONFIG = sloth.env "NIXPAK_KUBECONFIG";
           # NOTE: ssh commit signing through the agent, the private key outside
           SSH_AUTH_SOCK = (sloth.concat' sloth.runtimeDir "/ssh-agent");
+          # NOTE: where the sandbox /tmp is on the host, so the agent can
+          # point the user to files it leaves there
+          NIXPAK_HOST_TMP = sloth.concat' sloth.runtimeDir "/nixpak-claude-tmp";
         };
 
         bind = {
@@ -62,7 +65,7 @@ let
             "/nix/var/nix/daemon-socket"
             # NOTE: claude code scratchpad, other programs that agent runs
             [
-              (sloth.mkdir (sloth.concat' sloth.runtimeDir "/nixpak-claude-tmp"))
+              (sloth.mkdir env.NIXPAK_HOST_TMP)
               "/tmp"
             ]
             (sloth.mkdir (sloth.env "CLAUDE_CONFIG_DIR"))
@@ -121,6 +124,10 @@ libSinan.nixpakEnv {
     export _SSH_CONFIG="$XDG_RUNTIME_DIR/nixpak-claude-ssh-config"
     rm -f "$_SSH_CONFIG"
     (umask 077 && cat "$HOME/.ssh/config" >"$_SSH_CONFIG")
+
+    # NOTE: kubeconfig with a short lived agent token, see the bind
+    export NIXPAK_KUBECONFIG="$XDG_RUNTIME_DIR/nixpak-claude-kubeconfig"
+    ${lib.getExe libSinan.nixpakKubeAgent} "$NIXPAK_KUBECONFIG"
 
     export CLAUDE_CONFIG_DIR="''${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
     # NOTE: inconsistency when setting $CLAUDE_CONFIG_DIR

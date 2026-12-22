@@ -6,5 +6,6 @@
     ./modules/kube-vip.nix
     ./modules/cilium.nix
     ./modules/linstor.nix
+    ./modules/agent.nix
   ];
 }
