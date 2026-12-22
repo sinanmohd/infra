@@ -46,6 +46,13 @@ realms:
               description: Create and edit Grafana dashboards
             - name: viewer
               description: View Grafana dashboards
+          zot:
+            - name: admin
+              description: Full access to every repository in zot
+            - name: writer
+              description: Pull and push every repository in zot
+            - name: reader
+              description: Pull every repository in zot
       # NOTE: netbird's idp manager reads users through it
       users:
         - username: service-account-netbird-backend
@@ -70,6 +77,8 @@ realms:
             rustfs:
               - consoleAdmin
             grafana:
+              - admin
+            zot:
               - admin
     clients:
       netbird-client:
@@ -179,6 +188,31 @@ realms:
             protocolMapper: oidc-usermodel-client-role-mapper
             config:
               usermodel.clientRoleMapping.clientId: grafana
+              claim.name: groups
+              jsonType.label: String
+              multivalued: "true"
+              id.token.claim: "true"
+              access.token.claim: "true"
+              userinfo.token.claim: "true"
+      zot:
+        name: Zot
+        enabled: true
+        publicClient: false
+        clientAuthenticatorType: client-secret
+        standardFlowEnabled: true
+        directAccessGrantsEnabled: false
+        redirectUris:
+          - https://registry.sinanmohd.com/zot/auth/callback/oidc
+        webOrigins:
+          - https://registry.sinanmohd.com
+        attributes:
+          pkce.code.challenge.method: S256
+        protocolMappers:
+          - name: groups
+            protocol: openid-connect
+            protocolMapper: oidc-usermodel-client-role-mapper
+            config:
+              usermodel.clientRoleMapping.clientId: zot
               claim.name: groups
               jsonType.label: String
               multivalued: "true"
