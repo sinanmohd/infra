@@ -286,6 +286,10 @@ defaultDashboards:
     # NOTE: by NetBird, https://github.com/netbirdio/netbird
     netbird-relay:
       url: https://raw.githubusercontent.com/netbirdio/netbird/v0.85.2/infrastructure_files/observability/grafana/dashboards/relay.json
+    # NOTE: https://grafana.com/grafana/dashboards/20501
+    # NOTE: by kaszpir, https://github.com/nvtkaszpir
+    zot:
+      url: https://grafana.com/api/dashboards/20501/revisions/latest/download
 defaultRules:
   sources:
     # NOTE: https://github.com/adinhodovic/argo-cd-mixin
