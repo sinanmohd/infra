@@ -27,16 +27,25 @@ realms:
         client:
           argocd:
             - name: admin
+              description: Full access to Argo CD
           kubernetes:
             - name: cluster-admin
-            # NOTE: read only cluster access for coding agents, see sinan.k8s.agent
+              description: Full access to the Kubernetes clusters
             - name: agent
+              description: >-
+                Coding agent access to the Kubernetes clusters, read only
+                without secrets, full access to its pde namespaces, see
+                sinan.k8s.agent
           rustfs:
             - name: consoleAdmin
+              description: Full access to RustFS and its console
           grafana:
             - name: admin
+              description: Grafana server admin
             - name: editor
+              description: Create and edit Grafana dashboards
             - name: viewer
+              description: View Grafana dashboards
       # NOTE: netbird's idp manager reads users through it
       users:
         - username: service-account-netbird-backend
