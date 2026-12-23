@@ -290,6 +290,11 @@ defaultDashboards:
     # NOTE: by kaszpir, https://github.com/nvtkaszpir
     zot:
       url: https://grafana.com/api/dashboards/20501/revisions/latest/download
+    # NOTE: https://grafana.com/grafana/dashboards/17813
+    # NOTE: the one the trivy-operator docs use, by Anais Urlichs of Aqua
+    # Security, https://github.com/AnaisUrlichs
+    trivy-operator:
+      url: https://grafana.com/api/dashboards/17813/revisions/latest/download
 defaultRules:
   sources:
     # NOTE: https://github.com/adinhodovic/argo-cd-mixin
