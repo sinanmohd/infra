@@ -5,6 +5,7 @@
   pkgs,
   inputsSinan,
   libSinan,
+  pkgsSinan,
   ...
 }:
 let
@@ -34,6 +35,16 @@ let
   kubectl = lib.getExe' k8sCfg.package "kubectl";
   mkDefaultPriority = (lib.mkDefault null).priority;
   corednsMetricsPort = 9153;
+  corednsImage = pkgsSinan.ociImagePull {
+    name = "registry.k8s.io/coredns/coredns";
+    # renovate: datasource=docker depName=registry.k8s.io/coredns/coredns
+    tag = "v1.15.0";
+    digest = "sha256:0a9d8c8ddf34347eb59aad9a8784f0710de88d6d112726d11d271f9bc6daca26";
+    hashes = {
+      amd64 = "sha256-TPyjaXXzqJrqsmcyvxBRvoW1s8prNlfpZeCR8tU9L3E=";
+      arm64 = "sha256-JF15QfOtPHY3G/H2HQEjosKwP4IlU0MX4aO40WqZ8Ak=";
+    };
+  };
   controlPlaneLabel = "node-role.kubernetes.io/control-plane";
   nodeIpv4 =
     if k8sCfg.kubelet.nodeIp != null then
@@ -724,6 +735,7 @@ in
         };
       };
 
+      addons.dns.corednsImage = lib.mkDefault corednsImage;
       addons.dns.replicas = lib.mkIf (lib.length cfg.etcdMembers == 1) (lib.mkDefault 1);
     };
 
