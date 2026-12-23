@@ -298,6 +298,34 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: trivy-operator
+            namespace: trivy-system
+            project: platform
+            sources:
+              - repoURL: https://aquasecurity.github.io/helm-charts/
+                chart: trivy-operator
+                targetRevision: 0.39.0
+                helm:
+                  releaseName: trivy-operator
+                  valueFiles:
+                    - "$values/values/trivy-operator/values.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
+          - name: trivy-operator-resources
+            namespace: trivy-system
+            project: platform
+            sources:
+              - repoURL: https://bedag.github.io/helm-charts/
+                chart: raw
+                targetRevision: 2.0.2
+                helm:
+                  releaseName: trivy-operator-resources
+                  valueFiles:
+                    - "$values/values/trivy-operator-resources/values.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: velero
             namespace: velero
             project: platform

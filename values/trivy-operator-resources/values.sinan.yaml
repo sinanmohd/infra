@@ -1,0 +1,48 @@
+resources:
+  # NOTE: upstream trivy-operator ships no alerts or mixin
+  trivy-operator-alerts:
+    apiVersion: monitoring.coreos.com/v1
+    kind: PrometheusRule
+    metadata:
+      name: trivy-operator-alerts
+    spec:
+      groups:
+        - name: trivy-operator
+          rules:
+            - alert: TrivyOperatorDown
+              expr: absent(up{job="trivy-operator"} == 1)
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: Trivy operator is not being scraped
+                description: >-
+                  No trivy-operator target has been up for 15 minutes, images
+                  are not scanned and the vulnerability alerts cannot fire.
+            - alert: TrivyCriticalVulnerabilities
+              expr: |
+                sum by (namespace, image_registry, image_repository, image_tag) (
+                  trivy_image_vulnerabilities{severity="Critical"}
+                ) > 0
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: An image has critical vulnerabilities
+                description: >-
+                  {{ $labels.image_registry }}/{{ $labels.image_repository }}:{{ $labels.image_tag }}
+                  in {{ $labels.namespace }} has {{ $value }} critical vulnerabilities.
+            - alert: TrivyExposedSecrets
+              expr: |
+                sum by (namespace, image_registry, image_repository, image_tag) (
+                  trivy_image_exposedsecrets{severity=~"Critical|High"}
+                ) > 0
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: An image has secrets baked into it
+                description: >-
+                  {{ $labels.image_registry }}/{{ $labels.image_repository }}:{{ $labels.image_tag }}
+                  in {{ $labels.namespace }} has {{ $value }} secrets in its
+                  layers.
