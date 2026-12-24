@@ -24,7 +24,7 @@ let
       }'
   '';
 
-  niks3 = pkgs.writeShellScriptBin "niks3" ''
+  tkn-sinan = pkgs.writeShellScriptBin "tkn-sinan" ''
     for arg in "$@"; do
       case "$arg" in
         --auth-token* | -auth-token*)
@@ -55,10 +55,11 @@ let
 in
 {
   home.packages = [
-    niks3
+    tkn-sinan
   ]
   ++ (with pkgs; [
     sops
+    niks3
 
     linux-manual
     man-pages
