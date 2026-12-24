@@ -53,6 +53,13 @@ realms:
               description: Pull and push every repository in zot
             - name: reader
               description: Pull every repository in zot
+          niks3:
+            - name: writer
+              description: Push store paths to the nix cache
+            - name: admin
+              description: >-
+                Push to the nix cache, run its garbage collection and
+                delete pins
       # NOTE: netbird's idp manager reads users through it
       users:
         - username: service-account-netbird-backend
@@ -79,6 +86,8 @@ realms:
             grafana:
               - admin
             zot:
+              - admin
+            niks3:
               - admin
     clients:
       netbird-client:
@@ -234,6 +243,26 @@ realms:
             protocolMapper: oidc-usermodel-client-role-mapper
             config:
               usermodel.clientRoleMapping.clientId: kubernetes
+              claim.name: groups
+              jsonType.label: String
+              multivalued: "true"
+              id.token.claim: "true"
+              access.token.claim: "true"
+              userinfo.token.claim: "true"
+      niks3:
+        name: Niks3
+        enabled: true
+        publicClient: true
+        standardFlowEnabled: false
+        directAccessGrantsEnabled: false
+        attributes:
+          oauth2.device.authorization.grant.enabled: "true"
+        protocolMappers:
+          - name: groups
+            protocol: openid-connect
+            protocolMapper: oidc-usermodel-client-role-mapper
+            config:
+              usermodel.clientRoleMapping.clientId: niks3
               claim.name: groups
               jsonType.label: String
               multivalued: "true"
