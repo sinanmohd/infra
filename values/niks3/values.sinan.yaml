@@ -12,6 +12,22 @@ s3:
 
 auth:
   existingSecret: niks3-token
+  oidcProviders:
+    keycloak:
+      issuer: https://auth.sinanmohd.com/realms/core
+      audience: niks3
+      rules:
+        - bound_claims:
+            groups:
+              - writer
+          scopes:
+            - write
+        - bound_claims:
+            groups:
+              - admin
+          scopes:
+            - write
+            - admin
 
 signing:
   existingSecret: niks3-signing
