@@ -44,7 +44,9 @@
       ];
     })
 
+    argocd
     cilium-cli
+    tektoncd-cli
     kubectl
 
     kubectl-cnpg
