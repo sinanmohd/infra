@@ -53,7 +53,7 @@ config:
     retention:
       policies:
         - repositories:
-            - public/keycloakify-starter
+            - public/keycloakify-shadcn
           keepTags:
             - mostRecentlyPushedCount: 2
     storageDriver:
@@ -89,7 +89,7 @@ config:
               groups: groups
     accessControl:
       repositories:
-        "public/keycloakify-starter":
+        "public/keycloakify-shadcn":
           anonymousPolicy:
             - read
           policies:
