@@ -50,6 +50,12 @@ config:
     dedupe: true
     remoteCache: false
     redirectBlobURL: true
+    retention:
+      policies:
+        - repositories:
+            - public/keycloakify-starter
+          keepTags:
+            - mostRecentlyPushedCount: 2
     storageDriver:
       name: s3
       region: us-east-1
@@ -83,9 +89,24 @@ config:
               groups: groups
     accessControl:
       repositories:
-        # NOTE: images pushed under public/ can be pulled and browsed
-        # without an account. Zot only applies the longest matching pattern,
-        # so the group policies of "**" are repeated here
+        "public/keycloakify-starter":
+          anonymousPolicy:
+            - read
+          policies:
+            - users:
+                - keycloakify
+              actions:
+                - read
+                - create
+                - update
+            - groups:
+                - writer
+              actions:
+                - read
+                - create
+                - update
+          defaultPolicy:
+            - read
         "public/**":
           anonymousPolicy:
             - read
