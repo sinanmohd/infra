@@ -1,0 +1,31 @@
+database:
+  existingSecret: niks3-postgres
+
+s3:
+  endpoint: rustfs-io.rustfs.svc:9000
+  useSSL: false
+  publicURL: https://s3.sinanmohd.com
+  bucket: niks3
+  region: us-east-1
+  bucketLookup: path
+  existingSecret: niks3-s3
+
+auth:
+  existingSecret: niks3-token
+
+signing:
+  existingSecret: niks3-signing
+  keys:
+    - cache.sinanmohd.com-1
+
+cacheURL: https://cache.sinanmohd.com
+readProxy:
+  enabled: true
+  redirectTTL: 15m
+
+metrics:
+  serviceMonitor:
+    enabled: true
+
+grafanaDashboard:
+  enabled: true

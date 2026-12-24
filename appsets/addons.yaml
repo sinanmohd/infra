@@ -355,6 +355,35 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: niks3
+            namespace: niks3
+            project: platform
+            sources:
+              - repoURL: ghcr.io/mic92/charts
+                chart: niks3
+                targetRevision: 1.19.0
+                helm:
+                  releaseName: niks3
+                  valueFiles:
+                    - "$values/values/niks3/values.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
+          - name: niks3-resources
+            namespace: niks3
+            project: platform
+            sources:
+              - repoURL: https://bedag.github.io/helm-charts/
+                chart: raw
+                targetRevision: 2.0.2
+                helm:
+                  releaseName: niks3-resources
+                  valueFiles:
+                    - "$values/values/niks3-resources/values.sinan.yaml"
+                    - "$values/values/niks3-resources/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: velero
             namespace: velero
             project: platform

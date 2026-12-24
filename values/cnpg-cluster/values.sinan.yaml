@@ -32,6 +32,9 @@ users:
   tekton:
     databases:
       - tekton
+  niks3:
+    databases:
+      - niks3
 monitoring:
   podMonitor:
     enabled: true

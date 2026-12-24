@@ -1,0 +1,64 @@
+resources:
+  niks3-route:
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: HTTPRoute
+    metadata:
+      name: niks3
+    spec:
+      parentRefs:
+        - name: gateway-system-public
+          namespace: gateway-system
+          sectionName: https
+      hostnames:
+        - cache.sinanmohd.com
+      rules:
+        - backendRefs:
+            - name: niks3
+              port: 80
+          timeouts:
+            request: "0s"
+  # NOTE: niks3 ships no alerts or mixin, these are written for this setup
+  niks3-alerts:
+    apiVersion: monitoring.coreos.com/v1
+    kind: PrometheusRule
+    metadata:
+      name: niks3-alerts
+    spec:
+      groups:
+        - name: niks3
+          rules:
+            - alert: Niks3Down
+              expr: absent(up{job="niks3"} == 1)
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: Niks3 is not being scraped
+                description: >-
+                  No niks3 target has been up for 15 minutes, nothing can be
+                  pushed to or substituted from the nix cache.
+            - alert: Niks3HttpServerErrors
+              expr: |
+                sum(rate(niks3_http_requests_total{status=~"5.."}[5m]))
+                  /
+                sum(rate(niks3_http_requests_total[5m]))
+                  > 0.05
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: Niks3 answers requests with server errors
+                description: >-
+                  {{ $value | humanizePercentage }} of the requests to niks3
+                  failed with a 5xx over the last 5 minutes.
+            - alert: Niks3GarbageCollectionStale
+              expr: time() - max(niks3_gc_last_run_timestamp_seconds > 0) > 2 * 24 * 60 * 60
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: Niks3 garbage collection has not succeeded lately
+                description: >-
+                  The last garbage collection of niks3 that succeeded was
+                  {{ $value | humanizeDuration }} ago, store paths nothing
+                  refers to keep their space in rustfs.
