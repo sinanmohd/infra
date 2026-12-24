@@ -290,7 +290,7 @@ resources:
           containers:
             - name: netbird-proxy
               # renovate: datasource=docker depName=netbirdio/reverse-proxy
-              image: "netbirdio/reverse-proxy:0.85.2"
+              image: "netbirdio/reverse-proxy:0.86.0"
               env:
                 - name: NB_PROXY_MANAGEMENT_ADDRESS
                   value: https://netbird.sinanmohd.com:443
