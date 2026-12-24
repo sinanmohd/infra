@@ -81,7 +81,7 @@ resources:
             name: rustfs-user-opentofu
           policies:
             - opentofu
-        - name: zot-registry
+        - name: zot
           credsSecret:
             name: rustfs-user-zot
           policies:
