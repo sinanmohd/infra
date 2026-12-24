@@ -146,6 +146,11 @@ kubeEtcd:
           replacement: kube-etcd
 
 grafana:
+  # NOTE: kube-prometheus-stack, the most common monitoring stack, sets this by
+  # default, so charts expect this and ship their own dashboards in the chart
+  sidecar:
+    dashboards:
+      searchNamespace: ALL
   route:
     main:
       enabled: true
@@ -216,35 +221,6 @@ defaultDashboards:
     # NOTE: by Adin Hodovic, https://github.com/adinhodovic
     argocd-notifications-overview:
       url: https://grafana.com/api/dashboards/19975/revisions/latest/download
-    # NOTE: the copies on grafana.com, 16611, 16612 and 16613, are for cilium
-    # 1.12 and refer to their datasource in a form the sync job cannot patch, so
-    # these come from the chart of the cilium version in
-    # nix/os/modules/k8s/modules/cilium.nix
-    # NOTE: by the Cilium project, https://github.com/cilium/cilium
-    cilium-agent:
-      url: https://raw.githubusercontent.com/cilium/cilium/v1.20.6/install/kubernetes/cilium/files/cilium-agent/dashboards/cilium-dashboard.json
-    # NOTE: by the Cilium project, https://github.com/cilium/cilium
-    cilium-operator:
-      url: https://raw.githubusercontent.com/cilium/cilium/v1.20.6/install/kubernetes/cilium/files/cilium-operator/dashboards/cilium-operator-dashboard.json
-    # NOTE: by the Cilium project, https://github.com/cilium/cilium
-    hubble:
-      url: https://raw.githubusercontent.com/cilium/cilium/v1.20.6/install/kubernetes/cilium/files/hubble/dashboards/hubble-dashboard.json
-    # TODO: UPSTREAM: the sync job names the configmap after the dashboard
-    # title and keeps its brackets, "Hubble / DNS Overview (Namespace)" becomes
-    # hubble-dns-overview-(namespace), which kubernetes rejects, and that fails
-    # the whole sync job
-    # NOTE: https://grafana.com/grafana/dashboards/19424
-    # NOTE: by Isovalent, https://github.com/isovalent
-    # hubble-network-overview:
-    #   url: https://grafana.com/api/dashboards/19424/revisions/latest/download
-    # NOTE: https://grafana.com/grafana/dashboards/19425
-    # NOTE: by Isovalent, https://github.com/isovalent
-    # hubble-dns-overview:
-    #   url: https://grafana.com/api/dashboards/19425/revisions/latest/download
-    # NOTE: https://grafana.com/grafana/dashboards/19423
-    # NOTE: by Isovalent, https://github.com/isovalent
-    hubble-l7-http:
-      url: https://grafana.com/api/dashboards/19423/revisions/latest/download
     # NOTE: https://grafana.com/grafana/dashboards/20842
     # NOTE: by chrede88, https://grafana.com/orgs/chrede88
     cert-manager:
@@ -253,10 +229,6 @@ defaultDashboards:
     # NOTE: by the Velero team, https://github.com/vmware-tanzu/velero
     velero:
       url: https://grafana.com/api/dashboards/16829/revisions/latest/download
-    # NOTE: https://grafana.com/grafana/dashboards/20417
-    # NOTE: by CloudNativePG, https://github.com/cloudnative-pg
-    cloudnative-pg:
-      url: https://grafana.com/api/dashboards/20417/revisions/latest/download
     # NOTE: https://grafana.com/grafana/dashboards/17709
     # NOTE: by woblerr, the pgbackrest_exporter author,
     # https://github.com/woblerr/pgbackrest_exporter
@@ -268,11 +240,6 @@ defaultDashboards:
     # NOTE: by Keycloak, https://github.com/keycloak/keycloak-grafana-dashboard
     keycloak-capacity-planning:
       url: https://raw.githubusercontent.com/keycloak/keycloak-grafana-dashboard/main/dashboards/keycloak-capacity-planning-dashboard.json
-    # NOTE: the linstor-cluster chart's own dashboard, at the tag of chart
-    # 1.3.2. The grafana.com ones filter on labels this setup lacks
-    # NOTE: by Piraeus Datastore, https://github.com/piraeusdatastore
-    piraeus-datastore:
-      url: https://raw.githubusercontent.com/piraeusdatastore/helm-charts/linstor-cluster-1.3.2/charts/linstor-cluster/dashboard.json
     # NOTE: https://grafana.com/grafana/dashboards/22604
     # NOTE: by reefland, https://github.com/reefland
     smartctl-exporter:

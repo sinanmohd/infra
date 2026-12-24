@@ -47,5 +47,3 @@ storageClasses:
 
 monitoring:
   enabled: true
-  dashboard:
-    enabled: false

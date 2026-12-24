@@ -141,6 +141,7 @@ let
         metricsService = true;
         serviceMonitor.enabled = hasPrometheusOperatorCrds;
       };
+      dashboards.enabled = true;
     }
     // lib.optionalAttrs isSingleNode {
       replicas = 1;
@@ -180,8 +181,10 @@ let
         "httpV2:labelsContext=source_namespace,source_workload,destination_namespace,destination_workload,traffic_direction"
       ];
       metrics.serviceMonitor.enabled = hasPrometheusOperatorCrds;
+      metrics.dashboards.enabled = true;
     };
 
+    dashboards.enabled = true;
     prometheus = {
       enabled = true;
       metricsService = true;
