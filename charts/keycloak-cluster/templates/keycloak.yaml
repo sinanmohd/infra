@@ -59,6 +59,17 @@ spec:
           volumeMounts:
           - mountPath: /opt/keycloak/data/tmp
             name: kc-data-tmp
+          {{- if $.Values.providersImage }}
+          - mountPath: /opt/keycloak/providers
+            name: providers
+            readOnly: true
+          {{- end }}
         volumes:
         - emptyDir: {}
           name: kc-data-tmp
+        {{- with $.Values.providersImage }}
+        - name: providers
+          image:
+            reference: {{ . | quote }}
+            pullPolicy: IfNotPresent
+        {{- end }}

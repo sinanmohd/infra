@@ -29,6 +29,9 @@ password: ""
 image: ""
 imagePullSecrets: []
 
+# NOTE: mounted as /opt/keycloak/providers
+providersImage: ""
+
 realms: {}
 affinity: {}
 additionalOptions: []
