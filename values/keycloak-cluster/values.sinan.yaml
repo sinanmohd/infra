@@ -15,6 +15,9 @@ additionalOptions:
 httpRoute:
   enabled: true
 
+# renovate: datasource=docker depName=registry.sinanmohd.com/public/keycloakify-starter
+providersImage: "registry.sinanmohd.com/public/keycloakify-starter:v11.16.7"
+
 realms:
   core:
     spec:
@@ -23,6 +26,7 @@ realms:
       ssoSessionIdleTimeout: 604800
       ssoSessionMaxLifespan: 1209600
       rememberMe: true
+      loginTheme: keycloakify-starter
       roles:
         client:
           argocd:
