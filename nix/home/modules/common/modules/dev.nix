@@ -24,7 +24,7 @@ let
       }'
   '';
 
-  tkn-sinan = pkgs.writeShellScriptBin "tkn-sinan" ''
+  niks3-sinan = pkgs.writeShellScriptBin "niks3-sinan" ''
     export NIKS3_SERVER_URL="https://cache.${domain}"
 
     for arg in "$@"; do
@@ -57,7 +57,7 @@ let
 in
 {
   home.packages = [
-    tkn-sinan
+    niks3-sinan
   ]
   ++ (with pkgs; [
     sops
