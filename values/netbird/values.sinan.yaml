@@ -17,8 +17,8 @@ backend:
       # TODO: back to the chart's image once a release has exit nodes, this
       # is netbird's own ci build of main
       image:
-        repository: ghcr.io/netbirdio/management
-        tag: sha-33f2be503
+        repository: netbirdio/management
+        tag: 0.86.0
       server:
         dnsDomain: nb.sinanmohd.com
       metrics:
