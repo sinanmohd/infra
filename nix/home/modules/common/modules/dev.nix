@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   home.packages = with pkgs; [
     sops
@@ -11,4 +11,6 @@
     nil
     bash-language-server
   ];
+
+  home.sessionVariables.NIKS3_SERVER_URL = "https://cache.${config.global.userdata.domain}";
 }
