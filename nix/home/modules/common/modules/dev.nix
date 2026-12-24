@@ -25,6 +25,8 @@ let
   '';
 
   tkn-sinan = pkgs.writeShellScriptBin "tkn-sinan" ''
+    export NIKS3_SERVER_URL="https://cache.${domain}"
+
     for arg in "$@"; do
       case "$arg" in
         --auth-token* | -auth-token*)
@@ -68,6 +70,4 @@ in
     nil
     bash-language-server
   ]);
-
-  home.sessionVariables.NIKS3_SERVER_URL = "https://cache.${domain}";
 }
