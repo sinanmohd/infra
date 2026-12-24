@@ -1,0 +1,11 @@
+cronjob:
+  schedule: "0 * * * *"
+  concurrencyPolicy: Forbid
+
+renovate:
+  config: |
+    {
+      "platform": "github",
+      "repositories": ["sinanmohd/infra"],
+      "onboarding": false
+    }

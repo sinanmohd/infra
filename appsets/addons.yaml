@@ -399,6 +399,21 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: renovate
+            namespace: renovate
+            project: platform
+            sources:
+              - repoURL: https://docs.renovatebot.com/helm-charts
+                chart: renovate
+                targetRevision: 47.45.3
+                helm:
+                  releaseName: renovate
+                  valueFiles:
+                    - "$values/values/renovate/values.sinan.yaml"
+                    - "$values/values/renovate/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: velero
             namespace: velero
             project: platform
