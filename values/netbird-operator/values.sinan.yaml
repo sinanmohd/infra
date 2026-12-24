@@ -1,6 +1,6 @@
 managementURL: https://netbird.sinanmohd.com
 # renovate: datasource=docker depName=netbirdio/netbird
-routingClientImage: "netbirdio/netbird:0.85.2"
+routingClientImage: "netbirdio/netbird:0.86.0"
 
 cluster:
   name: ovy
