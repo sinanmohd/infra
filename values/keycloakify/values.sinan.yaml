@@ -1,0 +1,90 @@
+# renovate: datasource=github-releases depName=keycloakify/keycloakify
+keycloakifyVersion: "v11.16.7"
+
+resources:
+  keycloakify-starter-pipeline:
+    apiVersion: tekton.dev/v1
+    kind: Pipeline
+    metadata:
+      name: keycloakify-starter
+    spec:
+      params:
+        - name: version
+          type: string
+          description: Release tag of keycloakify, like v11.16.7
+      tasks:
+        - name: build
+          params:
+            - name: version
+              value: $(params.version)
+          taskSpec:
+            params:
+              - name: version
+                type: string
+            volumes:
+              - name: registry
+                secret:
+                  secretName: keycloakify-registry
+            steps:
+              - name: build
+                # renovate: datasource=docker depName=docker.io/nixos/nix
+                image: "docker.io/nixos/nix:2.36.1"
+                env:
+                  - name: VERSION
+                    value: $(params.version)
+                  - name: IMAGE
+                    value: registry.sinanmohd.com/public/keycloakify-starter
+                  - name: DOCKER_CONFIG
+                    value: /registry
+                volumeMounts:
+                  - name: registry
+                    mountPath: /registry
+                    readOnly: true
+                script: |
+                  #!/bin/sh
+                  set -e
+
+                  nix --extra-experimental-features 'nix-command flakes' \
+                    shell \
+                    nixpkgs#git \
+                    nixpkgs#nodejs \
+                    nixpkgs#yarn \
+                    nixpkgs#maven \
+                    nixpkgs#gnutar \
+                    nixpkgs#crane \
+                    --command sh -e /dev/stdin << 'EOF'
+                  work=$(mktemp --directory)
+                  cd "$work"
+
+                  git clone --depth 1 \
+                    https://github.com/keycloakify/keycloakify-starter source
+                  cd source
+                  yarn install --frozen-lockfile
+                  yarn add "keycloakify@${VERSION#v}"
+                  yarn build-keycloak-theme
+
+                  mkdir "$work/image"
+                  cp dist_keycloak/keycloak-theme-for-kc-all-other-versions.jar \
+                    "$work/image/keycloakify-starter.jar"
+                  tar --create --file "$work/layer.tar" \
+                    --directory "$work/image" keycloakify-starter.jar
+
+                  crane append --oci-empty-base \
+                    --new_layer "$work/layer.tar" \
+                    --new_tag "$IMAGE:$VERSION"
+                  crane mutate --set-platform linux/amd64 \
+                    --tag "$IMAGE:$VERSION" "$IMAGE:$VERSION"
+                  EOF
+
+templates:
+  keycloakify-starter-run: |
+    apiVersion: tekton.dev/v1
+    kind: PipelineRun
+    metadata:
+      name: keycloakify-starter-{{ $.Values.keycloakifyVersion | replace "." "-" }}
+    spec:
+      pipelineRef:
+        name: keycloakify-starter
+      params:
+        - name: version
+          value: {{ $.Values.keycloakifyVersion | quote }}
