@@ -2,6 +2,7 @@
 {
   home.packages = with pkgs; [
     sops
+    niks3
 
     linux-manual
     man-pages
