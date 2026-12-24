@@ -12,7 +12,7 @@ resources:
         db_host: cnpg-cluster-pooler.postgres
         db_port: 5432
         db_name: tekton
-        db_sslmode: require
+        db_sslmode: prefer
         db_secret_name: tekton-postgres
         logs_api: true
         logs_type: S3
