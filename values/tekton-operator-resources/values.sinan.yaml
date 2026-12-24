@@ -1,0 +1,142 @@
+resources:
+  tekton-config:
+    apiVersion: operator.tekton.dev/v1alpha1
+    kind: TektonConfig
+    metadata:
+      name: config
+    spec:
+      profile: all
+      targetNamespace: tekton-pipelines
+      result:
+        is_external_db: true
+        db_host: cnpg-cluster-pooler.postgres
+        db_port: 5432
+        db_name: tekton
+        db_sslmode: require
+        db_secret_name: tekton-postgres
+        logs_api: true
+        logs_type: S3
+        secret_name: tekton-s3
+  # NOTE: the dashboard has no auth, whoever reaches the private gateway
+  # can start and delete runs, cause `dashboard.readonly: true` is not set
+  tekton-dashboard-route:
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: HTTPRoute
+    metadata:
+      name: tekton-dashboard
+    spec:
+      parentRefs:
+        - name: gateway-system-private
+          namespace: gateway-system
+          sectionName: https
+      hostnames:
+        - tekton.sinanmohd.com
+      rules:
+        - backendRefs:
+            - name: tekton-dashboard
+              port: 9097
+  # NOTE: the operator only ships monitors for openshift
+  tekton-controllers-monitor:
+    apiVersion: monitoring.coreos.com/v1
+    kind: ServiceMonitor
+    metadata:
+      name: tekton-controllers
+    spec:
+      jobLabel: app
+      selector:
+        matchExpressions:
+          - key: app
+            operator: In
+            values:
+              - tekton-pipelines-controller
+              - tekton-triggers-controller
+              - tekton-chains-controller
+      endpoints:
+        - port: http-metrics
+  tekton-results-monitor:
+    apiVersion: monitoring.coreos.com/v1
+    kind: ServiceMonitor
+    metadata:
+      name: tekton-results
+    spec:
+      jobLabel: app.kubernetes.io/name
+      selector:
+        matchLabels:
+          app.kubernetes.io/part-of: tekton-results
+      endpoints:
+        - port: prometheus
+        - port: metrics
+  # NOTE: tekton ships no alerts or mixin, these are written for this setup.
+  # A failed run is not alerted on, a failing test is not an incident
+  tekton-alerts:
+    apiVersion: monitoring.coreos.com/v1
+    kind: PrometheusRule
+    metadata:
+      name: tekton-alerts
+    spec:
+      groups:
+        - name: tekton
+          rules:
+            - alert: TektonPipelinesControllerDown
+              expr: absent(up{job="tekton-pipelines-controller"} == 1)
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: Tekton pipelines controller is not being scraped
+                description: >-
+                  No tekton-pipelines-controller target has been up for 15
+                  minutes, runs are not started or progressed.
+            - alert: TektonTaskRunsThrottled
+              # NOTE: the scrape keeps the controller's namespace in namespace
+              # and moves the one of the runs to exported_namespace
+              expr: |
+                sum by (exported_namespace) (
+                  {__name__=~"tekton_pipelines_controller_running_taskruns_throttled_by_(quota|node)"}
+                ) > 0
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: Tekton task runs wait for resources
+                description: >-
+                  {{ $value }} task runs in {{ $labels.exported_namespace }}
+                  have been waiting for 15 minutes, a resource quota or the
+                  node has no room for their pods.
+            - alert: TektonRunsWaitingOnResolution
+              expr: |
+                sum(
+                  {__name__=~"tekton_pipelines_controller_running_(pipelineruns_waiting_on_(pipeline|task)_resolution|taskruns_waiting_on_task_resolution_count)"}
+                ) > 0
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: Tekton runs wait for their pipeline or task
+                description: >-
+                  {{ $value }} runs have been waiting for 15 minutes for a
+                  resolver to fetch their pipeline or task, like from git or
+                  a bundle.
+            - alert: TektonChainsSigningFailing
+              expr: |
+                sum(increase(
+                  {__name__=~"watcher_(taskrun|pipelinerun)_signing_failures_total"}[1h]
+                )) > 0
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: Tekton chains fails to sign runs
+                description: >-
+                  Chains failed to sign {{ $value }} runs over the last
+                  hour, their images have no signature or attestation.
+            - alert: TektonResultsRunsNotStored
+              expr: sum(increase(watcher_runs_not_stored_count_total[1h])) > 0
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: Tekton runs were deleted before results stored them
+                description: >-
+                  {{ $value }} runs were deleted over the last hour without
+                  being archived by results, their history and logs are lost.

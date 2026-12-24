@@ -29,6 +29,9 @@ users:
   grafana:
     databases:
       - grafana
+  tekton:
+    databases:
+      - tekton
 monitoring:
   podMonitor:
     enabled: true

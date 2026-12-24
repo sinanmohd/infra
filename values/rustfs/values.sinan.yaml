@@ -70,6 +70,11 @@ resources:
             configMapKeyRef:
               name: rustfs-policies
               key: zot.json
+        - name: tekton
+          document:
+            configMapKeyRef:
+              name: rustfs-policies
+              key: tekton.json
       users:
         - name: opentofu
           credsSecret:
@@ -81,10 +86,16 @@ resources:
             name: rustfs-user-zot
           policies:
             - zot
+        - name: tekton
+          credsSecret:
+            name: rustfs-user-tekton
+          policies:
+            - tekton
       buckets:
         - name: opentofu
           versioning: true
         - name: zot
+        - name: tekton
   rustfs-policies:
     apiVersion: v1
     kind: ConfigMap
@@ -130,6 +141,32 @@ resources:
                 "s3:ListMultipartUploadParts"
               ],
               "Resource": ["arn:aws:s3:::zot/*"]
+            }
+          ]
+        }
+      tekton.json: |
+        {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "s3:GetBucketLocation",
+                "s3:ListBucket",
+                "s3:ListBucketMultipartUploads"
+              ],
+              "Resource": ["arn:aws:s3:::tekton"]
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:DeleteObject",
+                "s3:AbortMultipartUpload",
+                "s3:ListMultipartUploadParts"
+              ],
+              "Resource": ["arn:aws:s3:::tekton/*"]
             }
           ]
         }

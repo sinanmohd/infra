@@ -326,6 +326,35 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: tekton-operator
+            namespace: tekton-operator
+            project: platform
+            sources:
+              - repoURL: ghcr.io/tektoncd/operator/charts
+                chart: tekton-operator
+                targetRevision: 0.82.2
+                helm:
+                  releaseName: tekton-operator
+                  valueFiles:
+                    - "$values/values/tekton-operator/values.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
+          - name: tekton-operator-resources
+            namespace: tekton-pipelines
+            project: platform
+            sources:
+              - repoURL: https://bedag.github.io/helm-charts/
+                chart: raw
+                targetRevision: 2.0.2
+                helm:
+                  releaseName: tekton-operator-resources
+                  valueFiles:
+                    - "$values/values/tekton-operator-resources/values.sinan.yaml"
+                    - "$values/values/tekton-operator-resources/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: velero
             namespace: velero
             project: platform

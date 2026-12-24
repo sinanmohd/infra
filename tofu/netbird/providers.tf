@@ -15,7 +15,7 @@ terraform {
   }
 
   # NOTE:
-  #   export AWS_ACCESS_KEY_ID=opentofu
+  #   export AWS_ACCESS_KEY_ID="$(sops decrypt --extract '["resources"]["rustfs-user-opentofu"]["stringData"]["accesskey"]' ../../values/rustfs/secrets.sinan.yaml)"
   #   export AWS_SECRET_ACCESS_KEY="$(sops decrypt --extract '["resources"]["rustfs-user-opentofu"]["stringData"]["secretkey"]' ../../values/rustfs/secrets.sinan.yaml)"
   backend "s3" {
     bucket = "opentofu"

@@ -1,0 +1,9 @@
+installCRDs: true
+
+operator:
+  # NOTE: the operator would create a TektonConfig instead of using the one in
+  # tekton-operator-resources app is used instead
+  autoInstallComponents: false
+
+service:
+  createServiceMonitor: true
