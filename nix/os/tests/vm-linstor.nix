@@ -206,14 +206,11 @@ let
           nodeIp = config.networking.primaryIPAddress;
           seedDockerImages = [
             (pkgs.dockerTools.buildImage {
-              name = "fio";
+              name = "busybox";
               tag = "nix";
               copyToRoot = pkgs.buildEnv {
-                name = "fio-root";
-                paths = [
-                  pkgs.fio
-                  pkgs.busybox
-                ];
+                name = "busybox-root";
+                paths = [ pkgs.busybox ];
                 pathsToLink = [ "/bin" ];
               };
             })
@@ -267,8 +264,9 @@ let
 
   /**
     Build a vm test that brings up LINSTOR on a cluster of masters, each
-    also a worker, then runs fio on a volume of every LINSTOR StorageClass
-    from master1 and checks where LINSTOR placed it. The StorageClasses
+    also a worker, then writes a file to a volume of every LINSTOR
+    StorageClass from master1, reads it back and checks where LINSTOR
+    placed it. The StorageClasses
     are read from the cluster, how many copies each places and whether
     DRBD replicates them come from their parameters. With a second node, a
     DRBD StorageClass and the NFS server it also shares a ReadWriteMany
@@ -325,19 +323,7 @@ let
             f"kubectl --namespace {NAMESPACE} exec deploy/linstor-controller --"
             " linstor --machine-readable"
         )
-        FIO = " ".join(
-            [
-                "fio --filename=/data/fio.dat --size=768M",
-                "--direct=1 --ioengine=libaio --runtime=20 --time_based",
-                "--ramp_time=2 --output-format=json --output=/data/fio.json",
-                "--name=randread --rw=randread --bs=4k --iodepth=32",
-                "--name=randwrite --stonewall --rw=randwrite --bs=4k --iodepth=32",
-                "--name=read --stonewall --rw=read --bs=1M --iodepth=8",
-                "--name=write --stonewall --rw=write --bs=1M --iodepth=8",
-                "--name=fsync --stonewall --rw=randwrite --bs=4k --iodepth=1 --fsync=1",
-                "&& cat /data/fio.json",
-            ]
-        )
+        PROBE = "echo written > /data/probe && sync && cat /data/probe"
 
         start_all()
 
@@ -433,7 +419,7 @@ let
             for name, (node, script) in jobs.items():
                 container = {
                     "name": name,
-                    "image": "fio:nix",
+                    "image": "busybox:nix",
                     "imagePullPolicy": "Never",
                     "command": ["sh", "-ec", script],
                     "volumeMounts": [{"name": "data", "mountPath": "/data"}],
@@ -542,42 +528,14 @@ let
                 assert "master1" in affinity and not any(other in affinity for other in others), affinity
 
 
-        def fio_summary(log: str) -> dict[str, dict]:
-            """The iops, bandwidth and mean latency of each fio job, from the
-            side it moved the most bytes on"""
-            summary: dict[str, dict] = {}
-            for job in json.loads(log[log.index("{") :])["jobs"]:
-                side = max(job["read"], job["write"], key=lambda side: side["io_bytes"])
-                summary[job["jobname"]] = {
-                    "iops": round(side["iops"]),
-                    "mib_s": round(side["bw_bytes"] / 1024 / 1024, 1),
-                    "lat_us": round(side["lat_ns"]["mean"] / 1000),
-                }
-            return summary
-
-
-        def print_results(results: dict[str, dict]) -> None:
-            """A table of the fio results, grouped by job"""
-            print(f"{'job':<10} {'class':<20} {'iops':>8} {'MiB/s':>8} {'lat us':>8}")
-            for job in next(iter(results.values())):
-                for storage_class, jobs in results.items():
-                    row = jobs[job]
-                    print(f"{job:<10} {storage_class:<20} {row['iops']:>8} {row['mib_s']:>8} {row['lat_us']:>8}")
-
-
-        results: dict[str, dict] = {}
         for storage_class, spec in classes.items():
-            with subtest(f"fio on a {storage_class} volume"):
-                claim = f"fio-{storage_class}"
-                apply_claim(claim, storage_class, "ReadWriteOnce", "1Gi", {claim: ("master1", FIO)})
-                fio_log = job_logs(claim)
+            with subtest(f"a {storage_class} volume takes a write"):
+                claim = f"probe-{storage_class}"
+                apply_claim(claim, storage_class, "ReadWriteOnce", "256Mi", {claim: ("master1", PROBE)})
+                out = job_logs(claim)
+                assert out.strip() == "written", out
                 assert_placement(claim, spec)
                 delete_claim(claim)
-                results[storage_class] = fio_summary(fio_log)
-
-        print_results(results)
-        with open(f"{driver.out_dir}/fio.json", "w") as file:
-            json.dump(results, file, indent=2)
       '';
     };
 in
