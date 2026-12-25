@@ -16,15 +16,5 @@ spec:
           computeResources:
             limits:
               devic.es/kvm: "1"
-  pipelineSpec:
-    tasks:
-      - name: check
-        taskRef:
-          name: nix
-        params:
-          - name: repo-url
-            value: "{{ repo_url }}"
-          - name: revision
-            value: "{{ revision }}"
-          - name: script
-            value: nix flake check --print-build-logs
+  pipelineRef:
+    name: nix-flake-check

@@ -1,0 +1,21 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: nix-flake-check
+spec:
+  tasks:
+    - name: check
+      taskRef:
+        name: nix
+      params:
+        - name: repo-url
+          value: "{{ repo_url }}"
+        - name: revision
+          value: "{{ revision }}"
+        - name: script
+          value: |
+            nix eval .#checks.x86_64-linux \
+              --apply 'builtins.mapAttrs (_: check: check.drvPath)'
+            nix build --no-link --print-build-logs \
+              .#checks.x86_64-linux.vm-k8s-1 \
+              .#checks.x86_64-linux.vm-linstor-1

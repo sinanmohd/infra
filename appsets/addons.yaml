@@ -384,21 +384,6 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
-          - name: keycloakify
-            namespace: keycloakify
-            project: platform
-            sources:
-              - repoURL: https://bedag.github.io/helm-charts/
-                chart: raw
-                targetRevision: 2.0.2
-                helm:
-                  releaseName: keycloakify
-                  valueFiles:
-                    - "$values/values/keycloakify/values.sinan.yaml"
-                    - "$values/values/keycloakify/secrets.sinan.yaml"
-              - repoURL: "https://github.com/sinanmohd/infra.git"
-                targetRevision: HEAD
-                ref: values
           - name: renovate
             namespace: renovate
             project: platform

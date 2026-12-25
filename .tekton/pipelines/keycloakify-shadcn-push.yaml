@@ -1,0 +1,84 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: keycloakify-shadcn-push
+spec:
+  tasks:
+    - name: build
+      taskSpec:
+        # NOTE: tekton chains signs the image these two name
+        results:
+          - name: IMAGE_URL
+          - name: IMAGE_DIGEST
+        steps:
+          - name: build
+            # renovate: datasource=docker depName=docker.io/nixos/nix
+            image: "docker.io/nixos/nix:2.36.1"
+            env:
+              - name: SHADCN_VERSION
+                # renovate: datasource=github-tags depName=Oussemasahbeni/keycloakify-editor
+                value: "v250005.0.0"
+              - name: KEYCLOAKIFY_VERSION
+                # renovate: datasource=github-releases depName=keycloakify/keycloakify
+                value: "v11.16.7"
+              # NOTE: the zot login all pipelines in this namespace share
+              - name: DOCKER_CONFIG_JSON
+                valueFrom:
+                  secretKeyRef:
+                    name: registry
+                    key: .dockerconfigjson
+              - name: NIX_CONFIG
+                value: extra-experimental-features = nix-command flakes
+            script: |
+              #!/usr/bin/env nix
+              #! nix shell
+              #! nix nixpkgs#git
+              #! nix nixpkgs#nodejs
+              #! nix nixpkgs#pnpm
+              #! nix nixpkgs#maven
+              #! nix nixpkgs#gnused
+              #! nix nixpkgs#skopeo
+              #! nix nixpkgs#util-linux
+              #! nix --command sh -e
+
+              # NOTE: all that runs from here only gets the cpu and disk nothing
+              # else wants. The image has no chrt or ionice, so they come from nix
+              chrt --idle --pid 0 "$$"
+              ionice --class idle --pid "$$"
+
+              cd "$(mktemp --directory)"
+
+              git clone --depth 1 --branch "$SHADCN_VERSION" \
+                https://github.com/Oussemasahbeni/keycloakify-editor source
+              cd source
+
+              # NOTE: don't let pnpm download bins, it's nix
+              export pnpm_config_pm_on_fail=ignore
+              pnpm install --frozen-lockfile
+              pnpm --filter @keycloakify-editor/shadcn-theme \
+                add "keycloakify@${KEYCLOAKIFY_VERSION#v}"
+              pnpm theme:build-keycloak-theme
+
+              # NOTE: an image with only the jar at its root
+              cd packages/shadcn-theme/dist_keycloak
+              nix build --impure --out-link image --expr '
+                let
+                  pkgs = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem};
+                in
+                pkgs.dockerTools.buildImage {
+                  name = "keycloakify-shadcn";
+                  copyToRoot = pkgs.runCommand "providers" { } "mkdir $out && cp ${./shadcn-theme.jar} $out/shadcn-theme.jar";
+                }
+              '
+
+              image="registry.sinanmohd.com/public/keycloakify-shadcn:${SHADCN_VERSION#v}.${KEYCLOAKIFY_VERSION#v}"
+              authfile=$(mktemp)
+              printf '%s' "$DOCKER_CONFIG_JSON" > "$authfile"
+
+              # NOTE: zot only takes oci manifests, the docker archive
+              # is converted. The image has no signature policy file
+              skopeo --insecure-policy copy --format oci \
+                --dest-authfile "$authfile" \
+                --digestfile "$(results.IMAGE_DIGEST.path)" \
+                docker-archive:image "docker://$image"
+              printf '%s' "$image" > "$(results.IMAGE_URL.path)"

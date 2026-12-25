@@ -13,6 +13,7 @@ configs:
       secrets+age-import, secrets+age-import-kubernetes,
       secrets, secrets+literal,
       https
+    kustomize.buildOptions: --enable-alpha-plugins --enable-exec
 repoServer:
   env:
     - name: HELM_PLUGINS
@@ -58,9 +59,19 @@ repoServer:
     - mountPath: /usr/local/sbin/helm
       subPath: helm
       name: gitops-tools
+    - mountPath: /usr/local/bin/ksops
+      subPath: ksops
+      name: gitops-tools
     - mountPath: /helm-secrets-private-keys/
       name: helm-secrets-private-keys
   initContainers:
+    - name: install-ksops
+      # renovate: datasource=docker depName=viaductoss/ksops
+      image: "viaductoss/ksops:v4.5.1"
+      command: ["/usr/local/bin/ksops", "install", "/gitops-tools"]
+      volumeMounts:
+        - mountPath: /gitops-tools
+          name: gitops-tools
     - name: download-tools
       image: alpine:latest
       imagePullPolicy: IfNotPresent

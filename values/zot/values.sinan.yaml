@@ -35,7 +35,7 @@ env:
         key: secretkey
 # NOTE: from the zot-resources app
 externalSecrets:
-  - secretName: zot-oidc
+  - secretName: zot-auth
     mountPath: /secret
 
 # NOTE: the chart refuses .config next to its default .configFiles value
@@ -89,28 +89,16 @@ config:
               groups: groups
     accessControl:
       repositories:
-        "public/keycloakify-shadcn":
-          anonymousPolicy:
-            - read
-          policies:
-            - users:
-                - keycloakify
-              actions:
-                - read
-                - create
-                - update
-            - groups:
-                - writer
-              actions:
-                - read
-                - create
-                - update
-          defaultPolicy:
-            - read
         "public/**":
           anonymousPolicy:
             - read
           policies:
+            - users:
+                - ci
+              actions:
+                - read
+                - create
+                - update
             - groups:
                 - writer
               actions:
@@ -121,6 +109,12 @@ config:
             - read
         "**":
           policies:
+            - users:
+                - ci
+              actions:
+                - read
+                - create
+                - update
             - groups:
                 - writer
               actions:

@@ -17,12 +17,25 @@ resources:
         logs_api: true
         logs_type: S3
         secret_name: tekton-s3
+      pipeline:
+        default-pod-template: |
+          priorityClassName: ci
       platforms:
         kubernetes:
           pipelinesAsCode:
             settings:
               # NOTE: where the checks on github link to for the log of a run
               tekton-dashboard-url: https://tekton.sinanmohd.com
+  # NOTE: below the 0 everything else runs at, so under memory or disk pressure
+  # the kubelet evicts runs first. It does not change how the kernel schedules
+  # their processes, the steps do that with chrt and ionice
+  ci-priority-class:
+    apiVersion: scheduling.k8s.io/v1
+    kind: PriorityClass
+    metadata:
+      name: ci
+    value: -1000
+    description: ci runs, the first to go when a node runs short
   # NOTE: github sends its webhooks here, signed with github secret
   pipelines-as-code-route:
     apiVersion: gateway.networking.k8s.io/v1

@@ -4,9 +4,10 @@ image:
   tag: "0.3.0"
   pullPolicy: IfNotPresent
 
-# NOTE: Without a count one container holds the device at a time
 devices:
   - name: kvm
     groups:
-      - paths:
+      # NOTE: how many containers can hold the device at once
+      - count: 10
+        paths:
           - path: /dev/kvm
