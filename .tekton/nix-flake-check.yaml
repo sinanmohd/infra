@@ -1,0 +1,30 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: nix-flake-check
+  annotations:
+    pipelinesascode.tekton.dev/on-event: "[pull_request, push]"
+    pipelinesascode.tekton.dev/on-target-branch: "[master]"
+    pipelinesascode.tekton.dev/on-path-change: "[nix/***, flake.nix, flake.lock]"
+spec:
+  taskRunTemplate:
+    serviceAccountName: nix
+  taskRunSpecs:
+    - pipelineTaskName: check
+      stepSpecs:
+        - name: run
+          computeResources:
+            limits:
+              devic.es/kvm: "1"
+  pipelineSpec:
+    tasks:
+      - name: check
+        taskRef:
+          name: nix
+        params:
+          - name: repo-url
+            value: "{{ repo_url }}"
+          - name: revision
+            value: "{{ revision }}"
+          - name: script
+            value: nix flake check --print-build-logs

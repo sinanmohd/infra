@@ -1,0 +1,75 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: nix
+spec:
+  params:
+    - name: repo-url
+      type: string
+    - name: revision
+      type: string
+    - name: script
+      type: string
+      description: what to run at the root of the checkout, like `nix flake check`
+  volumes:
+    - name: niks3-token
+      projected:
+        sources:
+          - serviceAccountToken:
+              audience: niks3
+              path: token
+  steps:
+    - name: run
+      # renovate: datasource=docker depName=docker.io/nixos/nix
+      image: "docker.io/nixos/nix:2.36.1"
+      volumeMounts:
+        - name: niks3-token
+          mountPath: /var/run/secrets/niks3
+          readOnly: true
+      env:
+        - name: REPO_URL
+          value: $(params.repo-url)
+        - name: REVISION
+          value: $(params.revision)
+        - name: SCRIPT
+          value: $(params.script)
+        - name: NIKS3_SERVER_URL
+          value: https://cache.sinanmohd.com
+        - name: NIKS3_AUTH_TOKEN_FILE
+          value: /var/run/secrets/niks3/token
+        - name: NIX_CONFIG
+          value: |
+            extra-experimental-features = nix-command flakes
+            extra-substituters = https://cache.sinanmohd.com
+            extra-trusted-public-keys = cache.sinanmohd.com-1:MYLIatH24Fwo5Z8tbA7Rd1hBWmw9UsQ0bk8/33Q1NYM=
+            post-build-hook = /tmp/built-hook
+      script: |
+        #!/bin/sh
+        set -e
+
+        cat > /tmp/built-hook << 'EOF'
+        #!/bin/sh
+        for path in $OUT_PATHS; do
+          printf '%s\n' "$path" >> /tmp/built
+        done
+        EOF
+        chmod +x /tmp/built-hook
+
+        nix shell nixpkgs#git nixpkgs#niks3 \
+          --command sh -e /dev/stdin << 'EOF'
+          cd "$(mktemp --directory)"
+
+          git init --quiet
+          git fetch --quiet --depth 1 "$REPO_URL" "$REVISION"
+          git checkout --quiet FETCH_HEAD
+
+          status=0
+          sh -e -c "$SCRIPT" || status=$?
+
+          if [ -s /tmp/built ]; then
+            # shellcheck disable=SC2046
+            niks3 push $(cat /tmp/built)
+          fi
+
+          exit "$status"
+        EOF
