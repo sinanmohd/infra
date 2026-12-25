@@ -7,5 +7,9 @@ renovate:
     {
       "platform": "github",
       "repositories": ["sinanmohd/infra"],
-      "onboarding": false
+      "onboarding": false,
+      "allowedCommands": ["^nix run github:spotdemo4/nix-fix-hash/v[0-9.]+ -- \\.#pins\\.[A-Za-z0-9]+$"],
+      "customEnvVariables": {
+        "NIX_CONFIG": "extra-experimental-features = nix-command flakes"
+      }
     }

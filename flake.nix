@@ -151,6 +151,13 @@
           nvim-sinan = pkgs.callPackage ./nix/pkgs/com.sinanmohd.nvim {
             neovim = self.packages.${system}.neovim;
           };
+
+          # NOTE : used by renovate/nix-fix-hash to bump nix hash
+          pins =
+            let
+              pins = lib.filterAttrs (_: lib.isDerivation) scope.pins;
+            in
+            pkgs.linkFarm "pins" pins // pins;
         }
       );
 
