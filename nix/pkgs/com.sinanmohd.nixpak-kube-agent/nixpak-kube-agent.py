@@ -24,7 +24,7 @@ from typing import Any
 
 type Kubeconfig = dict[str, Any]
 
-TOKEN_DURATION = "8h"
+TOKEN_DURATION = "72h"
 AGENT_NAMESPACE = "kube-system"
 USER_PLACEHOLDER = "@USER@"
 FALLBACK_KUBECONFIG: Kubeconfig = {
