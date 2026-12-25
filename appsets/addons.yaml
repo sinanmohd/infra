@@ -361,7 +361,7 @@ spec:
             sources:
               - repoURL: ghcr.io/mic92/charts
                 chart: niks3
-                targetRevision: 1.19.0
+                targetRevision: 1.20.0
                 helm:
                   releaseName: niks3
                   valueFiles:
