@@ -20,7 +20,7 @@ spec:
                 value: "v250005.0.0"
               - name: KEYCLOAKIFY_VERSION
                 # renovate: datasource=github-releases depName=keycloakify/keycloakify
-                value: "v11.16.7"
+                value: "v11.16.8"
               # NOTE: the zot login all pipelines in this namespace share
               - name: DOCKER_CONFIG_JSON
                 valueFrom:
