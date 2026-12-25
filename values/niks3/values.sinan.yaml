@@ -12,6 +12,10 @@ s3:
 
 auth:
   existingSecret: niks3-token
+  workloadIdentity:
+    enabled: true
+    allowedServiceAccounts:
+      - ci:nix
   oidcProviders:
     keycloak:
       issuer: https://auth.sinanmohd.com/realms/core
