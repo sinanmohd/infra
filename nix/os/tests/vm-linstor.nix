@@ -15,32 +15,14 @@ let
       config,
       nodes,
       pkgs,
-      inputsSinan,
       pkgsSinan,
       ...
     }:
     let
-      kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
-
-      # renovate: datasource=docker depName=ghcr.io/piraeusdatastore/piraeus-operator/piraeus
-      operatorVersion = "2.12.1";
-      operatorChart = kubelib.downloadHelmChart {
-        repo = "oci://ghcr.io/piraeusdatastore/piraeus-operator";
-        chart = "piraeus";
-        version = operatorVersion;
-        chartHash = "sha256-shZtaHyIOPKDeEKmVca1ONQBIk0VRUPjwM6DeYALOps=";
-      };
-      clusterChart = kubelib.downloadHelmChart {
-        repo = "https://piraeus.io/helm-charts";
-        chart = "linstor-cluster";
-        # renovate: datasource=helm depName=linstor-cluster registryUrl=https://piraeus.io/helm-charts
-        version = "1.3.2";
-        chartHash = "sha256-EoJ0xZYOcIeM9TU4g8plUwrvxP3aewfiynQ2/7djXco=";
-      };
       images = {
         operator = pkgsSinan.ociImagePull {
           name = "quay.io/piraeusdatastore/piraeus-operator";
-          tag = "v${operatorVersion}";
+          tag = "v${pkgsSinan.pins.piraeusOperatorChart.version}";
           digest = "sha256:1ee785f74e247928f36899e8e41b1af552a0ea3b2df5ec5d2adfa3941247535c";
           hashes = {
             amd64 = "sha256-+AmPH3yPDI+I5lLctlSr6M0AwHVAEJjVkqQJCkmVE6w=";
@@ -180,12 +162,12 @@ let
         linstor.enable = true;
         bootstrap.charts = {
           piraeus-operator = {
-            path = operatorChart;
+            path = pkgsSinan.pins.piraeusOperatorChart;
             namespace = "piraeus-datastore";
             valuesFiles = [ ../../../values/piraeus-operator/values.yaml ];
           };
           linstor-cluster = {
-            path = clusterChart;
+            path = pkgsSinan.pins.linstorClusterChart;
             namespace = "piraeus-datastore";
             dependsOn = [ "piraeus-operator" ];
             valuesFiles = [ ../../../values/linstor-cluster/values.yaml ];

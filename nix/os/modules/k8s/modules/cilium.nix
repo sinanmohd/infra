@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  inputsSinan,
   libSinan,
   pkgsSinan,
   ...
@@ -14,19 +13,10 @@ let
   hasPrometheusOperatorCrds = config.sinan.k8s.prometheusOperatorCrds.enable;
   isSingleNode = lib.elem "master" k8sCfg.roles && lib.length config.sinan.k8s.etcdMembers == 1;
 
-  kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
-
   # NOTE: the image tags and digests below are the ones this chart release
   # pins, bump them together
   # TODO: make bumping this and kube-vip easier, maybe with a script that
   # reads the pins from a file instead of this module
-  chart = kubelib.downloadHelmChart {
-    repo = "https://helm.cilium.io";
-    chart = "cilium";
-    # renovate: datasource=helm depName=cilium registryUrl=https://helm.cilium.io
-    version = "1.20.6";
-    chartHash = "sha256-ZWLY1U7HEFKuehY6Gv8pfehaN0ZPhBX8Rqe+kCwfxKo=";
-  };
   images = {
     cilium = pkgsSinan.ociImagePull {
       name = "quay.io/cilium/cilium";
@@ -300,7 +290,7 @@ in
           (pkgsSinan.mkChartAddons {
             name = "cilium";
             namespace = "kube-system";
-            inherit chart;
+            chart = pkgsSinan.pins.ciliumChart;
             kubeVersion = "v${k8sCfg.package.version}";
             values = lib.recursiveUpdate values cfg.values;
           })

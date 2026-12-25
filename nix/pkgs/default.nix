@@ -8,12 +8,13 @@ pkgs.lib.makeScope pkgs.newScope (self: {
   inherit nixpak nix-kube-generators libSinan;
   pkgsSinan = self;
 
+  pins = self.callPackage ./pins.nix { };
+  nixpak-kube-agent = self.callPackage ./com.sinanmohd.nixpak-kube-agent { };
+
   nixpakEnv = self.callPackage ./build-support/nixpak/env.nix { };
   nixpakNamed = self.callPackage ./build-support/nixpak/named.nix { };
   nixpakWinch = self.callPackage ./build-support/nixpak/winch.nix { };
   ociImagePull = self.callPackage ./build-support/oci-image-pull.nix { };
   mkChartAddons = self.callPackage ./build-support/chart-addons.nix { };
   mkCertsSync = self.callPackage ./build-support/certs-sync.nix { };
-
-  nixpak-kube-agent = self.callPackage ./com.sinanmohd.nixpak-kube-agent { };
 })

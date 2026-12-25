@@ -13,19 +13,6 @@ let
   k8sCfg = config.services.kubernetes;
   kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
 
-  # renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
-  gatewayApiVersion = "v1.7.1";
-  gatewayApiCrds = pkgs.fetchurl {
-    url = "https://github.com/kubernetes-sigs/gateway-api/releases/download/${gatewayApiVersion}/standard-install.yaml";
-    hash = "sha256-z56iodU67Gi6zGzEeYXN2BQ7b7IX725pRGk1Vay2f1Q=";
-  };
-  # renovate: datasource=github-releases depName=prometheus-operator/prometheus-operator
-  prometheusOperatorVersion = "v0.96.0";
-  prometheusOperatorCrds = pkgs.fetchurl {
-    url = "https://github.com/prometheus-operator/prometheus-operator/releases/download/${prometheusOperatorVersion}/stripped-down-crds.yaml";
-    hash = "sha256-QWL5MpVGk7F3FBCjxbyNzzTa37fw+pJ82OYfa6d6/To=";
-  };
-
   k8sCa = config.sinan.certToolkit.cas.kubernetes;
   etcdCa = config.sinan.certToolkit.cas.etcd;
   frontProxyCa = config.sinan.certToolkit.cas.frontProxy;
@@ -570,7 +557,7 @@ in
             map (object: {
               name = lib.toLower "gateway-api-${object.kind}-${object.metadata.name}";
               value = object;
-            }) (kubelib.fromYAML (builtins.readFile gatewayApiCrds))
+            }) (kubelib.fromYAML (builtins.readFile pkgsSinan.pins.gatewayApiCrds))
           )
         ))
         (lib.mkIf cfg.prometheusOperatorCrds.enable (
@@ -578,7 +565,7 @@ in
             map (object: {
               name = lib.toLower "prometheus-operator-${object.kind}-${object.metadata.name}";
               value = object;
-            }) (kubelib.fromYAML (builtins.readFile prometheusOperatorCrds))
+            }) (kubelib.fromYAML (builtins.readFile pkgsSinan.pins.prometheusOperatorCrds))
           )
         ))
         # NOTE: charts rarely set ipFamilyPolicy, which defaults to ipv4 only.

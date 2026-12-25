@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  inputsSinan,
   libSinan,
   pkgsSinan,
   ...
@@ -14,7 +13,6 @@ let
   isMaster = lib.elem "master" k8sCfg.roles;
   isSingleNode = isMaster && lib.length config.sinan.k8s.etcdMembers == 1;
   mkDefaultPriority = (lib.mkDefault null).priority;
-  kubelib = inputsSinan.nix-kube-generators.lib { inherit pkgs; };
 
   # NOTE: the appVersion of the chart release below
   kubeVipImage = pkgsSinan.ociImagePull {
@@ -90,13 +88,7 @@ in
       services.kubernetes.addonManager.bootstrapAddons = pkgsSinan.mkChartAddons {
         name = "kube-vip";
         namespace = "kube-system";
-        chart = kubelib.downloadHelmChart {
-          repo = "https://kube-vip.github.io/helm-charts";
-          chart = "kube-vip";
-          # renovate: datasource=helm depName=kube-vip registryUrl=https://kube-vip.github.io/helm-charts
-          version = "0.11.2";
-          chartHash = "sha256-ZGRBTyhoRAzCUMABF/EB5Zuxwf7FNwoNGp+cFOxwrb0=";
-        };
+        chart = pkgsSinan.pins.kubeVipChart;
         kubeVersion = "v${k8sCfg.package.version}";
         values = lib.recursiveUpdate {
           image = libSinan.ociImageValues kubeVipImage;
