@@ -420,7 +420,7 @@ spec:
             sources:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
-                path: "manifests/ci"
+                path: "kustomize/ci"
           - name: generic-device-plugin
             namespace: kube-system
             project: platform
