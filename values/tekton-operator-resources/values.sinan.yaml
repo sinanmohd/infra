@@ -20,6 +20,9 @@ resources:
       pipeline:
         default-pod-template: |
           priorityClassName: ci
+      chain:
+        # NOTE: attached signatures and attestations to the image
+        storage.oci.encoding-format: sigstore-bundle
       platforms:
         kubernetes:
           pipelinesAsCode:
