@@ -153,11 +153,7 @@
           };
 
           # NOTE : used by renovate/nix-fix-hash to bump nix hash
-          pins =
-            let
-              pins = lib.filterAttrs (_: lib.isDerivation) scope.pins;
-            in
-            pkgs.linkFarm "pins" pins // pins;
+          pins = scope.mkPinsFarm scope.pins;
         }
       );
 

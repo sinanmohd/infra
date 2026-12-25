@@ -16,5 +16,6 @@ pkgs.lib.makeScope pkgs.newScope (self: {
   nixpakWinch = self.callPackage ./build-support/nixpak/winch.nix { };
   ociImagePull = self.callPackage ./build-support/oci-image-pull.nix { };
   mkChartAddons = self.callPackage ./build-support/chart-addons.nix { };
+  mkPinsFarm = self.callPackage ./build-support/pins-farm.nix { };
   mkCertsSync = self.callPackage ./build-support/certs-sync.nix { };
 })

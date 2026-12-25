@@ -16,6 +16,21 @@
         executionMode: "update",
       },
     },
+    {
+      // NOTE: nix reads the image versions of these from the chart, so the
+      // image hashes are refreshed too, after the one of the chart
+      matchFileNames: ["nix/**"],
+      matchDepNames: ["cilium", "kube-vip", "ghcr.io/piraeusdatastore/piraeus-operator/piraeus"],
+      postUpgradeTasks: {
+        installTools: { nix: {} },
+        commands: [
+          "nix run github:spotdemo4/nix-fix-hash/v0.5.4 -- .#pins.{{{depType}}}",
+          "nix run github:spotdemo4/nix-fix-hash/v0.5.4 -- .#pins.{{{replace 'Chart$' 'Images' depType}}}",
+        ],
+        fileFilters: ["nix/**/*.nix"],
+        executionMode: "update",
+      },
+    },
   ],
   customManagers: [
     {
@@ -26,10 +41,15 @@
       //   # renovate: datasource=D depName=N [packageName=P] [registryUrl=U] [extractVersion=E] [pin=A]
       //   version = "1.2.3";
       //   - "registry/image:1.2.3"
+      //
+      // NOTE: a digest on the line below the version is bumped with it:
+      //
+      //   tag = "v1.2.3";
+      //   digest = "sha256:...";
       customType: "regex",
       managerFilePatterns: ["nix/**/*.nix", "values/**/*.yaml", "appsets/*.yaml", "charts/**/*.yaml", ".tekton/**/*.yaml"],
       matchStrings: [
-        '# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: registryUrl=(?<registryUrl>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?(?: pin=(?<depType>\\S+))?\\n[^\\n]*?"(?:[^"]*:)?(?<currentValue>[^":]+)"',
+        '# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: registryUrl=(?<registryUrl>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?(?: pin=(?<depType>\\S+))?\\n[^\\n]*?"(?:[^"]*:)?(?<currentValue>[^":]+)"(?:;\\n\\s*digest = "(?<currentDigest>sha256:[a-f0-9]{64})")?',
       ],
     },
     {
