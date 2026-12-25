@@ -8,9 +8,8 @@ resources:
     data:
       tekton-chains.pub: |
         -----BEGIN PUBLIC KEY-----
-        MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEoSEyOCG1vWepom6AqOsNhEQcMJqZjXb1
-        VsmdpDOy+sVknucS/O+jiYmc/+Va+fwPgUy8wFeF+kc7Ybgd2vEGxnkJNUWX6DP0
-        PGn9FC/IVTvkUWtOeFUHnk9Uwv9+ZFaZ
+        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEYDBVJLHjFGYSChPJqpavDeT+TbEE
+        RnEDFuQqQhPg611Xry+3206EEXlcWGuBSh8khh878aLSzTdnHcHjtbfTUw==
         -----END PUBLIC KEY-----
   # NOTE: zot ships no alerts or mixin, these are written for this setup
   zot-alerts:
