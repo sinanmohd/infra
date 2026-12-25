@@ -34,6 +34,16 @@ env:
         name: zot-s3
         key: secretkey
 # NOTE: from the zot-resources app
+# NOTE: zot trusts every cosign key in this directory of its root, the
+# key is from the zot-resources app
+extraVolumes:
+  - name: cosign-keys
+    configMap:
+      name: zot-cosign-keys
+extraVolumeMounts:
+  - name: cosign-keys
+    mountPath: /var/lib/registry/_cosign
+    readOnly: true
 externalSecrets:
   - secretName: zot-auth
     mountPath: /secret
@@ -138,6 +148,11 @@ config:
         users:
           - metrics
   extensions:
+    # NOTE: verifies the signatures of images against the keys mounted at
+    # _cosign, the ui shows who signed an image
+    trust:
+      enable: true
+      cosign: true
     search:
       enable: true
     ui:
