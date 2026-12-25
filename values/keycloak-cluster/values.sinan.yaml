@@ -16,7 +16,7 @@ httpRoute:
   enabled: true
 
 # renovate: datasource=docker depName=registry.sinanmohd.com/public/keycloakify-shadcn
-providersImage: "registry.sinanmohd.com/public/keycloakify-shadcn:250005.0.0.11.16.7"
+providersImage: "registry.sinanmohd.com/public/keycloakify-shadcn:250005.0.0.11.16.8"
 
 realms:
   core:
