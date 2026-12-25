@@ -17,6 +17,29 @@ resources:
         logs_api: true
         logs_type: S3
         secret_name: tekton-s3
+      platforms:
+        kubernetes:
+          pipelinesAsCode:
+            settings:
+              # NOTE: where the checks on github link to for the log of a run
+              tekton-dashboard-url: https://tekton.sinanmohd.com
+  # NOTE: github sends its webhooks here, signed with github secret
+  pipelines-as-code-route:
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: HTTPRoute
+    metadata:
+      name: pipelines-as-code
+    spec:
+      parentRefs:
+        - name: gateway-system-public
+          namespace: gateway-system
+          sectionName: https
+      hostnames:
+        - tekton-pac.sinanmohd.com
+      rules:
+        - backendRefs:
+            - name: pipelines-as-code-controller
+              port: 8080
   # NOTE: the dashboard has no auth, whoever reaches the private gateway
   # can start and delete runs, cause `dashboard.readonly: true` is not set
   tekton-dashboard-route:
