@@ -14,17 +14,6 @@ let
   isSingleNode = isMaster && lib.length config.sinan.k8s.etcdMembers == 1;
   mkDefaultPriority = (lib.mkDefault null).priority;
 
-  # NOTE: the appVersion of the chart release below
-  kubeVipImage = pkgsSinan.ociImagePull {
-    name = "ghcr.io/kube-vip/kube-vip";
-    tag = "v1.2.4";
-    digest = "sha256:dde4c0669d9058c74c69c0bc2f0122e26900e1e4b913c03577cb6e4e28083079";
-    hashes = {
-      amd64 = "sha256-THDoRl3Nc2qkDpQKMSGaS8SwxkJTffzAMl75YKV3qZg=";
-      arm64 = "sha256-/YwpG36aQXK6kqZDVPO4yGafJ3HkEIyuonb92B+GE14=";
-    };
-  };
-
   addresses = lib.concatStringsSep "," (
     [ cfg.address ] ++ lib.optional (cfg.addressIpv6 != null) cfg.addressIpv6
   );
@@ -81,7 +70,7 @@ in
     })
 
     (lib.mkIf (config.sinan.k8s.enable && cfg.enable) {
-      sinan.k8s.seedImages = [ kubeVipImage ];
+      sinan.k8s.seedImages = lib.attrValues pkgsSinan.pins.kubeVipImages;
 
       # NOTE: applied as cluster admin, the chart holds ClusterRoles the addon
       # manager may not grant
@@ -91,7 +80,7 @@ in
         chart = pkgsSinan.pins.kubeVipChart;
         kubeVersion = "v${k8sCfg.package.version}";
         values = lib.recursiveUpdate {
-          image = libSinan.ociImageValues kubeVipImage;
+          image = libSinan.ociImageValues pkgsSinan.pins.kubeVipImages.kubeVip;
           config.address = addresses;
           env = {
             port = toString k8sCfg.apiserver.securePort;

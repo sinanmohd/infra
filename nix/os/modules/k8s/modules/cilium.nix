@@ -13,81 +13,11 @@ let
   hasPrometheusOperatorCrds = config.sinan.k8s.prometheusOperatorCrds.enable;
   isSingleNode = lib.elem "master" k8sCfg.roles && lib.length config.sinan.k8s.etcdMembers == 1;
 
-  # NOTE: the image tags and digests below are the ones this chart release
-  # pins, bump them together
-  # TODO: make bumping this and kube-vip easier, maybe with a script that
-  # reads the pins from a file instead of this module
-  images = {
-    cilium = pkgsSinan.ociImagePull {
-      name = "quay.io/cilium/cilium";
-      tag = "v1.20.6";
-      digest = "sha256:1c74d06a0214bb81b427a4b1f975834664348aad8519b0a1b070b90a0db6fee7";
-      hashes = {
-        amd64 = "sha256-/gXMQsk4X+gl1dwb5i1taFVkTsYk9m2dq2tGU7Lg4I4=";
-        arm64 = "sha256-c2H1vYw1MdYqYjkRLooB04MWh4mJTk6eMSOWGnNtH8Q=";
-      };
-    };
-    operator = pkgsSinan.ociImagePull {
-      name = "quay.io/cilium/operator-generic";
-      tag = "v1.20.6";
-      digest = "sha256:f921e4fa5085f5b9f4d58778e41abe523c67ddc06903968c28554506fb37ad6c";
-      hashes = {
-        amd64 = "sha256-UXjGu3pM6hrgiUSK2jIoX9y/II4Ex1/IGbapQ9u6pjc=";
-        arm64 = "sha256-AbF9c5HIIVEzN0Sx1diplxEsNp79LT/K4pYF4zuMnyA=";
-      };
-    };
-    hubbleRelay = pkgsSinan.ociImagePull {
-      name = "quay.io/cilium/hubble-relay";
-      tag = "v1.20.6";
-      digest = "sha256:7fbe96cdbc3662a598a8dfb3e547f877822402a108b617d757041d0f1a0166b6";
-      hashes = {
-        amd64 = "sha256-yPy2gMTWeLu5iinNYXibcn1bEvRKU2AfY/Wf7Q0y7Gg=";
-        arm64 = "sha256-chIqKvsOWIi6wfiEpuKEDAaboYaDE3bojY1UuaYC1Mo=";
-      };
-    };
-    hubbleUi = pkgsSinan.ociImagePull {
-      name = "quay.io/cilium/hubble-ui";
-      tag = "v0.13.7";
-      digest = "sha256:1773bca237e3fc3d922b50f6d0e40ef17f8eca3fe5cd1abc6620eef88a640346";
-      hashes = {
-        amd64 = "sha256-/OfNN4Am0ZkW+bMbcKz8mJCQQaoX9CWrxi/8EOoVsCg=";
-        arm64 = "sha256-b8pPVqOv19bcGnCtpDF9cmt+IWQsLfGc0xP2/xXtfuw=";
-      };
-    };
-    hubbleUiBackend = pkgsSinan.ociImagePull {
-      name = "quay.io/cilium/hubble-ui-backend";
-      tag = "v0.13.7";
-      digest = "sha256:e47a10fb74ee01ac6230895dafb2f180558fbfc4ff3cc0409e767ee995525b0f";
-      hashes = {
-        amd64 = "sha256-Ut+GV99ZThrBlCpyvl02JrMU6pA/IaYw/cjDz2oXhPE=";
-        arm64 = "sha256-2Ngz7Sbo3NJSwWsEV8qYbUraU1JCC6QaSRQW5abbiu0=";
-      };
-    };
-    certgen = pkgsSinan.ociImagePull {
-      name = "quay.io/cilium/certgen";
-      tag = "v0.4.15";
-      digest = "sha256:2f3b4dc1b2e16e57622a600922bb21d04f17448b68bae494c0c427f6b38fabf4";
-      hashes = {
-        amd64 = "sha256-mDjxS+cRLni7Ic5jqKPh7fkK/5DkO7OET/OwupIX/30=";
-        arm64 = "sha256-J1x5B8bAVBQ1nDV+6mcRapS1qRWQu4lNnCc13wQZ6vg=";
-      };
-    };
-    envoy = pkgsSinan.ociImagePull {
-      name = "quay.io/cilium/cilium-envoy";
-      tag = "v1.39.6-1797429936-be3ad306cce229ce1db92133f22896ce20ebaae8";
-      digest = "sha256:1e8c95f83ea8b4837790e8277d0cacf585e8dfca29bcb0807967bc1a2c6e8411";
-      hashes = {
-        amd64 = "sha256-Rgs4pNVSprCXxY6PIf0ZLHGbw1tpXJjOxDKGKsLryos=";
-        arm64 = "sha256-PKZRnm5ekEF4Ai7g7U2j9Q1e9bYxXmx9G7N7zpzkKyI=";
-      };
-    };
-  };
-
   # NOTE: the kubelet empties /opt/cni/bin on every start and only links its cni
   # packages back, so cilium-cni comes from the agent image as a package instead
   # of being copied there by the agent
-  ciliumCni = pkgs.runCommand "cilium-cni-${images.cilium.imageTag}" { } ''
-    tar --extract --file ${images.cilium}
+  ciliumCni = pkgs.runCommand "cilium-cni-${pkgsSinan.pins.ciliumImages.cilium.imageTag}" { } ''
+    tar --extract --file ${pkgsSinan.pins.ciliumImages.cilium}
     for layer in $(find . -name '*.tar'); do
       tar --extract --file "$layer" opt/cni/bin/cilium-cni 2> /dev/null || true
     done
@@ -103,7 +33,7 @@ let
     bpf.masquerade = true;
     ipam.mode = "kubernetes";
     rollOutCiliumPods = true;
-    image = imageValues images.cilium;
+    image = imageValues pkgsSinan.pins.ciliumImages.cilium;
     l2announcements.enabled = true;
 
     # NOTE: without kube-proxy the kubernetes service ip only works once the
@@ -123,7 +53,7 @@ let
     };
 
     operator = {
-      image = imageValues images.operator // {
+      image = imageValues pkgsSinan.pins.ciliumImages.operator // {
         repository = "quay.io/cilium/operator";
         suffix = "";
       };
@@ -137,7 +67,7 @@ let
       replicas = 1;
     };
 
-    envoy.image = imageValues images.envoy;
+    envoy.image = imageValues pkgsSinan.pins.ciliumImages.envoy;
     envoy.prometheus.serviceMonitor.enabled = hasPrometheusOperatorCrds;
     gatewayAPI = {
       gatewayClass.create = "true";
@@ -146,16 +76,16 @@ let
       enabled = config.sinan.k8s.gatewayCrds.enable;
     };
 
-    certgen.image = imageValues images.certgen;
+    certgen.image = imageValues pkgsSinan.pins.ciliumImages.certgen;
     hubble = {
       relay = {
         enabled = true;
-        image = imageValues images.hubbleRelay;
+        image = imageValues pkgsSinan.pins.ciliumImages.hubbleRelay;
       };
       ui = {
         enabled = true;
-        frontend.image = imageValues images.hubbleUi;
-        backend.image = imageValues images.hubbleUiBackend;
+        frontend.image = imageValues pkgsSinan.pins.ciliumImages.hubbleUi;
+        backend.image = imageValues pkgsSinan.pins.ciliumImages.hubbleUiBackend;
       };
       # WARN: the helm method would render the private keys into /nix/store
       tls.auto.method = "cronJob";
@@ -282,7 +212,7 @@ in
       }
     ];
 
-    sinan.k8s.seedImages = lib.attrValues images;
+    sinan.k8s.seedImages = lib.attrValues pkgsSinan.pins.ciliumImages;
 
     services.kubernetes = {
       addonManager = {
