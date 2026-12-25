@@ -414,6 +414,20 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: generic-device-plugin
+            namespace: kube-system
+            project: platform
+            sources:
+              - repoURL: https://squat.github.io/generic-device-plugin
+                chart: generic-device-plugin
+                targetRevision: 0.2.0
+                helm:
+                  releaseName: generic-device-plugin
+                  valueFiles:
+                    - "$values/values/generic-device-plugin/values.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
           - name: velero
             namespace: velero
             project: platform

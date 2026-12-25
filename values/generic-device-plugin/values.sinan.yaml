@@ -1,0 +1,12 @@
+image:
+  repository: ghcr.io/squat/generic-device-plugin
+  # renovate: datasource=docker depName=ghcr.io/squat/generic-device-plugin
+  tag: "0.3.0"
+  pullPolicy: IfNotPresent
+
+# NOTE: Without a count one container holds the device at a time
+devices:
+  - name: kvm
+    groups:
+      - paths:
+          - path: /dev/kvm
