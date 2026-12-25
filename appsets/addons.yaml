@@ -414,6 +414,13 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 ref: values
+          - name: ci
+            namespace: ci
+            project: platform
+            sources:
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                path: "manifests/ci"
           - name: generic-device-plugin
             namespace: kube-system
             project: platform
