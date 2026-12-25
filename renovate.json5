@@ -41,6 +41,31 @@
       depNameTemplate: "{{#if registry}}{{{registry}}}/{{/if}}{{{chart}}}",
     },
     {
+      // NOTE: the tag of the keycloak providers image is two versions with a
+      // dash between them, this is the first and the manager below is the
+      // second:
+      //
+      //   providersImage: "registry.sinanmohd.com/public/keycloakify-shadcn:250005.0.0-11.16.8"
+      customType: "regex",
+      managerFilePatterns: ["values/keycloak-cluster/*.yaml"],
+      matchStrings: [
+        'keycloakify-shadcn:(?<currentValue>[^"-]+)-[^"]+"',
+      ],
+      depNameTemplate: "Oussemasahbeni/keycloakify-editor",
+      datasourceTemplate: "github-tags",
+      extractVersionTemplate: "^v(?<version>.+)$",
+    },
+    {
+      customType: "regex",
+      managerFilePatterns: ["values/keycloak-cluster/*.yaml"],
+      matchStrings: [
+        'keycloakify-shadcn:[^"-]+-(?<currentValue>[^"]+)"',
+      ],
+      depNameTemplate: "keycloakify/keycloakify",
+      datasourceTemplate: "github-releases",
+      extractVersionTemplate: "^v(?<version>.+)$",
+    },
+    {
       // NOTE: github flake inputs pinned to a release tag:
       //
       //   url = "github:nix-community/lanzaboote/v1.2.0";

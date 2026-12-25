@@ -15,12 +15,10 @@ spec:
             # renovate: datasource=docker depName=docker.io/nixos/nix
             image: "docker.io/nixos/nix:2.36.1"
             env:
-              - name: SHADCN_VERSION
-                # renovate: datasource=github-tags depName=Oussemasahbeni/keycloakify-editor
-                value: "v250005.0.0"
-              - name: KEYCLOAKIFY_VERSION
-                # renovate: datasource=github-releases depName=keycloakify/keycloakify
-                value: "v11.16.8"
+              - name: REPO_URL
+                value: "{{ repo_url }}"
+              - name: REVISION
+                value: "{{ revision }}"
               # NOTE: the zot login all pipelines in this namespace share
               - name: DOCKER_CONFIG_JSON
                 valueFrom:
@@ -37,6 +35,7 @@ spec:
               #! nix nixpkgs#pnpm
               #! nix nixpkgs#maven
               #! nix nixpkgs#gnused
+              #! nix nixpkgs#yq-go
               #! nix nixpkgs#skopeo
               #! nix nixpkgs#util-linux
               #! nix --command sh -e
@@ -48,7 +47,27 @@ spec:
 
               cd "$(mktemp --directory)"
 
-              git clone --depth 1 --branch "$SHADCN_VERSION" \
+              git init --quiet infra
+              git -C infra fetch --quiet --depth 1 "$REPO_URL" "$REVISION"
+              image=$(
+                git -C infra show FETCH_HEAD:values/keycloak-cluster/values.sinan.yaml |
+                  yq --exit-status '.providersImage'
+              )
+              tag=${image##*:}
+              shadcn_version=${tag%%-*}
+              keycloakify_version=${tag#*-}
+
+              authfile=$(mktemp)
+              printf '%s' "$DOCKER_CONFIG_JSON" > "$authfile"
+
+              # NOTE: push a tag only once
+              if skopeo inspect --raw --authfile "$authfile" "docker://$image" \
+                > /dev/null 2>&1; then
+                printf '%s is already pushed\n' "$image"
+                exit 0
+              fi
+
+              git clone --depth 1 --branch "v$shadcn_version" \
                 https://github.com/Oussemasahbeni/keycloakify-editor source
               cd source
 
@@ -56,7 +75,7 @@ spec:
               export pnpm_config_pm_on_fail=ignore
               pnpm install --frozen-lockfile
               pnpm --filter @keycloakify-editor/shadcn-theme \
-                add "keycloakify@${KEYCLOAKIFY_VERSION#v}"
+                add "keycloakify@$keycloakify_version"
               pnpm theme:build-keycloak-theme
 
               # NOTE: an image with only the jar at its root
@@ -67,13 +86,10 @@ spec:
                 in
                 pkgs.dockerTools.buildImage {
                   name = "keycloakify-shadcn";
+                  config.Labels."org.opencontainers.image.vendor" = "sinanmohd";
                   copyToRoot = pkgs.runCommand "providers" { } "mkdir $out && cp ${./shadcn-theme.jar} $out/shadcn-theme.jar";
                 }
               '
-
-              image="registry.sinanmohd.com/public/keycloakify-shadcn:${SHADCN_VERSION#v}.${KEYCLOAKIFY_VERSION#v}"
-              authfile=$(mktemp)
-              printf '%s' "$DOCKER_CONFIG_JSON" > "$authfile"
 
               # NOTE: zot only takes oci manifests, the docker archive
               # is converted. The image has no signature policy file
