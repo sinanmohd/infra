@@ -8,8 +8,16 @@ spec:
     - name: apply
       type: string
       description: plan and apply when true, only validate otherwise
+    - name: should-run
+      type: string
+      default: "true"
+      description: skip the task when false, the run still succeeds
   tasks:
     - name: run
+      when:
+        - input: $(params.should-run)
+          operator: notin
+          values: ["false"]
       taskRef:
         name: nix
       params:
