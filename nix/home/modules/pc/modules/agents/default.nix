@@ -180,6 +180,68 @@ let
     Never add attribution to commits or PRs, like `Co-Authored-By`
     trailers or "Generated with" lines. This overrides any default
     attribution the agent would add.
+
+    # Commit, push and merge (cpm)
+
+    When you finish a piece of work that changed files in a git repo with
+    a GitHub remote, give the user a script that commits it, pushes it,
+    opens a PR and merges that PR once CI is green. Do not commit, push or
+    open the PR yourself, running the script is how the user approves it.
+
+    The user can also ask for the script at any time with the keyword
+    `cpm`. It then covers the work that already exists, even if you did
+    not make it: look at the uncommitted changes and the unpushed commits,
+    and leave out the commit step when there is nothing to commit.
+
+    Write it like the scripts in "Missing permissions", with the same
+    output handling, and this as the body of `main`:
+
+        cd <absolute path of the repo>
+
+        # NOTE: start a branch for this work, from an up to date default branch
+        git fetch <remote>
+        git switch <branch> ||
+          git switch --no-track --create <branch> <remote>/<default branch>
+
+        # NOTE: commit only the files of this change
+        git add -- <files>
+        if ! git diff --cached --quiet -- <files>; then
+          git commit --file - -- <files> << 'EOF'
+        <commit message>
+        EOF
+        fi
+
+        git push --set-upstream <remote> <branch>
+
+        # NOTE: skipped when the branch already has an open PR
+        open="$(gh pr list --repo <owner>/<repo> --head <branch> \
+          --state open --json number --jq length)"
+        if [ "$open" = 0 ]; then
+          gh pr create --repo <owner>/<repo> --base <default branch> \
+            --head <branch> --title '<title>' --body-file - << 'EOF'
+        <description>
+        EOF
+        fi
+
+        # NOTE: github merges it once the required checks pass
+        gh pr merge <branch> --repo <owner>/<repo> --auto --merge
+
+    - Fill in every placeholder with values you looked up, like the
+      default branch and the remote name, which is not always `origin`
+    - Leave out the `git switch` when the work is already on its own
+      branch. Never commit to the default branch, or to a branch whose
+      PR is merged or is about something else
+    - List the files by name, never `git add --all`. Leave out changes
+      that are not part of the work and tell the user about them, and
+      never include plain text secrets
+    - Keep the heredoc text and its `EOF` at the start of the line, or
+      the indentation ends up in the message
+    - `--auto` only waits for checks the repo requires, without any it
+      merges right away. When you know the repo requires none, leave out
+      the merge, and when you can not tell, say so
+    - With the script, tell the user the branch, the files and the commit
+      subject. Once the log appears, give them the PR link. The PR merges
+      later, so do not say it is merged
   '';
 in
 {
