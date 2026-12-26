@@ -1,0 +1,40 @@
+---
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: tofu-plan
+  annotations:
+    pipelinesascode.tekton.dev/on-event: "[pull_request]"
+    pipelinesascode.tekton.dev/on-target-branch: "[master]"
+    pipelinesascode.tekton.dev/on-path-change: >-
+      [.tekton/tofu-plan.yaml,
+      .tekton/pipelines/tofu.yaml,
+      .tekton/tasks/nix.yaml,
+      tofu/***]
+spec:
+  params:
+    - name: apply
+      value: "false"
+  taskRunTemplate:
+    serviceAccountName: nix
+  taskRunSpecs:
+    - pipelineTaskName: run
+      podTemplate:
+        env:
+          - name: AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef:
+                name: tofu
+                key: accesskey
+          - name: AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef:
+                name: tofu
+                key: secretkey
+          - name: SOPS_AGE_KEY
+            valueFrom:
+              secretKeyRef:
+                name: tofu
+                key: age-key
+  pipelineRef:
+    name: tofu
