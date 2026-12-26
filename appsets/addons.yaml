@@ -1,3 +1,4 @@
+---
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
@@ -174,12 +175,14 @@ spec:
             project: platform
             sources:
               - repoURL: https://github.com/dalibo/cnpg-plugin-pgbackrest.git
+                # yamllint disable-line rule:line-length
                 # renovate: datasource=github-tags depName=dalibo/cnpg-plugin-pgbackrest
                 targetRevision: "v0.0.3"
                 path: kubernetes/prod
                 kustomize:
                   # NOTE: the v0.0.3 tag still pins the 0.0.2 controller
                   images:
+                    # yamllint disable-line rule:line-length
                     # renovate: datasource=docker depName=registry.hub.docker.com/dalibo/cnpg-pgbackrest-controller
                     - "registry.hub.docker.com/dalibo/cnpg-pgbackrest-controller:0.0.3"
           - name: cnpg-cluster
@@ -200,6 +203,7 @@ spec:
             project: platform
             sources:
               - repoURL: https://github.com/keycloak/keycloak-k8s-resources.git
+                # yamllint disable-line rule:line-length
                 # renovate: datasource=github-tags depName=keycloak/keycloak-k8s-resources
                 targetRevision: "26.8.4"
                 path: kubernetes/cluster-wide
@@ -220,6 +224,7 @@ spec:
             namespace: opentelemetry-operator-system
             project: platform
             sources:
+              # yamllint disable-line rule:line-length
               - repoURL: https://open-telemetry.github.io/opentelemetry-helm-charts
                 chart: opentelemetry-operator
                 targetRevision: 0.132.0

@@ -278,17 +278,7 @@
       checks = forAllSystems (
         { system, pkgs }:
         {
-          git-hooks = git-hooks.lib.${system}.run {
-            src = ./.;
-            hooks = {
-              nixfmt.enable = true;
-              statix.enable = true;
-              deadnix.enable = true;
-              shellcheck.enable = true;
-              stylua.enable = true;
-              terraform-format.enable = true;
-            };
-          };
+          git-hooks = pkgs.callPackage ./nix/git-hooks.nix { inherit git-hooks; };
           cert-toolkit = pkgs.callPackage ./nix/os/tests/cert-toolkit.nix { inherit self; };
           k8s = pkgs.callPackage ./nix/os/tests/k8s.nix { inherit self; };
         }

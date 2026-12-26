@@ -1,3 +1,4 @@
+---
 operator:
   # NOTE: Without it every scan job downloads the database for itself
   builtInTrivyServer: true

@@ -1,3 +1,4 @@
+---
 fullnameOverride: netbird
 
 dashboard:
@@ -57,6 +58,7 @@ backend:
           engine: postgres
         embeddedIdp:
           enabled: false
+        # yamllint disable rule:line-length
         httpConfig:
           authIssuer: https://auth.sinanmohd.com/realms/core
           authAudience: netbird-client
@@ -93,6 +95,7 @@ backend:
             redirectURLs:
               - http://localhost:53000
               - http://localhost:54000
+    # yamllint enable rule:line-length
     relay:
       config:
         exposedAddress: rels://netbird.sinanmohd.com:443

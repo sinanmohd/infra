@@ -1,3 +1,4 @@
+---
 resources:
   niks3-route:
     apiVersion: gateway.networking.k8s.io/v1
@@ -52,7 +53,9 @@ resources:
                   {{ $value | humanizePercentage }} of the requests to niks3
                   failed with a 5xx over the last 5 minutes.
             - alert: Niks3GarbageCollectionStale
-              expr: time() - max(niks3_gc_last_run_timestamp_seconds > 0) > 2 * 24 * 60 * 60
+              expr: >-
+                time() - max(niks3_gc_last_run_timestamp_seconds > 0)
+                > 2 * 24 * 60 * 60
               for: 1h
               labels:
                 severity: warning

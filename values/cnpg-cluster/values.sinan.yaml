@@ -1,3 +1,4 @@
+---
 storageClass: linstor-local-thick
 
 parameters:

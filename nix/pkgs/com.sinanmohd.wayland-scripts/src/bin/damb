@@ -13,7 +13,7 @@ ico_gurl="󰌹 "
 ico_what=" "
 
 usage() {
-	cat <<- EOF
+	cat <<-EOF
 		Usage: damb [ command ] [ option ]
 		sete ambiance using dmenu
 		Commands:
@@ -27,7 +27,7 @@ usage() {
 die() {
 	: "${1:?}"
 
-	command -v notify-send > /dev/null &&
+	command -v notify-send >/dev/null &&
 		notify-send "${ico_damb}  damb" "$1"
 
 	printf "\033[31;1merr: %b\033[0m\n" "$1"
@@ -38,7 +38,7 @@ dep_check() {
 	: "${1:?}"
 
 	for dep; do
-		command -v "$dep" 1> /dev/null ||
+		command -v "$dep" 1>/dev/null ||
 			die "$dep not found, please install it" 127
 	done
 
@@ -102,7 +102,7 @@ parse_keys() {
 		else
 			echo "$_key"
 		fi
-	done < "$damb_conf"
+	done <"$damb_conf"
 
 	unset _key _value
 	[ "$1" = "getval" ] && return 1
@@ -134,11 +134,11 @@ rm_key() {
 		fi
 
 		file="${file}${cl}"
-	done < "$damb_conf"
+	done <"$damb_conf"
 
 	IFS="$old_ifs"
 	# shellcheck disable=SC2059
-	printf "$file" > "$damb_conf"
+	printf "$file" >"$damb_conf"
 	unset cl line file value old_ifs
 }
 
@@ -171,18 +171,18 @@ write_kv() {
 	[[:print:]]*) key="$(gen_ico "$val") ${key}" ;;
 	esac
 
-	parse_keys getval "$key" > /dev/null &&
+	parse_keys getval "$key" >/dev/null &&
 		die "keys must be unique"
 	verify_val "$val" ||
 		die "invalid: $val"
 
-	echo "${key:?} $damb_dlim $val" >> "$damb_conf"
+	echo "${key:?} $damb_dlim $val" >>"$damb_conf"
 }
 
 kill_ambs() {
 	while read -r pid; do
 		kill -9 "$pid"
-	done < "$damb_pids"
+	done <"$damb_pids"
 
 	rm "$damb_pids"
 }
@@ -191,7 +191,7 @@ play_amb() {
 	: "${1:?}"
 
 	mpv --no-video --no-cache --no-resume-playback "$@" &
-	echo "$!" >> "$damb_pids"
+	echo "$!" >>"$damb_pids"
 }
 
 set_clip() {
@@ -208,7 +208,7 @@ gen_opts() {
 			echo "  stop the ambiances"
 			break
 		fi
-	done < "$damb_pids"
+	done <"$damb_pids"
 
 	set_clip &&
 		echo "$(gen_ico "$_clip") $_clip (from clipboard)"

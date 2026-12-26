@@ -1,3 +1,4 @@
+---
 apiVersion: tekton.dev/v1
 kind: PipelineRun
 metadata:
@@ -5,7 +6,8 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[pull_request, push]"
     pipelinesascode.tekton.dev/on-target-branch: "[master]"
-    pipelinesascode.tekton.dev/on-path-change: "[nix/***, tofu/***, flake.nix, flake.lock]"
+    pipelinesascode.tekton.dev/on-path-change: >-
+      [nix/***, flake.nix, flake.lock]
 spec:
   taskRunTemplate:
     serviceAccountName: nix

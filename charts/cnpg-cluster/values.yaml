@@ -1,3 +1,4 @@
+---
 nameOverride: ""
 fullnameOverride: ""
 
@@ -36,6 +37,7 @@ poolers:
                   topologyKey: kubernetes.io/hostname
                   labelSelector:
                     matchLabels:
+                      # yamllint disable-line rule:line-length
                       cnpg.io/poolerName: '{{ include "cnpg-cluster.fullname" . }}-pooler'
 
 backup:

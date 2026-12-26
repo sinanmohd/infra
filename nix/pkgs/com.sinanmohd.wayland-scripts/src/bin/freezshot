@@ -36,7 +36,7 @@ case "$action" in
 	exit
 	;;
 default)
-	wl-copy < "$out_path"
+	wl-copy <"$out_path"
 	;;
 *)
 	err "$action, uknown action"

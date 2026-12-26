@@ -1,0 +1,19 @@
+---
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: git-hooks
+spec:
+  tasks:
+    - name: check
+      taskRef:
+        name: nix
+      params:
+        - name: repo-url
+          value: "{{ repo_url }}"
+        - name: revision
+          value: "{{ revision }}"
+        - name: script
+          value: |
+            nix build --no-link --print-build-logs \
+              .#checks.x86_64-linux.git-hooks

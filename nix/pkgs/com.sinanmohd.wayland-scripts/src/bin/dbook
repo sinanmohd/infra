@@ -13,7 +13,7 @@ ico_txt=" "
 ico_dir=" "
 
 usage() {
-	cat <<- EOF
+	cat <<-EOF
 		Usage: dbook [ command ] [ option ]
 		a bookmark manager using dmenu
 		Commands:
@@ -31,7 +31,7 @@ usage() {
 note() {
 	: "${1:?}"
 
-	command -v notify-send > /dev/null &&
+	command -v notify-send >/dev/null &&
 		notify-send -- "${ico_dbk} dbook" "$1"
 }
 
@@ -54,7 +54,7 @@ dep_check() {
 	: "${1:?}"
 
 	for dep; do
-		command -v "$dep" 1> /dev/null ||
+		command -v "$dep" 1>/dev/null ||
 			die "$dep not found, please install it" 127
 	done
 
@@ -115,7 +115,7 @@ parse_data() {
 		else
 			echo "$_key"
 		fi
-	done < "$book_conf"
+	done <"$book_conf"
 
 	unset _key _value
 	[ "$1" = "getval" ] && return 1
@@ -147,11 +147,11 @@ rm_data() {
 		fi
 
 		file="${file}${cl}"
-	done < "$book_conf"
+	done <"$book_conf"
 
 	IFS="$old_ifs"
 	# shellcheck disable=SC2059
-	printf "$file" > "$book_conf"
+	printf "$file" >"$book_conf"
 	unset cl line file value old_ifs
 }
 
@@ -204,7 +204,7 @@ insert | save)
 	value="$(trim "$value")"
 	key="$(trim "$key")"
 
-	parse_data getval "$key" > /dev/null &&
+	parse_data getval "$key" >/dev/null &&
 		die "key already in use"
 
 	case "$command" in
@@ -227,7 +227,7 @@ insert | save)
 	*) icon="$(load_icon "$value")" ;;
 	esac
 
-	printf "%s\t|\t%s\n" "${icon:+$icon }$key" "$value" >> "$book_conf"
+	printf "%s\t|\t%s\n" "${icon:+$icon }$key" "$value" >>"$book_conf"
 	;;
 rm)
 	key="${1:-$(key_menu)}" || exit 1
@@ -261,7 +261,7 @@ rm)
 		esac
 		;;
 	"")
-		xdg-open "$value" 2> /dev/null || clip text "$value"
+		xdg-open "$value" 2>/dev/null || clip text "$value"
 		;;
 	*)
 		die "${1}: invalid option"

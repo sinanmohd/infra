@@ -1,3 +1,4 @@
+---
 resources:
   # NOTE: upstream trivy-operator ships no alerts or mixin
   trivy-operator-alerts:
@@ -20,29 +21,37 @@ resources:
                   No trivy-operator target has been up for 15 minutes, images
                   are not scanned and the vulnerability alerts cannot fire.
             - alert: TrivyCriticalVulnerabilities
+              # yamllint disable rule:line-length
               expr: |
                 sum by (namespace, image_registry, image_repository, image_tag) (
                   trivy_image_vulnerabilities{severity="Critical"}
                 ) > 0
+              # yamllint enable rule:line-length
               for: 15m
               labels:
                 severity: warning
               annotations:
                 summary: An image has critical vulnerabilities
+                # yamllint disable rule:line-length
                 description: >-
                   {{ $labels.image_registry }}/{{ $labels.image_repository }}:{{ $labels.image_tag }}
                   in {{ $labels.namespace }} has {{ $value }} critical vulnerabilities.
+                # yamllint enable rule:line-length
             - alert: TrivyExposedSecrets
+              # yamllint disable rule:line-length
               expr: |
                 sum by (namespace, image_registry, image_repository, image_tag) (
                   trivy_image_exposedsecrets{severity=~"Critical|High"}
                 ) > 0
+              # yamllint enable rule:line-length
               for: 15m
               labels:
                 severity: warning
               annotations:
                 summary: An image has secrets baked into it
+                # yamllint disable rule:line-length
                 description: >-
                   {{ $labels.image_registry }}/{{ $labels.image_repository }}:{{ $labels.image_tag }}
                   in {{ $labels.namespace }} has {{ $value }} secrets in its
                   layers.
+                # yamllint enable rule:line-length

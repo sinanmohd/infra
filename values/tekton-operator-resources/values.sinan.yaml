@@ -1,3 +1,4 @@
+---
 resources:
   tekton-config:
     apiVersion: operator.tekton.dev/v1alpha1

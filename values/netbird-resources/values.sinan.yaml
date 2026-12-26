@@ -1,3 +1,4 @@
+---
 resources:
   netbird-http:
     apiVersion: gateway.networking.k8s.io/v1
@@ -107,6 +108,7 @@ resources:
             - name: firewall
               # renovate: datasource=docker depName=nicolaka/netshoot
               image: "nicolaka/netshoot:v0.17"
+              # yamllint disable rule:line-length
               command:
                 - nft
                 - |
@@ -121,6 +123,7 @@ resources:
                       iifname "wt0" ip6 daddr { fc00::/7, fe80::/10 } drop
                     }
                   }
+              # yamllint enable rule:line-length
               securityContext:
                 capabilities:
                   add:

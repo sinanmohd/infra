@@ -1,0 +1,13 @@
+---
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: git-hooks
+  annotations:
+    pipelinesascode.tekton.dev/on-event: "[pull_request, push]"
+    pipelinesascode.tekton.dev/on-target-branch: "[master]"
+spec:
+  taskRunTemplate:
+    serviceAccountName: nix
+  pipelineRef:
+    name: git-hooks

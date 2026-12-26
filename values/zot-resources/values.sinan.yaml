@@ -1,3 +1,4 @@
+---
 resources:
   # NOTE: public cosign key from tekton-operator-resources/signing-secrets
   zot-cosign-keys:

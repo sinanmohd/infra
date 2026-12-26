@@ -1,3 +1,4 @@
+---
 resources:
   letsencrypt:
     apiVersion: cert-manager.io/v1
@@ -19,8 +20,8 @@ resources:
                 tsigSecretSecretRef:
                   name: rfc2136-tsig
                   key: secret
-  # NOTE: the public cas trust-manager ships, for gateways checking backends with
-  # public certificates. Cilium takes them only from a configmap
+  # NOTE: the public cas trust-manager ships, for gateways checking backends
+  # with public certificates. Cilium takes them only from a configmap
   ca-certificates:
     apiVersion: trust.cert-manager.io/v1alpha1
     kind: Bundle

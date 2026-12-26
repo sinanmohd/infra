@@ -1,3 +1,4 @@
+---
 apiVersion: tekton.dev/v1
 kind: Pipeline
 metadata:
@@ -40,8 +41,9 @@ spec:
               #! nix nixpkgs#util-linux
               #! nix --command sh -e
 
-              # NOTE: all that runs from here only gets the cpu and disk nothing
-              # else wants. The image has no chrt or ionice, so they come from nix
+              # NOTE: all that runs from here only gets the cpu and disk
+              # nothing else wants. The image has no chrt or ionice, so they
+              # come from nix
               chrt --idle --pid 0 "$$"
               ionice --class idle --pid "$$"
 
@@ -50,7 +52,8 @@ spec:
               git init --quiet infra
               git -C infra fetch --quiet --depth 1 "$REPO_URL" "$REVISION"
               image=$(
-                git -C infra show FETCH_HEAD:values/keycloak-cluster/values.sinan.yaml |
+                git -C infra show \
+                  FETCH_HEAD:values/keycloak-cluster/values.sinan.yaml |
                   yq --exit-status '.providersImage'
               )
               tag=${image##*:}
@@ -82,12 +85,16 @@ spec:
               cd packages/shadcn-theme/dist_keycloak
               nix build --impure --out-link image --expr '
                 let
-                  pkgs = (builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem};
+                  pkgs = (builtins.getFlake "nixpkgs")
+                    .legacyPackages.${builtins.currentSystem};
                 in
                 pkgs.dockerTools.buildImage {
                   name = "keycloakify-shadcn";
                   config.Labels."org.opencontainers.image.vendor" = "sinanmohd";
-                  copyToRoot = pkgs.runCommand "providers" { } "mkdir $out && cp ${./shadcn-theme.jar} $out/shadcn-theme.jar";
+                  copyToRoot = pkgs.runCommand "providers" { } "
+                    mkdir $out
+                    cp ${./shadcn-theme.jar} $out/shadcn-theme.jar
+                  ";
                 }
               '
 

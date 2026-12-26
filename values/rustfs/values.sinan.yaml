@@ -1,3 +1,4 @@
+---
 resources:
   rustfs:
     apiVersion: rustfs.com/v1alpha1
@@ -54,6 +55,7 @@ resources:
         # vmsingle turns rustfs.cluster.id into the label, see
         # opentelemetry.usePrometheusNaming
         - name: RUSTFS_OBS_METRIC_ENDPOINT
+          # yamllint disable-line rule:line-length
           value: http://vmsingle-victoria-metrics.monitoring.svc:8428/opentelemetry/v1/metrics?extra_label=job=rustfs
         - name: OTEL_RESOURCE_ATTRIBUTES
           value: rustfs.cluster.id=rustfs

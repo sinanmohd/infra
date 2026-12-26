@@ -1,3 +1,4 @@
+---
 fullnameOverride: victoria-metrics
 
 vmsingle:
@@ -184,6 +185,7 @@ grafana:
       user: grafana
       ssl_mode: require
     auth:
+      # yamllint disable-line rule:line-length
       signout_redirect_url: https://auth.sinanmohd.com/realms/core/protocol/openid-connect/logout?client_id=grafana&post_logout_redirect_uri=https%3A%2F%2Fgrafana.sinanmohd.com%2Flogin
     auth.generic_oauth:
       enabled: true
@@ -191,9 +193,11 @@ grafana:
       name: Keycloak
       client_id: grafana
       scopes: openid profile email
+      # yamllint disable rule:line-length
       auth_url: https://auth.sinanmohd.com/realms/core/protocol/openid-connect/auth
       token_url: https://auth.sinanmohd.com/realms/core/protocol/openid-connect/token
       api_url: https://auth.sinanmohd.com/realms/core/protocol/openid-connect/userinfo
+      # yamllint enable rule:line-length
       use_pkce: true
       use_refresh_token: true
       allow_sign_up: true
@@ -207,6 +211,7 @@ grafana:
       role_attribute_strict: true
       allow_assign_grafana_admin: true
 
+# yamllint disable rule:line-length
 defaultDashboards:
   sources:
     # NOTE: https://grafana.com/grafana/dashboards/19993
@@ -301,6 +306,7 @@ defaultRules:
     # NOTE: by RustFS, https://github.com/rustfs/rustfs
     rustfs-dashboard:
       url: https://raw.githubusercontent.com/rustfs/rustfs/1.0.7/.docker/observability/prometheus-rules/rustfs-dashboard.yml
+# yamllint enable rule:line-length
 
 victoria-metrics-operator:
   operator:

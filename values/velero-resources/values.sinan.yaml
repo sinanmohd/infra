@@ -1,3 +1,4 @@
+---
 resources:
   velero-s3-crypt-config:
     apiVersion: v1
@@ -8,6 +9,7 @@ resources:
       # NOTE: velero sees one bucket, the combine remotes split it by path.
       # resource tarballs go through crypt, kopia data skips it since kopia
       # already encrypts with the velero-repo-credentials password
+      # yamllint disable rule:line-length
       rclone.conf: |
         [b2]
         type = b2
@@ -42,6 +44,7 @@ resources:
           RCLONE_CONFIG_RESOURCES_PASSWORD RCLONE_CONFIG_RESOURCES_PASSWORD2
 
         exec rclone serve s3 "$@" root:
+  # yamllint enable rule:line-length
   velero-s3-crypt-deployment:
     apiVersion: apps/v1
     kind: Deployment

@@ -1,3 +1,4 @@
+---
 redis:
   securityContext:
     runAsUser: null

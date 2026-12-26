@@ -1,3 +1,4 @@
+---
 hostname: auth.sinanmohd.com
 
 additionalOptions:
@@ -18,6 +19,7 @@ httpRoute:
 # NOTE: the tag is the keycloakify-editor version and the keycloakify version
 # it is built from. Renovate bumps each, and the keycloakify-shadcn-push
 # pipeline builds and pushes the image on that pull request
+# yamllint disable-line rule:line-length
 providersImage: "registry.sinanmohd.com/public/keycloakify-shadcn:250005.0.0-11.16.8"
 
 realms:
@@ -169,6 +171,7 @@ realms:
           - https://rustfs.sinanmohd.com
         attributes:
           pkce.code.challenge.method: S256
+          # yamllint disable-line rule:line-length
           post.logout.redirect.uris: https://rustfs.sinanmohd.com/rustfs/console/auth/login
         protocolMappers:
           # NOTE: rustfs matches these roles as iam policies

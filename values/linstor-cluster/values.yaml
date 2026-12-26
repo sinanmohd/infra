@@ -1,8 +1,10 @@
+---
 linstorSatelliteConfigurations:
   - name: nixos
     podTemplate:
       spec:
-        # NOTE: pod address changes whenever the pod restarts without hostNetwork
+        # NOTE: pod address changes whenever the pod restarts without
+        # hostNetwork
         hostNetwork: true
         # NOTE: NixOS handles module loading
         initContainers:

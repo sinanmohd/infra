@@ -1,3 +1,4 @@
+---
 apiVersion: tekton.dev/v1
 kind: Task
 metadata:
@@ -10,7 +11,8 @@ spec:
       type: string
     - name: script
       type: string
-      description: what to run at the root of the checkout, like `nix flake check`
+      description: >-
+        what to run at the root of the checkout, like `nix flake check`
   volumes:
     - name: niks3-token
       projected:
@@ -37,12 +39,14 @@ spec:
           value: https://cache.sinanmohd.com
         - name: NIKS3_AUTH_TOKEN_FILE
           value: /var/run/secrets/niks3/token
+        # yamllint disable rule:line-length
         - name: NIX_CONFIG
           value: |
             extra-experimental-features = nix-command flakes
             extra-substituters = https://cache.sinanmohd.com
             extra-trusted-public-keys = cache.sinanmohd.com-1:MYLIatH24Fwo5Z8tbA7Rd1hBWmw9UsQ0bk8/33Q1NYM=
             post-build-hook = /tmp/built-hook
+      # yamllint enable rule:line-length
       script: |
         #!/usr/bin/env nix
         #! nix shell

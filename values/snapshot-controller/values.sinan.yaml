@@ -1,3 +1,4 @@
+---
 volumeSnapshotClasses:
   - name: linstor
     labels:

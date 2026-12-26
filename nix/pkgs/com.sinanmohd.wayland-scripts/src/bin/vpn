@@ -3,7 +3,7 @@
 exit_node="${1:-kay}"
 
 note() {
-	command -v notify-send > /dev/null &&
+	command -v notify-send >/dev/null &&
 		notify-send "󰒒  vpn" "$1"
 	printf "%s\n" "$1"
 }
