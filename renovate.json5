@@ -29,6 +29,15 @@
         executionMode: "update",
       },
     },
+    {
+      // NOTE: renovate drops the provider manifest hash, init adds it back
+      matchFileNames: ["tofu/**"],
+      postUpgradeTasks: {
+        commands: ["nix run --inputs-from . nixpkgs#opentofu -- -chdir={{{packageFileDir}}} init -backend=false -input=false"],
+        fileFilters: ["tofu/**/.terraform.lock.hcl"],
+        executionMode: "update",
+      },
+    },
   ],
   customManagers: [
     {
