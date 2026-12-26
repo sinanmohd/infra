@@ -25,6 +25,13 @@ creation_rules:
           - *sinan
           - *machine_ovy
 
+  - path_regex: nix/os/modules/common/.*
+    key_groups:
+      - age:
+          - *sinan
+          - *machine_cez
+          - *machine_kay
+          - *machine_ovy
   - path_regex: nix/os/modules/pc/.*
     key_groups:
       - age:

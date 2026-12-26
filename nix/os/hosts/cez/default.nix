@@ -22,6 +22,7 @@ in
   ];
 
   networking.hostName = "cez";
+  sinan.users.sopsPassword.enable = true;
   hardware.facter.reportPath = ./facter.json;
 
   # NOTE: wifi latency spikes, disable power saving
