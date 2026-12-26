@@ -147,8 +147,9 @@ let
       obfuscation, nothing fetched and run from elsewhere
     - only include what you could not do yourself, and make it safe to
       run twice where you can
-    - put it in `/tmp`, give the user its full host path (see above) and
-      say what it changes
+    - put it in `$NIXPAK_HOST_TMP/<name>.sh`, make it executable and say
+      what it changes
+    - give the user a `wrap` command to run it with, see below
     - make it save its own output next to itself, so the user does not
       have to paste it back to you. Wait for that log to appear, poll for
       it rather than asking the user, then read it and continue on your
@@ -171,7 +172,33 @@ let
         { main; printf 'exit status: %s\n' "$?"; } 2>&1 | tee "$0.log.part"
         mv "$0.log.part" "$0.log"
 
-    For `/tmp/<name>.sh` that is `/tmp/<name>.sh.log` on your side.
+    The log is then `$NIXPAK_HOST_TMP/<name>.sh.log`. That directory is
+    `/tmp` on your side, so write the script and read the log there.
+
+    ## Run it with wrap
+
+    `wrap` runs the script in a sandbox that starts with no network, an
+    empty home and few environment variables. Give the user the full
+    command, with the variable expanded and as few permissions as the
+    script needs:
+
+        wrap -p -w $NIXPAK_HOST_TMP $NIXPAK_HOST_TMP/<name>.sh
+
+    `-p` keeps the current directory out, it is writable without it. `-w`
+    on `$NIXPAK_HOST_TMP` is for the script and its log. Always pass both,
+    and add only what the script can not work without:
+
+    - `-r <path>` to read a path, `-w <path>` only when it has to write
+      there. Name the exact file or directory, never the whole home. The
+      path has to exist, `wrap` creates a missing one as a directory
+    - `-n` for network, `-N` only when it needs the network of the host
+      itself, like a service on localhost
+    - `-e <VAR>` for an environment variable, like `KUBECONFIG`. The file
+      it points to needs its own `-r`
+
+    Tell the user what each permission you added is for. When the script
+    can not work in `wrap`, like when it needs root, give the plain path
+    instead and say why. `wrap --help` lists the other options.
 
     # Shell scripts
 
