@@ -1,0 +1,82 @@
+---
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: argocd-tools-push
+spec:
+  tasks:
+    - name: build
+      taskSpec:
+        results:
+          - name: IMAGE_URL
+          - name: IMAGE_DIGEST
+        steps:
+          - name: build
+            # renovate: datasource=docker depName=docker.io/nixos/nix
+            image: "docker.io/nixos/nix:2.36.1"
+            env:
+              - name: REPO_URL
+                value: "{{ repo_url }}"
+              - name: REVISION
+                value: "{{ revision }}"
+              - name: DOCKER_CONFIG_JSON
+                valueFrom:
+                  secretKeyRef:
+                    name: registry
+                    key: .dockerconfigjson
+              - name: NIX_CONFIG
+                value: extra-experimental-features = nix-command flakes
+            script: |
+              #!/usr/bin/env nix
+              #! nix shell
+              #! nix nixpkgs#git
+              #! nix nixpkgs#jq
+              #! nix nixpkgs#skopeo
+              #! nix nixpkgs#util-linux
+              #! nix --command sh -e
+
+              # NOTE: only take cpu and disk nothing else wants.
+              chrt --idle --pid 0 "$$"
+              ionice --class idle --pid "$$"
+
+              cd "$(mktemp --directory)"
+
+              git init --quiet
+              git fetch --quiet --depth 1 "$REPO_URL" "$REVISION"
+              git checkout --quiet FETCH_HEAD
+
+              authfile=$(mktemp)
+              printf '%s' "$DOCKER_CONFIG_JSON" > "$authfile"
+
+              image=$(nix eval --raw .#argocd-tools.imageName)
+              version=$(nix eval --raw .#argocd-tools.imageTag)
+              commit_time=$(
+                TZ=UTC0 git show --no-patch --format=%cd \
+                  --date=format-local:%Y%m%d%H%M%S FETCH_HEAD
+              )
+              tag=$commit_time-$version
+
+              nix run .#argocd-tools.copyTo -- \
+                --digestfile digest oci:image-oci
+
+              # NOTE: only bump the version when nix2container digest changes
+              newest_tag=$(
+                skopeo list-tags --authfile "$authfile" "docker://$image" |
+                  jq --raw-output '.Tags | max // empty'
+              )
+              if [ -n "$newest_tag" ]; then
+                newest_digest=$(
+                  skopeo inspect --authfile "$authfile" \
+                    "docker://$image:$newest_tag" | jq --raw-output .Digest
+                )
+                if [ "$newest_digest" = "$(cat digest)" ]; then
+                  printf '%s:%s is already this image\n' "$image" "$newest_tag"
+                  exit 0
+                fi
+              fi
+
+              skopeo --insecure-policy copy \
+                --dest-authfile "$authfile" \
+                --digestfile "$(results.IMAGE_DIGEST.path)" \
+                oci:image-oci "docker://$image:$tag"
+              printf '%s' "$image:$tag" > "$(results.IMAGE_URL.path)"

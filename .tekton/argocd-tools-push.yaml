@@ -1,0 +1,19 @@
+---
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: argocd-tools-push
+  annotations:
+    pipelinesascode.tekton.dev/on-event: "[push]"
+    pipelinesascode.tekton.dev/on-target-branch: "[master]"
+    pipelinesascode.tekton.dev/on-path-change: >-
+      [.tekton/argocd-tools-push.yaml,
+      .tekton/pipelines/argocd-tools-push.yaml,
+      nix/pkgs/com.sinanmohd.argocd-tools.nix,
+      nix/pkgs/default.nix, nix/pkgs/pins.nix,
+      flake.nix, flake.lock]
+spec:
+  taskRunTemplate:
+    serviceAccountName: registry
+  pipelineRef:
+    name: argocd-tools-push

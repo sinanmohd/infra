@@ -59,6 +59,11 @@
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    nix2container = {
+      url = "github:nlewo/nix2container";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -75,6 +80,7 @@
       bootvine,
       nix-kube-generators,
       git-hooks,
+      nix2container,
       ...
     }@inputs:
     let
@@ -83,7 +89,12 @@
       mkPkgsSinan =
         pkgs:
         import ./nix/pkgs {
-          inherit pkgs nixpak nix-kube-generators;
+          inherit
+            pkgs
+            nixpak
+            nix-kube-generators
+            nix2container
+            ;
           libSinan = self.lib;
         };
 
@@ -139,7 +150,7 @@
           scope = mkPkgsSinan pkgs;
         in
         {
-          inherit (scope) nixpak-kube-agent;
+          inherit (scope) argocd-tools nixpak-kube-agent;
           wayland-scripts = pkgs.callPackage ./nix/pkgs/com.sinanmohd.wayland-scripts {
             alacritty = pkgs.alacritty-graphics;
           };

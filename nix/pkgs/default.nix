@@ -2,14 +2,17 @@
   pkgs,
   nixpak,
   nix-kube-generators,
+  nix2container,
   libSinan,
 }:
 pkgs.lib.makeScope pkgs.newScope (self: {
   inherit nixpak nix-kube-generators libSinan;
+  inherit (nix2container.packages.${pkgs.stdenv.hostPlatform.system}) nix2container;
   pkgsSinan = self;
 
   pins = self.callPackage ./pins.nix { };
   nixpak-kube-agent = self.callPackage ./com.sinanmohd.nixpak-kube-agent { };
+  argocd-tools = self.callPackage ./com.sinanmohd.argocd-tools.nix { };
 
   nixpakEnv = self.callPackage ./build-support/nixpak/env.nix { };
   nixpakNamed = self.callPackage ./build-support/nixpak/named.nix { };

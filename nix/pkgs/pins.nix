@@ -271,6 +271,28 @@ rec {
       hash = "sha256-QWL5MpVGk7F3FBCjxbyNzzTa37fw+pJ82OYfa6d6/To=";
     };
 
+  helmSecretsPlugins =
+    let
+      # renovate: datasource=github-releases depName=jkroepke/helm-secrets extractVersion=^v(?<version>.+)$ pin=helmSecretsPlugins
+      helmSecretsVersion = "4.7.12";
+      release = "https://github.com/jkroepke/helm-secrets/releases/download/v${helmSecretsVersion}";
+    in
+    {
+      secrets = fetchurl {
+        url = "${release}/secrets-${helmSecretsVersion}.tgz";
+        passthru.version = helmSecretsVersion;
+        hash = "sha256-xiKOAGSh2vXdWoTINwz/vPl2i5OhSnnerT5ijw3cEeg=";
+      };
+      secrets-getter = fetchurl {
+        url = "${release}/secrets-getter-${helmSecretsVersion}.tgz";
+        hash = "sha256-IpJpWe5m7UZ7JWEVajtoctxZx9ENCeKcZiQU1aW6Hhc=";
+      };
+      secrets-post-renderer = fetchurl {
+        url = "${release}/secrets-post-renderer-${helmSecretsVersion}.tgz";
+        hash = "sha256-n8AdeosidmXXQjQVCcG/ScTsl4Te0MtFzUTdv2CRuUQ=";
+      };
+    };
+
   corednsImage = ociImagePull {
     name = "registry.k8s.io/coredns/coredns";
     # renovate: datasource=docker depName=registry.k8s.io/coredns/coredns pin=corednsImage
