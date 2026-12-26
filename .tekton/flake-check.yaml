@@ -6,12 +6,14 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[pull_request, push]"
     pipelinesascode.tekton.dev/on-target-branch: "[master]"
-    pipelinesascode.tekton.dev/on-path-change: >-
-      [.tekton/flake-check.yaml,
-      .tekton/pipelines/flake-check.yaml,
-      .tekton/tasks/nix.yaml,
-      nix/***, flake.nix, flake.lock]
 spec:
+  params:
+    - name: should-run
+      value: >-
+        {{ cel: files.all.size() == 0 || files.all.exists(f,
+        f.startsWith('nix/') ||
+        f.startsWith('flake.') ||
+        f.startsWith('.tekton/')) }}
   taskRunTemplate:
     serviceAccountName: nix
   taskRunSpecs:
