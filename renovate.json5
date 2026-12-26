@@ -105,6 +105,20 @@
       extractVersionTemplate: "^v(?<version>.+)$",
     },
     {
+      // NOTE: the tag is the time of the commit the image was built from, the
+      // helm-secrets version and the ksops version. Only the time decides
+      // which is newer, so a revert to older versions is also an update:
+      //
+      //   reference: "registry.sinanmohd.com/public/argocd-tools:20261226143000-4.7.12-4.5.1@sha256:..."
+      customType: "regex",
+      managerFilePatterns: ["values/**/*.yaml"],
+      matchStrings: [
+        'reference: "(?<depName>[^\\s:"]+/argocd-tools):(?<currentValue>[^@"]+)@(?<currentDigest>sha256:[a-f0-9]{64})"',
+      ],
+      datasourceTemplate: "docker",
+      versioningTemplate: "regex:^(?<patch>\\d+)-",
+    },
+    {
       // NOTE: github flake inputs pinned to a release tag:
       //
       //   url = "github:nix-community/lanzaboote/v1.2.0";
