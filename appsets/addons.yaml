@@ -280,7 +280,7 @@ spec:
             sources:
               - repoURL: https://zotregistry.dev/helm-charts
                 chart: zot
-                targetRevision: 0.2.2
+                targetRevision: 0.2.3
                 helm:
                   releaseName: zot
                   valueFiles:
