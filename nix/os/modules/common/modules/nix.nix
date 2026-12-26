@@ -1,7 +1,11 @@
 {
+  config,
   lib,
   ...
 }:
+let
+  domain = config.global.userdata.domain;
+in
 {
   nixpkgs.config.allowUnfreePredicate =
     pkg:
@@ -38,12 +42,12 @@
       ];
 
       substituters = [
-        # "https://nixbin.sinanmohd.com"
         "https://nix-community.cachix.org"
+        "https://cache.${domain}"
       ];
       trusted-public-keys = [
-        # "nixbin.sinanmohd.com:dXV3KDPVrm+cGJ2M1ZmTeQJqFGaEapqiVoWHgYDh03k="
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+        "cache.${domain}-1:MYLIatH24Fwo5Z8tbA7Rd1hBWmw9UsQ0bk8/33Q1NYM="
       ];
     };
   };
