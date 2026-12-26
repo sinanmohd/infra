@@ -9,3 +9,4 @@ metadata:
         path: ksops
 files:
   - registry.sops.yaml
+  - tofu.sops.yaml
