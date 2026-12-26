@@ -46,10 +46,10 @@ let
             (sloth.env "PATH")
           ];
           # NOTE: isolated agent access
-          SOPS_AGE_KEY_FILE = (sloth.concat' sloth.xdgConfigHome "/sops/age/agent.keys.txt");
+          SOPS_AGE_KEY_FILE = sloth.concat' sloth.xdgConfigHome "/sops/age/agent.keys.txt";
           KUBECONFIG = sloth.concat' (sloth.env "NIXPAK_KUBE_DIR") "/config";
           # NOTE: ssh commit signing through the agent, the private key outside
-          SSH_AUTH_SOCK = (sloth.concat' sloth.runtimeDir "/ssh-agent");
+          SSH_AUTH_SOCK = sloth.concat' sloth.runtimeDir "/ssh-agent";
           # NOTE: where the sandbox /tmp is on the host, so the agent can
           # point the user to files it leaves there
           NIXPAK_HOST_TMP = sloth.concat' sloth.runtimeDir "/nixpak-antigravity-tmp";

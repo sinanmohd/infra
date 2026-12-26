@@ -1,3 +1,4 @@
+---
 global:
   domain: argocd.sinanmohd.com
 configs:

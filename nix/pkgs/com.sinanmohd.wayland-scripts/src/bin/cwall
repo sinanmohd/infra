@@ -54,6 +54,7 @@ randimg() {
 			attempt=$((attempt + 1))
 			[ "$attempt" -gt "$maxattempts" ] &&
 				return 1
+			;;
 		esac
 	done
 }
@@ -62,7 +63,7 @@ updatewall() {
 	: "${1:?}"
 
 	rm -f "$bgdesk"
-	cp  "$1" "$bgdesk"
+	cp "$1" "$bgdesk"
 
 	awww img "${bgdesk}" \
 		--transition-type wipe \

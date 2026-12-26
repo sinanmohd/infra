@@ -28,8 +28,12 @@ let
       key = "common.k8s.tests.infra.sinanmohd.com";
       imports = [ self.nixosModules.k8s ];
 
-      # NOTE: the vms share one host disk, don't cortisol spike the disk
-      services.etcd.extraConf.UNSAFE_NO_FSYNC = "true";
+      services = {
+        # NOTE: the vms share one host disk, don't cortisol spike the disk
+        etcd.extraConf.UNSAFE_NO_FSYNC = "true";
+        kubernetes.kubelet.nodeIp = "${config.networking.primaryIPAddress},${config.networking.primaryIPv6Address}";
+        resolved.enable = true;
+      };
 
       sinan.k8s = {
         enable = true;
@@ -75,7 +79,6 @@ let
         createCerts = true;
         clusterFrom = lib.mkIf (config.networking.hostName != "master1") nodes.master1.sinan.certToolkit;
       };
-      services.kubernetes.kubelet.nodeIp = "${config.networking.primaryIPAddress},${config.networking.primaryIPv6Address}";
 
       networking = {
         useDHCP = false;
@@ -90,7 +93,6 @@ let
           dhcpV4Config.UseHostname = "no";
         };
       };
-      services.resolved.enable = true;
 
       virtualisation = {
         # NOTE: vm-k8s-5 test went down to 132s -> 85s

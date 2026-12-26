@@ -12,33 +12,30 @@ ico_fil=" "
 ico_txt=" "
 ico_dir=" "
 
-usage()
-{
-	cat <<- EOF
-	Usage: dbook [ command ] [ option ]
-	a bookmark manager using dmenu
-	Commands:
-	  help	 show this help cruft
-	  insert [ value [ key ] ], inset a new key
-	  save	 [ value [ key ] ], inset but make a cp if it's a file
-	  rm	 [ key ], delete a key
-	Options:
-	  -t	 [ key ], type the vlaue
-	  -c	 [ key ], copy the value to clipboard
+usage() {
+	cat <<-EOF
+		Usage: dbook [ command ] [ option ]
+		a bookmark manager using dmenu
+		Commands:
+		  help	 show this help cruft
+		  insert [ value [ key ] ], inset a new key
+		  save	 [ value [ key ] ], inset but make a cp if it's a file
+		  rm	 [ key ], delete a key
+		Options:
+		  -t	 [ key ], type the vlaue
+		  -c	 [ key ], copy the value to clipboard
 
 	EOF
 }
 
-note()
-{
+note() {
 	: "${1:?}"
 
-	command -v notify-send > /dev/null &&
+	command -v notify-send >/dev/null &&
 		notify-send -- "${ico_dbk} dbook" "$1"
 }
 
-die()
-{
+die() {
 	: "${1:?}"
 
 	note "$1"
@@ -46,16 +43,14 @@ die()
 	exit "${2:-1}"
 }
 
-warn()
-{
+warn() {
 	: "${1:?}"
 
 	note "$1"
 	printf "\033[33;1mwarn: %b\033[0m\n" "$1" 1>&2
 }
 
-dep_check()
-{
+dep_check() {
 	: "${1:?}"
 
 	for dep; do
@@ -66,8 +61,7 @@ dep_check()
 	unset dep
 }
 
-trim()
-{
+trim() {
 	: "${1:?}"
 
 	_trimstr="${1#"${1%%[![:space:]]*}"}"
@@ -76,13 +70,12 @@ trim()
 	echo "$_trimstr"
 }
 
-load_icon()
-{
+load_icon() {
 	case "$(file --brief --dereference --mime-type "$1")" in
 	image/*) printf "%s" "$ico_pic" ;;
 	video/*) printf "%s" "$ico_vid" ;;
 	audio/*) printf "%s" "$ico_mus" ;;
-	text/*)	 printf "%s" "$ico_txt" ;;
+	text/*) printf "%s" "$ico_txt" ;;
 	inode/*) printf "%s" "$ico_dir" ;;
 	application/pdf) printf "%s" "$ico_doc" ;;
 
@@ -92,18 +85,17 @@ load_icon()
 		else
 			printf "%s" "$ico_fil"
 		fi
+		;;
 	esac
 }
 
-parse_data()
-{
+parse_data() {
 	# usage parse_data [ getval <key> ]
 	line=
 	_key=
 	_value=
 
-	while read -r line
-	do
+	while read -r line; do
 		[ -z "$line" ] && continue
 
 		_key="${line%%|*}"
@@ -123,14 +115,13 @@ parse_data()
 		else
 			echo "$_key"
 		fi
-	done < "$book_conf"
+	done <"$book_conf"
 
 	unset _key _value
 	[ "$1" = "getval" ] && return 1
 }
 
-rm_data()
-{
+rm_data() {
 	# usage rm_data <key>
 	: "${1:?}"
 	cl=
@@ -140,8 +131,7 @@ rm_data()
 	old_ifs="$IFS"
 
 	IFS=
-	while read -r line
-	do
+	while read -r line; do
 		cl="$line\n"
 
 		key="$(trim "${cl%%|*}")"
@@ -151,22 +141,21 @@ rm_data()
 
 			# delete if saved
 			case "$value" in
-			"$book_data"*) rm -f "$value"
+			"$book_data"*) rm -f "$value" ;;
 			esac
 			continue
 		fi
 
 		file="${file}${cl}"
-	done < "$book_conf"
+	done <"$book_conf"
 
 	IFS="$old_ifs"
 	# shellcheck disable=SC2059
-	printf "$file" > "$book_conf"
+	printf "$file" >"$book_conf"
 	unset cl line file value old_ifs
 }
 
-clip()
-{
+clip() {
 	# usage: clip [ file/text ] <value>
 	: "${1:?}"
 	: "${2:?}"
@@ -181,16 +170,13 @@ clip()
 	note "${1} coppied to clipboard"
 }
 
-ip_menu()
-{
+ip_menu() {
 	printf "" | fuzzel --dmenu
 }
 
-key_menu()
-{
+key_menu() {
 	parse_data | fuzzel --dmenu || return 1
 }
-
 
 ########
 # MAIN #
@@ -208,26 +194,26 @@ value=
 case "$1" in
 -*) ;;
 "") ;;
-*)  command="$1" && shift
+*) command="$1" && shift ;;
 esac
 
 case "$command" in
-insert|save)
+insert | save)
 	value="${1:-$(ip_menu "value")}" || exit 1
 	key="${2:-$(ip_menu "key")}" || exit 1
 	value="$(trim "$value")"
 	key="$(trim "$key")"
 
-	parse_data getval "$key" > /dev/null &&
+	parse_data getval "$key" >/dev/null &&
 		die "key already in use"
 
-	case "$command" in 
+	case "$command" in
 	insert)
 		[ -e "$value" ] &&
 			value="$(realpath "$value")"
 		;;
 	save)
-		[  -d "$value" ] &&
+		[ -d "$value" ] &&
 			warn "${value} is a directory, will not be saved"
 		if [ -f "$value" ]; then
 			cp "$value" "$book_data"
@@ -238,17 +224,17 @@ insert|save)
 
 	case "$key" in
 	[![:cntrl:][:print:]]*) ;; # check for unicode chars
-	*)			icon="$(load_icon "$value")"
+	*) icon="$(load_icon "$value")" ;;
 	esac
 
-	printf "%s\t|\t%s\n" "${icon:+$icon }$key" "$value" >> "$book_conf"
+	printf "%s\t|\t%s\n" "${icon:+$icon }$key" "$value" >>"$book_conf"
 	;;
 rm)
 	key="${1:-$(key_menu)}" || exit 1
 
 	val="$(parse_data getval "$key")"
 	case "$val" in
-	${book_data}/*) rm "$val";;
+	${book_data}/*) rm "$val" ;;
 	esac
 
 	rm_data "$key"
@@ -269,17 +255,19 @@ rm)
 		;;
 	-c)
 		case "$(file --brief --dereference --mime-type "$value")" in
-		text/*)                        clip text "$(cat "$value")" ;;
+		text/*) clip text "$(cat "$value")" ;;
 		*'No such file or directory)') clip text "$value" ;;
-		*)                             clip file "$value"
+		*) clip file "$value" ;;
 		esac
 		;;
 	"")
-		xdg-open "$value" 2> /dev/null || clip text "$value" ;;
+		xdg-open "$value" 2>/dev/null || clip text "$value"
+		;;
 	*)
 		die "${1}: invalid option"
+		;;
 	esac
 	;;
-help)   usage ;;
-*)      die "$command, invalid command"
+help) usage ;;
+*) die "$command, invalid command" ;;
 esac

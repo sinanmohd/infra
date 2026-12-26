@@ -12,32 +12,29 @@ ico_sndc=" "
 ico_gurl="󰌹 "
 ico_what=" "
 
-usage()
-{
-	cat <<- EOF
-	Usage: damb [ command ] [ option ]
-	sete ambiance using dmenu
-	Commands:
-	  help	 show this help cruft
-	  save	 <key> <value>, save a new key
-	  rm	 <key>, remove a key
+usage() {
+	cat <<-EOF
+		Usage: damb [ command ] [ option ]
+		sete ambiance using dmenu
+		Commands:
+		  help	 show this help cruft
+		  save	 <key> <value>, save a new key
+		  rm	 <key>, remove a key
 
 	EOF
 }
 
-die()
-{
+die() {
 	: "${1:?}"
 
-	command -v notify-send > /dev/null &&
+	command -v notify-send >/dev/null &&
 		notify-send "${ico_damb}  damb" "$1"
 
 	printf "\033[31;1merr: %b\033[0m\n" "$1"
 	exit "${2:-1}"
 }
 
-dep_check()
-{
+dep_check() {
 	: "${1:?}"
 
 	for dep; do
@@ -48,8 +45,7 @@ dep_check()
 	unset dep
 }
 
-trim()
-{
+trim() {
 	: "${1:?}"
 
 	_trimstr="${1#"${1%%[![:space:]]*}"}"
@@ -58,24 +54,27 @@ trim()
 	echo "$_trimstr"
 }
 
-gen_ico()
-{
+gen_ico() {
 	case "$1" in
-	https://www.youtube.com/*|https://youtu.be/*)
-		echo "$ico_ytbe" ;;
+	https://www.youtube.com/* | https://youtu.be/*)
+		echo "$ico_ytbe"
+		;;
 	https://soundcloud.com/*)
-		echo "$ico_sndc" ;;
+		echo "$ico_sndc"
+		;;
 	http*)
-		echo "$ico_gurl" ;;
+		echo "$ico_gurl"
+		;;
 	/*)
-		echo "$ico_locl" ;;
+		echo "$ico_locl"
+		;;
 	*)
-		echo "$ico_what" ;;
+		echo "$ico_what"
+		;;
 	esac
 }
 
-parse_keys()
-{
+parse_keys() {
 	# usage parse_data [ getval <key> ]
 	line=
 	_key=
@@ -83,15 +82,14 @@ parse_keys()
 
 	[ -s "$damb_conf" ] || return 1
 
-	while read -r line
-	do
+	while read -r line; do
 		[ -z "$line" ] && continue
 
 		_key="${line%%"$damb_dlim"*}"
 		_key="$(trim "$_key")"
 
 		case "$_key" in
-		\#*) continue
+		\#*) continue ;;
 		esac
 
 		if [ "$1" = "getval" ]; then
@@ -104,14 +102,13 @@ parse_keys()
 		else
 			echo "$_key"
 		fi
-	done < "$damb_conf"
+	done <"$damb_conf"
 
 	unset _key _value
 	[ "$1" = "getval" ] && return 1
 }
 
-rm_key()
-{
+rm_key() {
 	# usage rm_data <key>
 	: "${1:?}"
 	cl=
@@ -121,8 +118,7 @@ rm_key()
 	old_ifs="$IFS"
 
 	IFS=
-	while read -r line
-	do
+	while read -r line; do
 		cl="$line\n"
 
 		key="$(trim "${cl%%"$damb_dlim"*}")"
@@ -132,38 +128,37 @@ rm_key()
 
 			# delete if saved
 			case "$value" in
-			"$damb_data"*) rm -f "$value"
+			"$damb_data"*) rm -f "$value" ;;
 			esac
 			continue
 		fi
 
 		file="${file}${cl}"
-	done < "$damb_conf"
+	done <"$damb_conf"
 
 	IFS="$old_ifs"
 	# shellcheck disable=SC2059
-	printf "$file" > "$damb_conf"
+	printf "$file" >"$damb_conf"
 	unset cl line file value old_ifs
 }
 
-verify_val()
-{
+verify_val() {
 	# verify_val <value>
 
 	case "$1" in
-	*"\n"*|*$damb_dlim*) return 1 ;;
+	*"\n"* | *$damb_dlim*) return 1 ;;
 	esac
 
 	case "$(file --brief --dereference --mime-type "$1")" in
-	audio/*|video/*) ;;
+	audio/* | video/*) ;;
 	*)
 		echo "$1" | grep -qxE '^(https?://)?[^/]*\.[A-Za-z0-9]*(/.*)?' ||
 			return 1
+		;;
 	esac
 }
 
-write_kv()
-{
+write_kv() {
 	# verify_val <key> <value>
 	: "${1:?}"
 	: "${2:?}"
@@ -176,48 +171,44 @@ write_kv()
 	[[:print:]]*) key="$(gen_ico "$val") ${key}" ;;
 	esac
 
-	parse_keys getval "$key" > /dev/null &&
+	parse_keys getval "$key" >/dev/null &&
 		die "keys must be unique"
 	verify_val "$val" ||
 		die "invalid: $val"
 
-	echo "${key:?} $damb_dlim $val" >> "$damb_conf"
+	echo "${key:?} $damb_dlim $val" >>"$damb_conf"
 }
 
-kill_ambs()
-{
+kill_ambs() {
 	while read -r pid; do
 		kill -9 "$pid"
-	done < "$damb_pids"
+	done <"$damb_pids"
 
 	rm "$damb_pids"
 }
 
-play_amb()
-{
+play_amb() {
 	: "${1:?}"
 
 	mpv --no-video --no-cache --no-resume-playback "$@" &
-	echo "$!" >> "$damb_pids"
+	echo "$!" >>"$damb_pids"
 }
 
-set_clip()
-{
+set_clip() {
 	dep_check "wl-paste"
 	_clip="$(wl-paste -n | tr -d '\n')"
 
 	verify_val "$_clip"
 }
 
-gen_opts()
-{
+gen_opts() {
 
 	[ -s "$damb_pids" ] && while read -r pid; do
 		if [ -d "/proc/${pid}" ]; then
 			echo "  stop the ambiances"
-			break;
+			break
 		fi
-	done < "$damb_pids"
+	done <"$damb_pids"
 
 	set_clip &&
 		echo "$(gen_ico "$_clip") $_clip (from clipboard)"
@@ -225,19 +216,21 @@ gen_opts()
 	parse_keys
 }
 
-gen_menu()
-{
+gen_menu() {
 	[ -s "$damb_conf" ] || die "empty, try damb save"
 	key="$(gen_opts | fuzzel --dmenu)" || return 1
 
 	case "$key" in
 	*"stop the ambiances")
-		kill_ambs ;;
+		kill_ambs
+		;;
 	*"from clipboard)")
 		set_clip
-		play_amb "$_clip" ;;
+		play_amb "$_clip"
+		;;
 	*)
-		play_amb --loop "$(parse_keys getval "$key")" ;;
+		play_amb --loop "$(parse_keys getval "$key")"
+		;;
 	esac
 }
 

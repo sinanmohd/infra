@@ -21,7 +21,7 @@ let
   };
 
   wrapped = mkNixPak {
-    config = { sloth, pkgs, ... }: {
+    config = { sloth, ... }: {
       app.package = pkg_raw;
       flatpak.appId = "com.slack.Slack";
 

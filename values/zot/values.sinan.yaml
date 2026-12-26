@@ -1,3 +1,4 @@
+---
 # NOTE: use redis to disable, no postgres backend, dedup and api keys
 persistence: true
 pvc:

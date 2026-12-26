@@ -183,28 +183,30 @@ let
   '';
 in
 {
-  programs.claude-code = {
-    enable = true;
-    package = pkgsSinan.claude-code;
-    inherit context;
-    skills = ./skills;
-  };
-
-  programs.opencode = {
-    enable = true;
-    package = pkgsSinan.opencode;
-    cli.theme = {
-      name = "system";
-      mode = "system";
+  programs = {
+    claude-code = {
+      enable = true;
+      package = pkgsSinan.claude-code;
+      inherit context;
+      skills = ./skills;
     };
-    inherit context;
-    skills = ./skills;
-  };
 
-  programs.antigravity-cli = {
-    enable = true;
-    package = pkgsSinan.antigravity-cli;
-    context.GEMINI = context;
-    skills = ./skills;
+    opencode = {
+      enable = true;
+      package = pkgsSinan.opencode;
+      cli.theme = {
+        name = "system";
+        mode = "system";
+      };
+      inherit context;
+      skills = ./skills;
+    };
+
+    antigravity-cli = {
+      enable = true;
+      package = pkgsSinan.antigravity-cli;
+      context.GEMINI = context;
+      skills = ./skills;
+    };
   };
 }

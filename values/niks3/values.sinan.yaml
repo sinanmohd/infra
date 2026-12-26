@@ -1,3 +1,4 @@
+---
 database:
   existingSecret: niks3-postgres
 

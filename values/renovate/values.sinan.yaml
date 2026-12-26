@@ -1,9 +1,10 @@
+---
 cronjob:
   schedule: "0 * * * *"
   concurrencyPolicy: Forbid
-  # NOTE: the nix that renovate installs itself keeps its store below /tmp, where
-  # no binary cache works and everything is built from source. So give it the
-  # /nix of the nix image, owned by the user renovate runs as
+  # NOTE: the nix that renovate installs itself keeps its store below /tmp,
+  # where no binary cache works and everything is built from source. So give it
+  # the /nix of the nix image, owned by the user renovate runs as
   initContainers:
     - name: nix
       # renovate: datasource=docker depName=docker.io/nixos/nix
@@ -11,7 +12,9 @@ cronjob:
       command:
         - sh
         - -c
-        - cp --archive /nix/. /nix-volume/ && chown --recursive 12021:0 /nix-volume
+        - >-
+          cp --archive /nix/. /nix-volume/ &&
+          chown --recursive 12021:0 /nix-volume
       volumeMounts:
         - name: nix
           mountPath: /nix-volume
@@ -24,6 +27,7 @@ extraVolumeMounts:
   - name: nix
     mountPath: /nix
 
+# yamllint disable rule:line-length
 renovate:
   config: |
     {
@@ -36,3 +40,4 @@ renovate:
         "PATH": "/home/ubuntu/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/nix/var/nix/profiles/default/bin"
       }
     }
+# yamllint enable rule:line-length

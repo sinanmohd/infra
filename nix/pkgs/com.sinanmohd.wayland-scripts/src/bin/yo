@@ -1,7 +1,6 @@
 #!/bin/sh
 
-note()
-{
+note() {
 	notify-send " Terminal" "$1"
 }
 

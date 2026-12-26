@@ -91,17 +91,19 @@ let
       tls.auto.method = "cronJob";
       # NOTE: the namespace labels are what the hubble dashboards filter on, ips
       # and dns queries are left out to keep cardinality down
-      metrics.enabled = [
-        "dns:labelsContext=source_namespace,destination_namespace"
-        "drop:labelsContext=source_namespace,destination_namespace"
-        "tcp:labelsContext=source_namespace,destination_namespace"
-        "flow:labelsContext=source_namespace,destination_namespace"
-        "icmp:labelsContext=source_namespace,destination_namespace"
-        "port-distribution"
-        "httpV2:labelsContext=source_namespace,source_workload,destination_namespace,destination_workload,traffic_direction"
-      ];
-      metrics.serviceMonitor.enabled = hasPrometheusOperatorCrds;
-      metrics.dashboards.enabled = true;
+      metrics = {
+        enabled = [
+          "dns:labelsContext=source_namespace,destination_namespace"
+          "drop:labelsContext=source_namespace,destination_namespace"
+          "tcp:labelsContext=source_namespace,destination_namespace"
+          "flow:labelsContext=source_namespace,destination_namespace"
+          "icmp:labelsContext=source_namespace,destination_namespace"
+          "port-distribution"
+          "httpV2:labelsContext=source_namespace,source_workload,destination_namespace,destination_workload,traffic_direction"
+        ];
+        serviceMonitor.enabled = hasPrometheusOperatorCrds;
+        dashboards.enabled = true;
+      };
     };
 
     dashboards.enabled = true;

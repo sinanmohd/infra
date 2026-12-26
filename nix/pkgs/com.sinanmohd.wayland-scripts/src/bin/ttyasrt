@@ -1,9 +1,8 @@
 #!/bin/sh
 
-die()
-{
+die() {
 	printf "\033[31;1merr: %b\033[0m\n" "$1"
-	command -v notify-send > /dev/null &&
+	command -v notify-send >/dev/null &&
 		notify-send "    ttyasrt" "$1"
 	exit "${2:-1}"
 }

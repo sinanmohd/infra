@@ -27,3 +27,11 @@ deploy to a remote server
 bootstrap the k8s cluster, argocd takes it from here
 
     kubectl apply -f apps/bootstrap.yaml
+
+enter the dev shell
+
+    nix develop
+
+run the hooks on the whole repo
+
+    nix fmt

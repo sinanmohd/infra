@@ -54,6 +54,11 @@
       url = "github:nixpak/nixpak";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    git-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -66,14 +71,14 @@
       lanzaboote,
       nix-index-database,
       disko,
-      website,
-      wrap,
       nixpak,
       bootvine,
       nix-kube-generators,
+      git-hooks,
+      ...
     }@inputs:
     let
-      lib = nixpkgs.lib;
+      inherit (nixpkgs) lib;
 
       mkPkgsSinan =
         pkgs:
@@ -154,6 +159,21 @@
 
           # NOTE : used by renovate/nix-fix-hash to bump nix hash
           pins = scope.mkPinsFarm scope.pins;
+        }
+      );
+
+      formatter = forAllSystems ({ system, ... }: self.checks.${system}.git-hooks.formatter);
+
+      devShells = forAllSystems (
+        { system, pkgs }:
+        let
+          hooks = self.checks.${system}.git-hooks;
+        in
+        {
+          default = pkgs.mkShellNoCC {
+            inherit (hooks) shellHook;
+            packages = hooks.enabledPackages;
+          };
         }
       );
 
@@ -258,6 +278,7 @@
       checks = forAllSystems (
         { system, pkgs }:
         {
+          git-hooks = pkgs.callPackage ./nix/git-hooks.nix { inherit git-hooks; };
           cert-toolkit = pkgs.callPackage ./nix/os/tests/cert-toolkit.nix { inherit self; };
           k8s = pkgs.callPackage ./nix/os/tests/k8s.nix { inherit self; };
         }

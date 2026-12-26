@@ -1,3 +1,4 @@
+---
 global:
   domain: localhost
 
@@ -8,7 +9,8 @@ configs:
     server.insecure: "true"
   cm:
     url: localhost
-    # helm-secrets sops: from https://github.com/jkroepke/helm-secrets/wiki/ArgoCD-Integration
+    # helm-secrets sops: from
+    # https://github.com/jkroepke/helm-secrets/wiki/ArgoCD-Integration
     helm.valuesFileSchemes: >-
       secrets+age-import, secrets+age-import-kubernetes,
       secrets, secrets+literal,
@@ -76,6 +78,7 @@ repoServer:
       image: alpine:latest
       imagePullPolicy: IfNotPresent
       command: [sh, -euc]
+      # yamllint disable rule:line-length
       env:
         - name: HELM_SECRETS_VERSION
           # renovate: datasource=github-releases depName=jkroepke/helm-secrets extractVersion=^v(?<version>.+)$
@@ -128,6 +131,7 @@ repoServer:
             "${HELM_SECRETS_AGE_PATH}"
 
           cp "${HELM_PLUGINS}/secrets/scripts/wrapper/helm.sh" /gitops-tools/helm
+      # yamllint enable rule:line-length
       volumeMounts:
         - mountPath: /gitops-tools
           name: gitops-tools

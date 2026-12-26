@@ -1,3 +1,4 @@
+---
 snapshotsEnabled: false
 deployNodeAgent: true
 configuration:

@@ -8,8 +8,8 @@
     k9s = {
       enable = true;
       plugins = {
-        debug-container = lib.fromTOML ((lib.readFile ./plugins/debug-container.toml));
-        pvc-resize = lib.fromTOML ((lib.readFile ./plugins/pvc-resize.toml));
+        debug-container = lib.fromTOML (lib.readFile ./plugins/debug-container.toml);
+        pvc-resize = lib.fromTOML (lib.readFile ./plugins/pvc-resize.toml);
       };
       skins = {
         transparency = {

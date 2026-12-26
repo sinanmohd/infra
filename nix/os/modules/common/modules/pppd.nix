@@ -193,7 +193,7 @@ in
       enabledSec =
         let
           l = attrNames cfg.secret;
-          f = (s: cfg.secret.${s} != null);
+          f = s: cfg.secret.${s} != null;
         in
         filter f l;
       mkSec = sec: {
@@ -290,7 +290,7 @@ in
     in
     mkIf cfg.enable {
       assertions = map (peerCfg: {
-        assertion = (peerCfg.configFile == null || peerCfg.config == "");
+        assertion = peerCfg.configFile == null || peerCfg.config == "";
         message = ''
           Please specify either
           'services.pppd.${peerCfg.name}.config' or

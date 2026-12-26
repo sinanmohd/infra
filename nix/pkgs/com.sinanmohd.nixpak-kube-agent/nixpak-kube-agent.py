@@ -106,27 +106,33 @@ def detach(log_path: str) -> bool:
     return True
 
 
-def setup_context(
-    context: str, agent: str, manifests_path: str
-) -> str | None:
+def setup_context(context: str, agent: str, manifests_path: str) -> str | None:
     """Apply the agent manifests on a context and mint a token, or None."""
     applied = kubectl(
         "apply",
-        "--context", context,
+        "--context",
+        context,
         "--server-side",
         "--force-conflicts",
-        "--field-manager", "nixpak-kube-agent",
-        "--filename", manifests_path,
+        "--field-manager",
+        "nixpak-kube-agent",
+        "--filename",
+        manifests_path,
     )
     if applied is None:
         err(f"cannot apply the {agent} rbac on {context}, leaving it out")
         return None
 
     token = kubectl(
-        "create", "token", agent,
-        "--context", context,
-        "--namespace", AGENT_NAMESPACE,
-        "--duration", TOKEN_DURATION,
+        "create",
+        "token",
+        agent,
+        "--context",
+        context,
+        "--namespace",
+        AGENT_NAMESPACE,
+        "--duration",
+        TOKEN_DURATION,
     )
     if not token:
         err(f"cannot mint a token on {context}, leaving it out")
@@ -207,8 +213,10 @@ def main() -> None:
 
     user = os.environ.get("USER", "")
     if not VALID_USER.match(user):
-        err(f"$USER '{user}' is not a valid kubernetes name, "
-            "starting without clusters")
+        err(
+            f"$USER '{user}' is not a valid kubernetes name, "
+            "starting without clusters"
+        )
         return
     agent = f"{user}-agent"
 
@@ -239,5 +247,5 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         main()
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001
         err(f"{error}, starting without clusters")

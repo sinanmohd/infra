@@ -13,14 +13,7 @@ local tmux = 'tmux'
 local socket = (vim.env.TMUX or ''):match '^[^,]+'
 if socket then tmux = 'TMUX= tmux -S ' .. vim.fn.shellescape(socket) end
 
-local cmd = tmux
-  .. [[ new-session -ds ]]
-  .. session_name
-  .. [[ \; set -t ]]
-  .. session_name
-  .. ' destroy-unattached '
-  .. [[ \; attach -t ]]
-  .. session_name
+local cmd = tmux .. [[ new-session -ds ]] .. session_name .. [[ \; set -t ]] .. session_name .. ' destroy-unattached ' .. [[ \; attach -t ]] .. session_name
 
 vim.pack.add { 'https://github.com/akinsho/toggleterm.nvim' }
 require('toggleterm').setup {
