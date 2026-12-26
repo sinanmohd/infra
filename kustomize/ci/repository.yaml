@@ -5,3 +5,7 @@ metadata:
   name: infra
 spec:
   url: https://github.com/sinanmohd/infra
+  settings:
+    # NOTE: read .tekton from master and not from the pull request, or a pull
+    # request could add a run that mounts any secret of this namespace
+    pipelinerun_provenance: default_branch
