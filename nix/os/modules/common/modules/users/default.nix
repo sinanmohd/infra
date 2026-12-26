@@ -21,8 +21,9 @@ in
       extraGroups = [ "wheel" ];
 
       hashedPasswordFile = lib.mkIf cfg.enable config.sops.secrets."user/hashed_password".path;
-      # WARN: this hash is public in git, change the password with passwd after the
-      # first login
+      # WARN: without this the account is created locked, passwd and sudo would ask
+      # for a password that does not exist. The hash is public in git, so change the
+      # password with passwd after the first login
       initialHashedPassword = lib.mkIf (
         !cfg.enable
       ) "$y$j9T$5yekb7UNR3e1bHrPLqH/F.$zVIIDLBY4snxLQcdGCb1aHD2rIhs96fvdvPdNkstFcD";
