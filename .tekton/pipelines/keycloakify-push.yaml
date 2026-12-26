@@ -41,9 +41,7 @@ spec:
               #! nix nixpkgs#util-linux
               #! nix --command sh -e
 
-              # NOTE: all that runs from here only gets the cpu and disk
-              # nothing else wants. The image has no chrt or ionice, so they
-              # come from nix
+              # NOTE: only take cpu and disk nothing else wants.
               chrt --idle --pid 0 "$$"
               ionice --class idle --pid "$$"
 
