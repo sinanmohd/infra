@@ -34,7 +34,10 @@ renovate:
       "platform": "github",
       "repositories": ["sinanmohd/infra"],
       "onboarding": false,
-      "allowedCommands": ["^nix run github:spotdemo4/nix-fix-hash/v[0-9.]+ -- \\.#pins\\.[A-Za-z0-9]+$"],
+      "allowedCommands": [
+        "^nix run github:spotdemo4/nix-fix-hash/v[0-9.]+ -- \\.#pins\\.[A-Za-z0-9]+$",
+        "^nix run --inputs-from \\. nixpkgs#opentofu -- -chdir=tofu/[a-z0-9-]+ init -backend=false -input=false$"
+      ],
       "customEnvVariables": {
         "NIX_CONFIG": "extra-experimental-features = nix-command flakes",
         "PATH": "/home/ubuntu/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/nix/var/nix/profiles/default/bin"
