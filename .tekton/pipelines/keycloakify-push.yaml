@@ -2,7 +2,7 @@
 apiVersion: tekton.dev/v1
 kind: Pipeline
 metadata:
-  name: keycloakify-shadcn-push
+  name: keycloakify-push
 spec:
   tasks:
     - name: build

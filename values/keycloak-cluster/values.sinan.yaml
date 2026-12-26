@@ -17,7 +17,7 @@ httpRoute:
   enabled: true
 
 # NOTE: the tag is the keycloakify-editor version and the keycloakify version
-# it is built from. Renovate bumps each, and the keycloakify-shadcn-push
+# it is built from. Renovate bumps each, and the keycloakify-push
 # pipeline builds and pushes the image on that pull request
 # yamllint disable-line rule:line-length
 providersImage: "registry.sinanmohd.com/public/keycloakify-shadcn:250005.0.0-11.16.8"

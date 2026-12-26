@@ -2,16 +2,16 @@
 apiVersion: tekton.dev/v1
 kind: PipelineRun
 metadata:
-  name: keycloakify-shadcn-push
+  name: keycloakify-push
   annotations:
     pipelinesascode.tekton.dev/on-event: "[pull_request, push]"
     pipelinesascode.tekton.dev/on-target-branch: "[master]"
     pipelinesascode.tekton.dev/on-path-change: >-
-      [.tekton/keycloakify-shadcn-push.yaml,
-      .tekton/pipelines/keycloakify-shadcn-push.yaml,
+      [.tekton/keycloakify-push.yaml,
+      .tekton/pipelines/keycloakify-push.yaml,
       values/keycloak-cluster/values.sinan.yaml]
 spec:
   taskRunTemplate:
     serviceAccountName: registry
   pipelineRef:
-    name: keycloakify-shadcn-push
+    name: keycloakify-push

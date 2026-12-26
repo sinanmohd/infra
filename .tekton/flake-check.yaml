@@ -2,7 +2,7 @@
 apiVersion: tekton.dev/v1
 kind: PipelineRun
 metadata:
-  name: nix-flake-check
+  name: flake-check
   annotations:
     pipelinesascode.tekton.dev/on-event: "[pull_request, push]"
     pipelinesascode.tekton.dev/on-target-branch: "[master]"
@@ -19,4 +19,4 @@ spec:
             limits:
               devic.es/kvm: "1"
   pipelineRef:
-    name: nix-flake-check
+    name: flake-check
