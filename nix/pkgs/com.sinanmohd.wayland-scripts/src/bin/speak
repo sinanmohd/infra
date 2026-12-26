@@ -3,7 +3,7 @@
 voice="${SPEAK_VOICE:?}"
 
 usage() {
-	cat <<-EOF
+	cat <<- EOF
 		usage: speak [-n NAME] [TEXT...]   read TEXT (or stdin) aloud
 		  -n NAME   prepend NAME to the title, e.g. the calling program
 		control playback with playerctl, e.g. play-pause, stop
@@ -59,7 +59,7 @@ fi
 wav="$(mktemp --suffix .wav)"
 trap 'rm -f "$wav"' EXIT
 trap 'exit 1' INT TERM HUP
-printf '%s\n' "$text" | piper --model "$voice" --output-file "$wav" 2>/dev/null
+printf '%s\n' "$text" | piper --model "$voice" --output-file "$wav" 2> /dev/null
 
 title="$(printf '%s\n' "$text" | head -n 1 | cut -c 1-80)"
 if [ -n "$name" ]; then
