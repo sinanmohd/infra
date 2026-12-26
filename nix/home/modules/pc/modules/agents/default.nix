@@ -236,70 +236,50 @@ let
     trailers or "Generated with" lines. This overrides any default
     attribution the agent would add.
 
-    # Commit, push and merge (cpm)
+    # Commit, push and merge (mkpr)
 
-    When you finish a piece of work that changed files in a git repo with
-    a GitHub remote, give the user a script that commits it, pushes it,
-    opens a PR and merges that PR once CI is green. Do not commit, push or
-    open the PR yourself, running the script is how the user approves it.
+    When the user types `mkpr`, commit whatever is still uncommitted, push
+    the work, and give them a command that opens a PR and merges it once
+    CI is green. `mkpr` is the go-ahead to commit and push, do not push
+    without it. When you finish a piece of work, only say that it is ready
+    for `mkpr`.
 
-    The user can also ask for the script at any time with the keyword
-    `cpm`. It then covers the work that already exists, even if you did
-    not make it: look at the uncommitted changes and the unpushed commits,
-    and leave out the commit step when there is nothing to commit.
+    1. Commit the work on its own branch, created from an up to date
+       default branch. Never commit to the default branch, or to a branch
+       whose PR is merged or is about something else. Add the files by name
+       and leave out changes that are not part of the work, but tell the
+       user about them. The work may already exist, also when you did not
+       make it: look at the uncommitted changes and the unpushed commits
+    2. Push the branch
+    3. You have no access to GitHub, so write `/tmp/pr-<topic>.json` for
+       the `mkpr` command, which opens the PR:
 
-    Write it like the scripts in "Missing permissions", with the same
-    output handling, and this as the body of `main`:
+           {
+             "github": "<owner>/<repo>",
+             "base": "<default branch>",
+             "branch": "feat/topic",
+             "title": "feat(scope): summary",
+             "body": "Description\n",
+             "autoMerge": true
+           }
 
-        cd <absolute path of the repo>
+       `autoMerge` waits for the required checks. Without any it merges
+       right away, so set it to false when you know the repo has none, and
+       when you can not tell, say so
+    4. Give the user the command, with the variable expanded:
 
-        # NOTE: start a branch for this work, from an up to date default branch
-        git fetch <remote>
-        git switch <branch> ||
-          git switch --no-track --create <branch> <remote>/<default branch>
+           mkpr $NIXPAK_HOST_TMP/pr-<topic>.json
 
-        # NOTE: commit only the files of this change
-        git add -- <files>
-        if ! git diff --cached --quiet -- <files>; then
-          git commit --file - -- <files> << 'EOF'
-        <commit message>
-        EOF
-        fi
-
-        git push --set-upstream <remote> <branch>
-
-        # NOTE: skipped when the branch already has an open PR
-        open="$(gh pr list --repo <owner>/<repo> --head <branch> \
-          --state open --json number --jq length)"
-        if [ "$open" = 0 ]; then
-          gh pr create --repo <owner>/<repo> --base <default branch> \
-            --head <branch> --title '<title>' --body-file - << 'EOF'
-        <description>
-        EOF
-        fi
-
-        # NOTE: github merges it once the required checks pass
-        gh pr merge <branch> --repo <owner>/<repo> --auto --merge
-
-    - Fill in every placeholder with values you looked up, like the
-      default branch and the remote name, which is not always `origin`
-    - Leave out the `git switch` when the work is already on its own
-      branch. Never commit to the default branch, or to a branch whose
-      PR is merged or is about something else
-    - List the files by name, never `git add --all`. Leave out changes
-      that are not part of the work and tell the user about them, and
-      never include plain text secrets
-    - Keep the heredoc text and its `EOF` at the start of the line, or
-      the indentation ends up in the message
-    - `--auto` only waits for checks the repo requires, without any it
-      merges right away. When you know the repo requires none, leave out
-      the merge, and when you can not tell, say so
-    - With the script, tell the user the branch, the files and the commit
-      subject. Once the log appears, give them the PR link. The PR merges
-      later, so do not say it is merged
+    5. When it is done, `/tmp/pr-<topic>.json.log` appears and ends with the
+       exit status. Wait for it like for the log in "Missing permissions",
+       then give the user the PR link. The PR merges later, so do not say it
+       is merged. Delete the old log before you give the command again for
+       the same json, or you read the result of the earlier run
   '';
 in
 {
+  home.packages = [ pkgsSinan.mkpr ];
+
   programs = {
     claude-code = {
       enable = true;

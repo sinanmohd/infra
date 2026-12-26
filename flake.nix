@@ -158,6 +158,7 @@
           opencode = scope.callPackage ./nix/pkgs/ly.anoma.opencode.nix { };
           antigravity-cli = scope.callPackage ./nix/pkgs/com.google.antigravity-cli.nix { };
           git = scope.callPackage ./nix/pkgs/com.git-scm.git.nix { };
+          mkpr = scope.callPackage ./nix/pkgs/com.sinanmohd.mkpr { };
           firefox = scope.callPackage ./nix/pkgs/org.mozilla.firefox.nix { };
           element-desktop = scope.callPackage ./nix/pkgs/im.riot.Riot { };
           chromium = scope.callPackage ./nix/pkgs/org.chromium.Chromium.nix { };
