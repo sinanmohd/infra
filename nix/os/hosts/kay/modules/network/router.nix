@@ -1,4 +1,3 @@
-{ ... }:
 let
   wanInterface = "ppp0";
 

@@ -343,33 +343,35 @@ in
           XF86AudioMicMute = "exec ${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
         };
 
-      mode.resize.bindsym = {
-        ${left} = "resize shrink width 10px";
-        ${right} = "resize grow width 10px";
-        ${down} = "resize grow height 10px";
-        ${up} = "resize shrink height 10px";
-        return = "mode default";
-      };
-
-      # voxtype
-      mode.voxtype_is_recording.bindsym."${mod}+shift+a" = "exec ${voxtype} record cancel; mode default";
-      # NOTE: voxtype switches here while typing so held modifiers don't turn
-      # text into shortcuts.
-      mode.voxtype_is_typing.bindsym =
-        lib.genAttrs [
-          "Super_L"
-          "Super_R"
-          "Control_L"
-          "Control_R"
-          "Alt_L"
-          "Alt_R"
-          "Shift_L"
-          "Shift_R"
-        ] (_: "nop")
-        // {
-          # NOTE: escape hatch if voxtype dies mid-output
-          "${mod}+shift+a" = "mode default";
+      mode = {
+        resize.bindsym = {
+          ${left} = "resize shrink width 10px";
+          ${right} = "resize grow width 10px";
+          ${down} = "resize grow height 10px";
+          ${up} = "resize shrink height 10px";
+          return = "mode default";
         };
+
+        # voxtype
+        voxtype_is_recording.bindsym."${mod}+shift+a" = "exec ${voxtype} record cancel; mode default";
+        # NOTE: voxtype switches here while typing so held modifiers don't turn
+        # text into shortcuts.
+        voxtype_is_typing.bindsym =
+          lib.genAttrs [
+            "Super_L"
+            "Super_R"
+            "Control_L"
+            "Control_R"
+            "Alt_L"
+            "Alt_R"
+            "Shift_L"
+            "Shift_R"
+          ] (_: "nop")
+          // {
+            # NOTE: escape hatch if voxtype dies mid-output
+            "${mod}+shift+a" = "mode default";
+          };
+      };
 
       exec = [ (lib.getExe config.services.mako.package) ];
       gaps.inner = 10;

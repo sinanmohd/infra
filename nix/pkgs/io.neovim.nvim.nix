@@ -30,7 +30,7 @@ let
   };
 
   wrapped = mkNixPak {
-    config = { sloth, pkgs, ... }: {
+    config = { sloth, ... }: {
       app.package = pkg_raw;
       dbus.enable = false;
 

@@ -14,7 +14,7 @@ let
   };
 
   wrapped = mkNixPak {
-    config = { sloth, pkgs, ... }: {
+    config = { sloth, ... }: {
       # NOTE: share fonts with host
       fonts.enable = lib.mkForce false;
 

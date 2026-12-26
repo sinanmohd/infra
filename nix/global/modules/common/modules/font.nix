@@ -41,7 +41,7 @@ in
         packages
         // {
           default = [
-            (pkgs.dm-sans.overrideAttrs (o: {
+            (pkgs.dm-sans.overrideAttrs (_: {
               nativeBuildInputs = [ pkgs.nerd-font-patcher ];
               postInstall = ''
                 mkdir -p $out/share/fonts/truetype/{dm-sans,dm-sans-nerd}
@@ -75,7 +75,7 @@ in
         packages
         // {
           default = [
-            (pkgs.terminus_font_ttf.overrideAttrs (o: {
+            (pkgs.terminus_font_ttf.overrideAttrs (_: {
               nativeBuildInputs = [ pkgs.nerd-font-patcher ];
               postInstall = ''
                 mkdir -p $out/share/fonts/truetype/{terminus,terminus-nerd}

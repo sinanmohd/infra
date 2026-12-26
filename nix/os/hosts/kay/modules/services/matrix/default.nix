@@ -35,7 +35,7 @@ in
         (pkgs.dendrite.override {
           buildGoModule = pkgs.buildGoModule.override { go = pkgs.go_1_27; };
         }).overrideAttrs
-          (oldAttrs: rec {
+          (_: rec {
             pname = "zendrite";
             # renovate: datasource=git-tags depName=zendrite packageName=https://codefloe.com/pat-s/zendrite.git extractVersion=^v(?<version>.+)$
             version = "4.0.0";

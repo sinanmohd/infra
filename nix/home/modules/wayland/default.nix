@@ -1,7 +1,7 @@
 { pkgs, inputsSinan, ... }:
 let
   pkgsSinan = inputsSinan.self.packages.${pkgs.stdenv.hostPlatform.system};
-  wayland-scripts = pkgsSinan.wayland-scripts;
+  inherit (pkgsSinan) wayland-scripts;
 in
 {
   imports = [

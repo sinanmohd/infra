@@ -1,4 +1,3 @@
-{ ... }:
 {
   programs.mangohud = {
     enable = true;

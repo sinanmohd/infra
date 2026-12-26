@@ -18,7 +18,7 @@ let
   };
 
   wrapped = mkNixPak {
-    config = { sloth, pkgs, ... }: {
+    config = { sloth, ... }: {
       app = {
         package = pkg_raw;
         extraEntrypoints = map (bin: "/bin/${bin}") serverBins;
@@ -39,7 +39,7 @@ let
           EDITOR = sloth.envOr "EDITOR" "vi";
           PATH = sloth.env "PATH";
           # NOTE: ssh commit signing through the agent, the private key outside
-          SSH_AUTH_SOCK = (sloth.concat' sloth.runtimeDir "/ssh-agent");
+          SSH_AUTH_SOCK = sloth.concat' sloth.runtimeDir "/ssh-agent";
         };
         bind = {
           rw = [
