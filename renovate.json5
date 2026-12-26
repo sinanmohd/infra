@@ -10,7 +10,6 @@
       // NOTE: renovate only bumps the version, this bumps nix hash
       matchFileNames: ["nix/**"],
       postUpgradeTasks: {
-        installTools: { nix: {} },
         commands: ["{{#if depType}}nix run github:spotdemo4/nix-fix-hash/v0.5.4 -- .#pins.{{{depType}}}{{/if}}"],
         fileFilters: ["nix/**/*.nix"],
         executionMode: "update",
@@ -22,7 +21,6 @@
       matchFileNames: ["nix/**"],
       matchDepNames: ["cilium", "kube-vip", "ghcr.io/piraeusdatastore/piraeus-operator/piraeus"],
       postUpgradeTasks: {
-        installTools: { nix: {} },
         commands: [
           "nix run github:spotdemo4/nix-fix-hash/v0.5.4 -- .#pins.{{{depType}}}",
           "nix run github:spotdemo4/nix-fix-hash/v0.5.4 -- .#pins.{{{replace 'Chart$' 'Images' depType}}}",
