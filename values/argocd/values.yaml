@@ -164,4 +164,4 @@ extraObjects:
         - namespace: "*"
           server: "https://kubernetes.default.svc"
       sourceRepos:
-        - "*"
+        - https://github.com/sinanmohd/infra.git
