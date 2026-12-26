@@ -89,7 +89,7 @@ let
   };
 in
 git-hooks.lib.${stdenv.hostPlatform.system}.run {
-  src = ../.;
+  src = ../../.;
 
   excludes = [
     "\\.patch$"

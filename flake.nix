@@ -289,7 +289,7 @@
       checks = forAllSystems (
         { system, pkgs }:
         {
-          git-hooks = pkgs.callPackage ./nix/git-hooks.nix { inherit git-hooks; };
+          git-hooks = pkgs.callPackage ./nix/pkgs/com.sinanmohd.git-hooks.nix { inherit git-hooks; };
           cert-toolkit = pkgs.callPackage ./nix/os/tests/cert-toolkit.nix { inherit self; };
           k8s = pkgs.callPackage ./nix/os/tests/k8s.nix { inherit self; };
         }

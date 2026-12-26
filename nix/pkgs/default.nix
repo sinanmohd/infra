@@ -10,7 +10,7 @@ pkgs.lib.makeScope pkgs.newScope (self: {
   inherit (nix2container.packages.${pkgs.stdenv.hostPlatform.system}) nix2container;
   pkgsSinan = self;
 
-  pins = self.callPackage ./pins.nix { };
+  pins = self.callPackage ./com.sinanmohd.pins.nix { };
   nixpak-kube-agent = self.callPackage ./com.sinanmohd.nixpak-kube-agent { };
   argocd-tools = self.callPackage ./com.sinanmohd.argocd-tools.nix { };
 
