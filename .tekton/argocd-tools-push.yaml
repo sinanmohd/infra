@@ -10,7 +10,7 @@ metadata:
       [.tekton/argocd-tools-push.yaml,
       .tekton/pipelines/argocd-tools-push.yaml,
       nix/pkgs/com.sinanmohd.argocd-tools.nix,
-      nix/pkgs/default.nix, nix/pkgs/pins.nix,
+      nix/pkgs/default.nix, nix/pkgs/com.sinanmohd.pins.nix,
       flake.nix, flake.lock]
 spec:
   taskRunTemplate:

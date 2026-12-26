@@ -16,7 +16,7 @@
 
   `pins`
 
-  : The pins of `../pins.nix`: charts, files, images and sets of images
+  : The pins of `../com.sinanmohd.pins.nix`: charts, files, images and sets of images
 
   # Type
 
