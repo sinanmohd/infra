@@ -54,7 +54,7 @@ repoServer:
     - name: gitops-tools
       image:
         # yamllint disable-line rule:line-length
-        reference: "registry.sinanmohd.com/public/argocd-tools:20261226000000-4.7.12-4.5.1@sha256:f79d9bfbae0d1957cff2345a9265d5196b18f6a58f147a32c09772cfe6d7d21f"
+        reference: "registry.sinanmohd.com/public/argocd-tools:20261226171518-4.7.12-4.5.1@sha256:f79d9bfbae0d1957cff2345a9265d5196b18f6a58f147a32c09772cfe6d7d21f"
         pullPolicy: IfNotPresent
     - name: helm-secrets-private-keys
       secret:
