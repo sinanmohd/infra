@@ -7,7 +7,7 @@ spec:
   params:
     - name: apply
       type: string
-      description: apply the plan when true, only show it otherwise
+      description: plan and apply when true, only validate otherwise
   tasks:
     - name: run
       taskRef:
@@ -25,12 +25,17 @@ spec:
               --command sh -e << 'EOF'
             for module in tofu/*/; do
               echo "$module: validate"
-              tofu -chdir="$module" init -input=false -lockfile=readonly
+              tofu -chdir="$module" init -input=false -lockfile=readonly \
+                -backend="$APPLY"
               tofu -chdir="$module" validate
 
+              if [ "$APPLY" != true ]; then
+                continue
+              fi
+
               echo "$module: plan"
-              tofu -chdir="$module" plan -input=false -lock="$APPLY" \
-                -lock-timeout=5m -out=/tmp/tfplan > /dev/null
+              tofu -chdir="$module" plan -input=false -lock-timeout=5m \
+                -out=/tmp/tfplan > /dev/null
 
               tofu -chdir="$module" show -json /tmp/tfplan > /tmp/tfplan.json
               # WARN: the repo is public and github shows the end of this log.
@@ -44,11 +49,9 @@ spec:
                   | "  \(.value.actions | join(", ")): output.\(.key)")
               ' /tmp/tfplan.json
 
-              if [ "$APPLY" = true ]; then
-                echo "$module: apply"
-                tofu -chdir="$module" apply -input=false -lock-timeout=5m \
-                  /tmp/tfplan > /dev/null
-              fi
+              echo "$module: apply"
+              tofu -chdir="$module" apply -input=false -lock-timeout=5m \
+                /tmp/tfplan > /dev/null
               echo "$module: done"
             done
             EOF
