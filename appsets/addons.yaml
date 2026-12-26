@@ -519,7 +519,7 @@ spec:
             sources:
               - repoURL: https://victoriametrics.github.io/helm-charts
                 chart: victoria-metrics-k8s-stack
-                targetRevision: 0.101.0
+                targetRevision: 0.102.0
                 helm:
                   releaseName: victoria-metrics
                   valueFiles:
