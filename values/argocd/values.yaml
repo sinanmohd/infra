@@ -50,91 +50,27 @@ repoServer:
     - name: HELM_SECRETS_HELM_PATH
       value: /usr/local/bin/helm
   volumes:
+    # NOTE: built from nix/pkgs/com.sinanmohd.argocd-tools.nix
     - name: gitops-tools
-      emptyDir: {}
+      image:
+        # yamllint disable-line rule:line-length
+        reference: "registry.sinanmohd.com/public/argocd-tools:20261226000000-4.7.12-4.5.1@sha256:f79d9bfbae0d1957cff2345a9265d5196b18f6a58f147a32c09772cfe6d7d21f"
+        pullPolicy: IfNotPresent
     - name: helm-secrets-private-keys
       secret:
         secretName: helm-secrets-private-keys
   volumeMounts:
     - mountPath: /gitops-tools
       name: gitops-tools
-    - mountPath: /usr/local/sbin/helm
-      subPath: helm
+      subPath: gitops-tools
+    - mountPath: /nix/store
       name: gitops-tools
-    - mountPath: /usr/local/bin/ksops
-      subPath: ksops
+      subPath: nix/store
+    - mountPath: /usr/local/sbin
       name: gitops-tools
+      subPath: gitops-tools/sbin
     - mountPath: /helm-secrets-private-keys/
       name: helm-secrets-private-keys
-  initContainers:
-    - name: install-ksops
-      # renovate: datasource=docker depName=viaductoss/ksops
-      image: "viaductoss/ksops:v4.5.1"
-      command: ["/usr/local/bin/ksops", "install", "/gitops-tools"]
-      volumeMounts:
-        - mountPath: /gitops-tools
-          name: gitops-tools
-    - name: download-tools
-      image: alpine:latest
-      imagePullPolicy: IfNotPresent
-      command: [sh, -euc]
-      # yamllint disable rule:line-length
-      env:
-        - name: HELM_SECRETS_VERSION
-          # renovate: datasource=github-releases depName=jkroepke/helm-secrets extractVersion=^v(?<version>.+)$
-          value: "4.7.12"
-        - name: KUBECTL_VERSION
-          # renovate: datasource=github-releases depName=kubernetes/kubernetes extractVersion=^v(?<version>.+)$
-          value: "1.38.0"
-        - name: VALS_VERSION
-          # renovate: datasource=github-releases depName=helmfile/vals extractVersion=^v(?<version>.+)$
-          value: "0.54.0"
-        - name: SOPS_VERSION
-          # renovate: datasource=github-releases depName=getsops/sops extractVersion=^v(?<version>.+)$
-          value: "3.13.3"
-        - name: AGE_VERSION
-          # renovate: datasource=github-releases depName=FiloSottile/age extractVersion=^v(?<version>.+)$
-          value: "1.4.0"
-        - name: HELM_PLUGINS
-          value: /gitops-tools/helm-plugins/
-        - name: HELM_SECRETS_CURL_PATH
-          value: /gitops-tools/curl
-        - name: HELM_SECRETS_SOPS_PATH
-          value: /gitops-tools/sops
-        - name: HELM_SECRETS_VALS_PATH
-          value: /gitops-tools/vals
-        - name: HELM_SECRETS_AGE_PATH
-          value: /gitops-tools/age
-        - name: HELM_SECRETS_KUBECTL_PATH
-          value: /gitops-tools/kubectl
-      args:
-        - |
-          mkdir -p "${HELM_PLUGINS}"
-
-          export CURL_ARCH=$(uname -m | sed -e 's/x86_64/amd64/')
-          wget -qO "${HELM_SECRETS_CURL_PATH}" https://github.com/moparisthebest/static-curl/releases/latest/download/curl-${CURL_ARCH}
-
-          export GO_ARCH=$(uname -m | sed -e 's/x86_64/amd64/' -e 's/\(arm\)\(64\)\?.*/\1\2/' -e 's/aarch64$/arm64/')
-          wget -qO "${HELM_SECRETS_KUBECTL_PATH}" https://dl.k8s.io/release/v${KUBECTL_VERSION}/bin/linux/${GO_ARCH}/kubectl
-          wget -qO "${HELM_SECRETS_SOPS_PATH}" https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.${GO_ARCH}
-          wget -qO- https://github.com/helmfile/vals/releases/download/v${VALS_VERSION}/vals_${VALS_VERSION}_linux_${GO_ARCH}.tar.gz | tar zxv -C "${HELM_SECRETS_VALS_PATH%/*}" vals
-          wget -qO- "https://github.com/jkroepke/helm-secrets/releases/download/v${HELM_SECRETS_VERSION}/secrets-${HELM_SECRETS_VERSION}.tgz" | tar -C "${HELM_PLUGINS}" -xzf-
-          wget -qO- "https://github.com/jkroepke/helm-secrets/releases/download/v${HELM_SECRETS_VERSION}/secrets-getter-${HELM_SECRETS_VERSION}.tgz" | tar -C "${HELM_PLUGINS}" -xzf-
-          wget -qO- "https://github.com/jkroepke/helm-secrets/releases/download/v${HELM_SECRETS_VERSION}/secrets-post-renderer-${HELM_SECRETS_VERSION}.tgz" | tar -C "${HELM_PLUGINS}" -xzf-
-          wget -qO- "https://github.com/FiloSottile/age/releases/download/v${AGE_VERSION}/age-v${AGE_VERSION}-linux-amd64.tar.gz" | tar -xzf- --strip-components=1 -C "${HELM_SECRETS_AGE_PATH%/*}" age/age
-
-          chmod +x \
-            "${HELM_SECRETS_CURL_PATH}" \
-            "${HELM_SECRETS_SOPS_PATH}" \
-            "${HELM_SECRETS_KUBECTL_PATH}" \
-            "${HELM_SECRETS_VALS_PATH}" \
-            "${HELM_SECRETS_AGE_PATH}"
-
-          cp "${HELM_PLUGINS}/secrets/scripts/wrapper/helm.sh" /gitops-tools/helm
-      # yamllint enable rule:line-length
-      volumeMounts:
-        - mountPath: /gitops-tools
-          name: gitops-tools
 
 extraObjects:
   project-platform:
