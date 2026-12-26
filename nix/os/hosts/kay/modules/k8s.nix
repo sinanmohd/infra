@@ -27,7 +27,7 @@ in
           }
         ];
       };
-      # NOTE: [AGENT]: the subnet router hands LoadBalancer traffic in on
+      # NOTE: the subnet router hands LoadBalancer traffic in on
       # tailscale0, only cilium's ebpf there turns the ip into a pod
       values.devices = [
         lanInterface

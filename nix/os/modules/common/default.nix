@@ -16,7 +16,7 @@ in
     ../../../global/modules/common
 
     ./modules/nix.nix
-    ./modules/user.nix
+    ./modules/users
     ./modules/shell.nix
     ./modules/pppd.nix
     ./modules/network.nix

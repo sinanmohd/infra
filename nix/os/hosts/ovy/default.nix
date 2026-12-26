@@ -10,5 +10,6 @@
   ];
 
   networking.hostName = "ovy";
+  sinan.users.sopsPassword.enable = true;
   hardware.facter.reportPath = ./facter.json;
 }

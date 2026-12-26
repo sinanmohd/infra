@@ -31,6 +31,7 @@ in
   ];
 
   networking.hostName = "kay";
+  sinan.users.sopsPassword.enable = true;
 
   boot = {
     consoleLogLevel = 3;

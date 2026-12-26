@@ -165,13 +165,3 @@ extraObjects:
           server: "https://kubernetes.default.svc"
       sourceRepos:
         - "*"
-  helm-secrets-private-keys:
-    apiVersion: v1
-    kind: Secret
-    type: Opaque
-    metadata:
-      name: helm-secrets-private-keys
-    stringData:
-      key.txt: |-
-        # created: 2026-06-01T13:48:43+05:30
-        AGE-SECRET-KEY-1CHANGEMEQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ5F9LFL
