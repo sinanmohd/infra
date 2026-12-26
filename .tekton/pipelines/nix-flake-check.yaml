@@ -17,5 +17,6 @@ spec:
             nix eval .#checks.x86_64-linux \
               --apply 'builtins.mapAttrs (_: check: check.drvPath)'
             nix build --no-link --print-build-logs \
+              .#checks.x86_64-linux.git-hooks \
               .#checks.x86_64-linux.vm-k8s-1 \
               .#checks.x86_64-linux.vm-linstor-1
