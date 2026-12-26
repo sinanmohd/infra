@@ -63,12 +63,67 @@ let
     Pick the tag that fits best, and fall back to `NOTE:` when none of
     the others do. Do not add a comment without a tag, and do not invent
     new tags. Continuation lines of a multi line comment are not tagged.
-    Doc comments that tooling reads (lua `---@param`, nix option
-    descriptions, docstrings) and shebangs are not comments in this
-    sense, leave them untagged.
+    Shebangs are not comments in this sense, leave them untagged.
 
     Only tag comments you write. Never add a tag to existing comments,
     and never retag or rewrite them.
+
+    ## Native comments
+
+    When the language has its own way to comment a function, type, line,
+    etc. that tooling (LSPs, linters, doc generators) understands, prefer
+    it over the tags above. Write it in the exact form the tooling
+    expects, without a tag, and do not repeat it in a tagged comment. Use
+    the tags only for comments that have no native form.
+
+    For example, a nix function takes a doc comment (RFC 145):
+
+        /**
+          An https URL to a host and port, with the brackets an IPv6 address needs.
+
+          # Inputs
+
+          `host`
+
+          : Host name or address
+
+          `port`
+
+          : Port
+
+          # Type
+
+          ```
+          hostToUrl :: String -> Int -> String
+          ```
+
+          # Examples
+          :::{.example}
+          ## `hostToUrl` usage example
+
+          ```nix
+          hostToUrl "master1" 2379
+          => "https://master1:2379"
+          hostToUrl "2001:db8::1" 2380
+          => "https://[2001:db8::1]:2380"
+          ```
+
+          :::
+        */
+        hostToUrl =
+          host: port: "https://''${if lib.hasInfix ":" host then "[''${host}]" else host}:''${toString port}";
+
+    In go, a doc comment sits directly above the declaration and starts
+    with its name, `Deprecated:` starts its own paragraph, and a linter is
+    silenced on the line itself, with the reason:
+
+        // HostToURL returns an https URL to a host and port, with the
+        // brackets an IPv6 address needs.
+        //
+        // Deprecated: Use [Endpoint.URL] instead.
+        func HostToURL(host string, port int) string
+
+        defer f.Close() //nolint:errcheck // read only, nothing to flush
 
     # Sharing files
 
