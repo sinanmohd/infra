@@ -10,6 +10,7 @@ spec:
       description: flake packages made with mkOciImage, each gets its own task
   tasks:
     - name: push
+      displayName: $(params.image)
       matrix:
         params:
           - name: image
