@@ -6,6 +6,9 @@
   pkgs,
   lib,
   fetchurl,
+  fetchFromGitHub,
+  fetchPnpmDeps,
+  pnpm_12,
   runCommand,
   kubernetes-helm,
   ociImagePull,
@@ -291,6 +294,41 @@ rec {
         url = "${release}/secrets-post-renderer-${helmSecretsVersion}.tgz";
         hash = "sha256-n8AdeosidmXXQjQVCcG/ScTsl4Te0MtFzUTdv2CRuUQ=";
       };
+    };
+
+  keycloakifyEditor =
+    let
+      # renovate: datasource=github-tags depName=Oussemasahbeni/keycloakify-editor extractVersion=^v(?<version>.+)$ pin=keycloakifyEditor
+      keycloakifyEditorVersion = "250005.0.0";
+    in
+    rec {
+      src = fetchFromGitHub {
+        name = "keycloakify-editor-${keycloakifyEditorVersion}";
+        owner = "Oussemasahbeni";
+        repo = "keycloakify-editor";
+        tag = "v${keycloakifyEditorVersion}";
+        passthru.version = keycloakifyEditorVersion;
+        hash = "sha256-x+TqOlAH25sYt3csImY8VJqxqcOG+MUzI2uyeJ2sj9E=";
+      };
+      pnpmDeps = fetchPnpmDeps {
+        pname = src.name;
+        inherit src;
+        pnpm = pnpm_12;
+        pnpmWorkspaces = [ "@keycloakify-editor/shadcn-theme" ];
+        fetcherVersion = 5;
+        hash = "sha256-BlYJPhocFUw9NBveJ9zta7h27RuOHgw+DXqFRNB3kbY=";
+      };
+    };
+
+  keycloakify =
+    let
+      # renovate: datasource=npm depName=keycloakify pin=keycloakify
+      keycloakifyVersion = "11.16.8";
+    in
+    fetchurl {
+      url = "https://registry.npmjs.org/keycloakify/-/keycloakify-${keycloakifyVersion}.tgz";
+      passthru.version = keycloakifyVersion;
+      hash = "sha256-eFbe+UhLNTiIutfOhOzEtbPsO8NvXofTNLtzVygoLyQ=";
     };
 
   corednsImage = ociImagePull {
