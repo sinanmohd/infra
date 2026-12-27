@@ -9,14 +9,14 @@
 }:
 
 /**
-  Build an image that only holds files for a pod to mount, it is not meant to
-  run. CI pushes it to `registry.sinanmohd.com/public` with
+  Build an image. CI pushes it to `registry.sinanmohd.com/public` with
   `nix run .#<name>.push`.
 
   `push` runs at the root of a checkout, with the registry login in
-  `DOCKER_CONFIG_JSON`. It adds the time of the commit to the tag, so the
-  newest tag is always the last build, and does nothing when the newest tag
-  already is this image. The pushed image goes to the files in
+  `DOCKER_CONFIG_JSON`. By default it adds the time of the commit to the tag,
+  so the newest tag is always the last build, and does nothing when the newest
+  tag already is this image. Without the time a tag is only pushed once, so a
+  change needs a new `version`. The pushed image goes to the files in
   `IMAGE_URL_PATH` and `IMAGE_DIGEST_PATH`.
 
   # Inputs
@@ -33,26 +33,38 @@
 
     : Version of the content, the tag is `<commit time>-<version>`
 
+    `tagCommitTime`
+
+    : Whether the tag starts with the commit time, true by default. The tag is
+      only `<version>` when false
+
     `root`
 
     : Derivation with the files, copied to the root of the image
 
+    `config`
+
+    : OCI image config, like the entrypoint and user, empty by default
+
   # Type
 
   ```
-  mkOciImage :: { name :: String; version :: String; root :: Derivation; } -> Derivation
+  mkOciImage :: { name :: String; version :: String; tagCommitTime :: Bool; root :: Derivation; config :: AttrSet; } -> Derivation
   ```
 */
 {
   name,
   version,
+  tagCommitTime ? true,
   root,
+  config ? { },
 }:
 let
   image = nix2container.buildImage {
     name = "registry.sinanmohd.com/public/${name}";
     tag = version;
     copyToRoot = root;
+    inherit config;
   };
 in
 image
@@ -67,12 +79,22 @@ image
     ];
     text = ''
       image=${image.imageName}
-      commit_time=$(
-        TZ=UTC0 git show --no-patch --format=%cd \
-          --date=format-local:%Y%m%d%H%M%S HEAD
-      )
-      tag=$commit_time-${image.imageTag}
-
+      ${
+        if tagCommitTime then
+          ''
+            commit_time=$(
+              TZ=UTC0 git show --no-patch --format=%cd \
+                --date=format-local:%Y%m%d%H%M%S HEAD
+            )
+            tag=$commit_time-${image.imageTag}
+            pushed_tags='^[0-9]{14}-'
+          ''
+        else
+          ''
+            tag=${image.imageTag}
+            pushed_tags='^${lib.escapeRegex image.imageTag}$'
+          ''
+      }
       work=$(mktemp --directory)
       trap 'rm --recursive --force "$work"' EXIT
       printf '%s' "$DOCKER_CONFIG_JSON" > "$work/auth"
@@ -83,7 +105,8 @@ image
       # NOTE: an image that was never pushed has no tags to list
       newest_tag=$(
         { skopeo list-tags --authfile "$work/auth" "docker://$image" || true; } |
-          jq --raw-output '[.Tags[] | select(test("^[0-9]{14}-"))] | max // empty'
+          jq --raw-output --arg pushed "$pushed_tags" \
+            '[.Tags[] | select(test($pushed))] | max // empty'
       )
       if [ -n "$newest_tag" ]; then
         newest_digest=$(
@@ -92,6 +115,13 @@ image
         )
         if [ "$newest_digest" = "$(cat "$work/digest")" ]; then
           printf '%s:%s is already this image\n' "$image" "$newest_tag"
+          exit 0
+        fi
+        # NOTE: a deployment may pin the digest of this tag, and the registry
+        # can drop an image that lost its tag, so never replace it
+        if [ "$newest_tag" = "$tag" ]; then
+          printf '%s:%s has other content, bump the version to push\n' \
+            "$image" "$tag"
           exit 0
         fi
       fi

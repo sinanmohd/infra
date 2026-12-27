@@ -36,6 +36,7 @@ renovate:
       "onboarding": false,
       "allowedCommands": [
         "^nix run github:spotdemo4/nix-fix-hash/v[0-9.]+ -- \\.#pins\\.[A-Za-z0-9]+$",
+        "^nix run github:spotdemo4/nix-fix-hash/v[0-9.]+ -- \\.#tekton-logs$",
         "^nix run --inputs-from \\. nixpkgs#opentofu -- -chdir=tofu/[a-z0-9-]+ init -backend=false -input=false$"
       ],
       "customEnvVariables": {

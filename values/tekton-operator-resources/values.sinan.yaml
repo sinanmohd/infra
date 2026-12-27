@@ -15,9 +15,9 @@ resources:
         db_name: tekton
         db_sslmode: prefer
         db_secret_name: tekton-postgres
-        logs_api: true
-        logs_type: S3
-        secret_name: tekton-s3
+        watcher:
+          # NOTE: deletes runs when victorialogs gc the logs
+          completed_run_grace_period: 336h
       pipeline:
         default-pod-template: |
           priorityClassName: ci

@@ -150,6 +150,7 @@ in
       advertiseAddress = lbHost;
       extraOpts = "--authentication-config=${authConfig}";
     };
+    controllerManager.extraOpts = "--terminated-pod-gc-threshold=8";
     addonManager.bootstrapAddons = {
       oidc-addon-manager-cr = {
         apiVersion = "rbac.authorization.k8s.io/v1";
