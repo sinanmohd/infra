@@ -1,0 +1,32 @@
+---
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: image-push
+  annotations:
+    pipelinesascode.tekton.dev/on-event: "[push]"
+    pipelinesascode.tekton.dev/on-target-branch: "[master]"
+    pipelinesascode.tekton.dev/on-path-change: >-
+      [.tekton/image-push.yaml,
+      .tekton/pipelines/image-push.yaml,
+      .tekton/tasks/nix.yaml,
+      nix/pkgs/***,
+      flake.nix, flake.lock]
+spec:
+  params:
+    - name: images
+      value:
+        - argocd-tools
+  taskRunTemplate:
+    serviceAccountName: registry
+  taskRunSpecs:
+    - pipelineTaskName: push
+      podTemplate:
+        env:
+          - name: DOCKER_CONFIG_JSON
+            valueFrom:
+              secretKeyRef:
+                name: registry
+                key: .dockerconfigjson
+  pipelineRef:
+    name: image-push

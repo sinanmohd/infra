@@ -1,0 +1,29 @@
+---
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: image-push
+spec:
+  params:
+    - name: images
+      type: array
+      description: flake packages made with mkOciImage, each gets its own task
+  tasks:
+    - name: push
+      matrix:
+        params:
+          - name: image
+            value: $(params.images[*])
+      taskRef:
+        name: nix
+      params:
+        - name: repo-url
+          value: "{{ repo_url }}"
+        - name: revision
+          value: "{{ revision }}"
+        # NOTE: only the nix service account may write to the cache, and
+        # flake-check already pushed what this needs
+        - name: cache-push
+          value: "false"
+        - name: script
+          value: nix run ".#$IMAGE.push"

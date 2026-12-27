@@ -13,6 +13,17 @@ spec:
       type: string
       description: >-
         what to run at the root of the checkout, like `nix flake check`
+    - name: image
+      type: string
+      default: ""
+      description: flake package of an image, the script gets it as $IMAGE
+    - name: cache-push
+      type: string
+      default: "true"
+      description: push what the script had to build to niks3
+  results:
+    - name: IMAGE_URL
+    - name: IMAGE_DIGEST
   volumes:
     - name: niks3-token
       projected:
@@ -35,6 +46,14 @@ spec:
           value: $(params.revision)
         - name: SCRIPT
           value: $(params.script)
+        - name: IMAGE
+          value: $(params.image)
+        - name: IMAGE_URL_PATH
+          value: $(results.IMAGE_URL.path)
+        - name: IMAGE_DIGEST_PATH
+          value: $(results.IMAGE_DIGEST.path)
+        - name: CACHE_PUSH
+          value: $(params.cache-push)
         - name: NIKS3_SERVER_URL
           value: https://cache.sinanmohd.com
         - name: NIKS3_AUTH_TOKEN_FILE
@@ -76,7 +95,7 @@ spec:
         status=0
         sh -e -c "$SCRIPT" || status=$?
 
-        if [ -s /tmp/built ]; then
+        if [ "$CACHE_PUSH" = true ] && [ -s /tmp/built ]; then
           # shellcheck disable=SC2046
           niks3 push $(cat /tmp/built)
         fi

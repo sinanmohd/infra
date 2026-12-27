@@ -1,7 +1,7 @@
 {
   lib,
   runCommand,
-  nix2container,
+  mkOciImage,
   age,
   curl,
   kubectl,
@@ -28,10 +28,8 @@ let
     ln -s ${lib.getExe vals} $tools/vals
   '';
 in
-# NOTE: holds only files for the argocd repo server to mount, not meant to run
-nix2container.buildImage {
-  name = "registry.sinanmohd.com/public/argocd-tools";
-  # NOTE: ci adds the commit time as prefix
-  tag = "${pins.helmSecretsPlugins.secrets.version}-${kustomize-sops.version}";
-  copyToRoot = root;
+mkOciImage {
+  name = "argocd-tools";
+  version = "${pins.helmSecretsPlugins.secrets.version}-${kustomize-sops.version}";
+  inherit root;
 }
