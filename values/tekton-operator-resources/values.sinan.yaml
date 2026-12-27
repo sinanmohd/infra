@@ -57,8 +57,6 @@ resources:
         - backendRefs:
             - name: pipelines-as-code-controller
               port: 8080
-  # NOTE: the dashboard has no auth, whoever reaches the private gateway
-  # can start and delete runs, cause `dashboard.readonly: true` is not set
   tekton-dashboard-route:
     apiVersion: gateway.networking.k8s.io/v1
     kind: HTTPRoute
@@ -73,8 +71,8 @@ resources:
         - tekton.sinanmohd.com
       rules:
         - backendRefs:
-            - name: tekton-dashboard
-              port: 9097
+            - name: tekton-oauth2-proxy
+              port: 80
   # NOTE: the operator only ships monitors for openshift
   tekton-controllers-monitor:
     apiVersion: monitoring.coreos.com/v1
