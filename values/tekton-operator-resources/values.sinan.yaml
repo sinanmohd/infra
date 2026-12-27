@@ -100,7 +100,7 @@ resources:
           containers:
             - name: tekton-logs
               # yamllint disable-line rule:line-length
-              image: "registry.sinanmohd.com/public/tekton-logs:0.1.1@sha256:e53d1a22d61301e2eae7bd8b0253e1e8b20323131eae85bae036a05d165fc07e"
+              image: "registry.sinanmohd.com/public/tekton-logs:0.1.2@sha256:60c9f234bf7f29da09a4a64e33686c21a25fb7511164ef99d1cee311aec65626"
               args:
                 - -victorialogs-url=http://vlsingle-victoria-metrics.monitoring:9428
               ports:
