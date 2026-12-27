@@ -16,9 +16,9 @@ additionalOptions:
 httpRoute:
   enabled: true
 
-# NOTE: the tag is the keycloakify-editor version and the keycloakify version
-# it is built from. Renovate bumps each, and the keycloakify-push
-# pipeline builds and pushes the image on that pull request
+# NOTE: built from nix/pkgs/com.sinanmohd.keycloakify-shadcn.nix
+# TODO: use the first <commit time> tag and its digest that image-push pushes,
+# renovate only bumps it from then on
 # yamllint disable-line rule:line-length
 providersImage: "registry.sinanmohd.com/public/keycloakify-shadcn:250005.0.0-11.16.8"
 

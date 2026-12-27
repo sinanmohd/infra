@@ -80,43 +80,19 @@
       depNameTemplate: "{{#if registry}}{{{registry}}}/{{/if}}{{{chart}}}",
     },
     {
-      // NOTE: the tag of the keycloak providers image is two versions with a
-      // dash between them, this is the first and the manager below is the
-      // second:
-      //
-      //   providersImage: "registry.sinanmohd.com/public/keycloakify-shadcn:250005.0.0-11.16.8"
-      customType: "regex",
-      managerFilePatterns: ["values/keycloak-cluster/*.yaml"],
-      matchStrings: [
-        'keycloakify-shadcn:(?<currentValue>[^"-]+)-[^"]+"',
-      ],
-      depNameTemplate: "Oussemasahbeni/keycloakify-editor",
-      datasourceTemplate: "github-tags",
-      extractVersionTemplate: "^v(?<version>.+)$",
-    },
-    {
-      customType: "regex",
-      managerFilePatterns: ["values/keycloak-cluster/*.yaml"],
-      matchStrings: [
-        'keycloakify-shadcn:[^"-]+-(?<currentValue>[^"]+)"',
-      ],
-      depNameTemplate: "keycloakify/keycloakify",
-      datasourceTemplate: "github-releases",
-      extractVersionTemplate: "^v(?<version>.+)$",
-    },
-    {
-      // NOTE: the tag is the time of the commit the image was built from, the
-      // helm-secrets version and the ksops version. Only the time decides
-      // which is newer, so a revert to older versions is also an update:
+      // NOTE: images built by the image-push pipeline. The tag is the time of
+      // the commit the image was built from and the versions in it. Only the
+      // time decides which is newer, so a revert to older versions is also an
+      // update:
       //
       //   reference: "registry.sinanmohd.com/public/argocd-tools:20261226143000-4.7.12-4.5.1@sha256:..."
       customType: "regex",
       managerFilePatterns: ["values/**/*.yaml"],
       matchStrings: [
-        'reference: "(?<depName>[^\\s:"]+/argocd-tools):(?<currentValue>[^@"]+)@(?<currentDigest>sha256:[a-f0-9]{64})"',
+        '"(?<depName>registry\\.sinanmohd\\.com/public/[^\\s:"]+):(?<currentValue>\\d{14}-[^@"]+)@(?<currentDigest>sha256:[a-f0-9]{64})"',
       ],
       datasourceTemplate: "docker",
-      versioningTemplate: "regex:^(?<patch>\\d+)-",
+      versioningTemplate: "regex:^(?<patch>\\d{14})-",
     },
     {
       // NOTE: github flake inputs pinned to a release tag:

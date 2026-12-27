@@ -29,4 +29,5 @@ spec:
             nix build --no-link --print-build-logs \
               .#checks.x86_64-linux.vm-k8s-1 \
               .#checks.x86_64-linux.vm-linstor-1 \
-              .#argocd-tools.push
+              .#argocd-tools.push \
+              .#keycloakify-shadcn.push

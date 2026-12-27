@@ -17,6 +17,7 @@ spec:
     - name: images
       value:
         - argocd-tools
+        - keycloakify-shadcn
   taskRunTemplate:
     serviceAccountName: registry
   taskRunSpecs:
