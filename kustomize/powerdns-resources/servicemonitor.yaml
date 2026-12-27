@@ -1,0 +1,19 @@
+---
+# NOTE: the ServiceMonitor of the chart can not relabel, and the dashboard
+# selects by host, without it every panel stays empty
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: powerdns
+spec:
+  jobLabel: app.kubernetes.io/name
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: powerdns
+      powerdns.unxwares.com/endpoint: webserver
+  endpoints:
+    - port: http
+      relabelings:
+        - sourceLabels:
+            - __meta_kubernetes_pod_name
+          targetLabel: host

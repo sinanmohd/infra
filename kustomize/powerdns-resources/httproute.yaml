@@ -1,0 +1,23 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: powerdns
+spec:
+  parentRefs:
+    - name: gateway-system-private
+      namespace: gateway-system
+      sectionName: https
+  hostnames:
+    - powerdns.sinanmohd.com
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /
+        - path:
+            type: Exact
+            value: /style.css
+      backendRefs:
+        - name: powerdns-api
+          port: 8081

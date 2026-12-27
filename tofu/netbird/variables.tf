@@ -22,6 +22,7 @@ variable "private_services" {
     "grafana",
     "hubble.ovy",
     "kube.ovy",
+    "powerdns",
     "rustfs",
     "tekton",
     "velero-s3-crypt",
