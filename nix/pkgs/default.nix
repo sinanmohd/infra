@@ -14,6 +14,7 @@ pkgs.lib.makeScope pkgs.newScope (self: {
   nixpak-kube-agent = self.callPackage ./com.sinanmohd.nixpak-kube-agent { };
   argocd-tools = self.callPackage ./com.sinanmohd.argocd-tools.nix { };
   keycloakify-shadcn = self.callPackage ./com.sinanmohd.keycloakify-shadcn.nix { };
+  tekton-logs = self.callPackage ./com.sinanmohd.tekton-logs { };
 
   nixpakEnv = self.callPackage ./build-support/nixpak/env.nix { };
   nixpakNamed = self.callPackage ./build-support/nixpak/named.nix { };

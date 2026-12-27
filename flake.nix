@@ -150,7 +150,12 @@
           scope = mkPkgsSinan pkgs;
         in
         {
-          inherit (scope) argocd-tools keycloakify-shadcn nixpak-kube-agent;
+          inherit (scope)
+            argocd-tools
+            keycloakify-shadcn
+            nixpak-kube-agent
+            tekton-logs
+            ;
           wayland-scripts = pkgs.callPackage ./nix/pkgs/com.sinanmohd.wayland-scripts {
             alacritty = pkgs.alacritty-graphics;
           };

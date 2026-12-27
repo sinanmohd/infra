@@ -18,6 +18,7 @@ spec:
       value:
         - argocd-tools
         - keycloakify-shadcn
+        - tekton-logs
   taskRunTemplate:
     serviceAccountName: registry
   taskRunSpecs:

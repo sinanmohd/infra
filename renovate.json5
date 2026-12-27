@@ -30,6 +30,25 @@
       },
     },
     {
+      // NOTE: renovate updates go.mod and go.sum, this updates the vendorHash
+      // that has to match them and bumps the version of the package
+      matchManagers: ["gomod"],
+      matchFileNames: ["nix/pkgs/com.sinanmohd.tekton-logs/**"],
+      postUpdateOptions: ["gomodTidy"],
+      postUpgradeTasks: {
+        commands: ["nix run github:spotdemo4/nix-fix-hash/v0.5.4 -- .#tekton-logs"],
+        fileFilters: ["nix/pkgs/com.sinanmohd.tekton-logs/default.nix"],
+        executionMode: "branch",
+      },
+      bumpVersions: [
+        {
+          filePatterns: ["nix/pkgs/com.sinanmohd.tekton-logs/default.nix"],
+          matchStrings: ['version = "(?<version>[^"]+)"'],
+          bumpType: "patch",
+        },
+      ],
+    },
+    {
       // NOTE: renovate drops the provider manifest hash, init adds it back
       matchFileNames: ["tofu/**"],
       postUpgradeTasks: {
@@ -98,6 +117,18 @@
       ],
       datasourceTemplate: "docker",
       versioningTemplate: "regex:^(?<patch>\\d{14})-",
+    },
+    {
+      // NOTE: images of the image-push pipeline without the time in the tag:
+      //
+      //   image: "registry.sinanmohd.com/public/tekton-logs:0.1.0@sha256:..."
+      customType: "regex",
+      managerFilePatterns: ["values/**/*.yaml"],
+      matchStrings: [
+        '"(?<depName>registry\\.sinanmohd\\.com/public/[^\\s:"]+):(?<currentValue>\\d+\\.\\d+\\.\\d+)@(?<currentDigest>sha256:[a-f0-9]{64})"',
+      ],
+      datasourceTemplate: "docker",
+      versioningTemplate: "semver",
     },
     {
       // NOTE: github flake inputs pinned to a release tag:
