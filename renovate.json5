@@ -38,6 +38,11 @@
         executionMode: "update",
       },
     },
+    {
+      // NOTE: stay on postgres 18, pgbackrest does not support 19 yet
+      matchDepNames: ["ghcr.io/cloudnative-pg/postgresql"],
+      allowedVersions: "/^18\\./",
+    },
   ],
   customManagers: [
     {
