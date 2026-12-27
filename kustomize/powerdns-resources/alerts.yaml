@@ -1,0 +1,49 @@
+---
+# NOTE: powerdns ships no alerts or mixin, these are written for this setup
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: powerdns-alerts
+spec:
+  groups:
+    - name: powerdns
+      rules:
+        - alert: PowerdnsDown
+          expr: absent(up{job="powerdns"} == 1)
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: PowerDNS is not being scraped
+            description: >-
+              No powerdns target has been up for 15 minutes. The secondaries
+              stop answering once the expire time of the zone has passed,
+              and no certificate can be issued until it is back.
+        - alert: PowerdnsServerFailures
+          expr: |
+            sum(rate(pdns_auth_servfail_packets[5m]))
+              /
+            sum(
+              rate(pdns_auth_udp_queries[5m])
+                + rate(pdns_auth_tcp_queries[5m])
+            )
+              > 0.05
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: PowerDNS answers queries with SERVFAIL
+            description: >-
+              {{ $value | humanizePercentage }} of the queries to powerdns
+              got a SERVFAIL over the last 5 minutes, usually because it can
+              not reach postgres.
+        - alert: PowerdnsSecurityUpdate
+          expr: max(pdns_auth_security_status) > 1
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: PowerDNS has a security update
+            description: >-
+              The running version of powerdns has a known security issue,
+              upgrade it.

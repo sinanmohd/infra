@@ -271,6 +271,10 @@ defaultDashboards:
     # NOTE: by KubeRocketCI, https://github.com/KubeRocketCI
     tekton:
       url: https://grafana.com/api/dashboards/18321/revisions/latest/download
+    # NOTE: https://grafana.com/grafana/dashboards/20445
+    # NOTE: by monsterrr, https://grafana.com/orgs/monsterrr
+    powerdns:
+      url: https://grafana.com/api/dashboards/20445/revisions/latest/download
 defaultRules:
   sources:
     # NOTE: https://github.com/adinhodovic/argo-cd-mixin

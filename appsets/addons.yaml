@@ -441,6 +441,28 @@ spec:
               - repoURL: "https://github.com/sinanmohd/infra.git"
                 targetRevision: HEAD
                 path: "kustomize/ci"
+          - name: powerdns
+            namespace: powerdns
+            project: platform
+            sources:
+              - repoURL: https://helm.unxwares.studio
+                chart: powerdns
+                targetRevision: 2026.11.10
+                helm:
+                  releaseName: powerdns
+                  valueFiles:
+                    - "$values/values/powerdns/values.sinan.yaml"
+                    - "$values/values/powerdns/secrets.sinan.yaml"
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                ref: values
+          - name: powerdns-resources
+            namespace: powerdns
+            project: platform
+            sources:
+              - repoURL: "https://github.com/sinanmohd/infra.git"
+                targetRevision: HEAD
+                path: "kustomize/powerdns-resources"
           - name: generic-device-plugin
             namespace: kube-system
             project: platform

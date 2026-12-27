@@ -36,6 +36,9 @@ users:
   niks3:
     databases:
       - niks3
+  powerdns:
+    databases:
+      - powerdns
 monitoring:
   podMonitor:
     enabled: true
