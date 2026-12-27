@@ -54,7 +54,7 @@ let
           SSH_AUTH_SOCK = sloth.concat' sloth.runtimeDir "/ssh-agent";
           # NOTE: where the sandbox /tmp is on the host, so the agent can
           # point the user to files it leaves there
-          NIXPAK_HOST_TMP = sloth.concat' sloth.runtimeDir "/nixpak-claude-tmp";
+          NIXPAK_HOST_TMP = sloth.concat' sloth.xdgDataHome "/nixpak-claude-tmp";
         };
 
         bind = {
