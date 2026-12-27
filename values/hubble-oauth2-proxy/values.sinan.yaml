@@ -1,0 +1,19 @@
+---
+config:
+  clientID: hubble
+  configFile: |
+    provider = "oidc"
+    provider_display_name = "Keycloak"
+    oidc_issuer_url = "https://auth.sinanmohd.com/realms/core"
+    redirect_url = "https://hubble.ovy.sinanmohd.com/oauth2/callback"
+    upstreams = ["http://hubble-ui"]
+
+    # NOTE: without this oauth2-proxy also requests a groups scope, which
+    # does not exist in keycloak, and the login fails
+    scope = "openid email profile"
+    code_challenge_method = "S256"
+
+    allowed_groups = ["viewer"]
+    email_domains = ["*"]
+
+    skip_provider_button = true

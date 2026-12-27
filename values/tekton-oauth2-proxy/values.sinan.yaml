@@ -1,0 +1,19 @@
+---
+config:
+  clientID: tekton
+  configFile: |
+    provider = "oidc"
+    provider_display_name = "Keycloak"
+    oidc_issuer_url = "https://auth.sinanmohd.com/realms/core"
+    redirect_url = "https://tekton.sinanmohd.com/oauth2/callback"
+    upstreams = ["http://tekton-dashboard:9097"]
+
+    # NOTE: without this oauth2-proxy also requests a groups scope, which
+    # does not exist in keycloak, and the login fails
+    scope = "openid email profile"
+    code_challenge_method = "S256"
+
+    allowed_groups = ["admin"]
+    email_domains = ["*"]
+
+    skip_provider_button = true

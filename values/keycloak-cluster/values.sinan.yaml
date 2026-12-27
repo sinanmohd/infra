@@ -66,6 +66,12 @@ realms:
               description: >-
                 Push to the nix cache, run its garbage collection and
                 delete pins
+          hubble:
+            - name: viewer
+              description: View the network flows in Hubble
+          tekton:
+            - name: admin
+              description: Full access to the Tekton dashboard
       # NOTE: netbird's idp manager reads users through it
       users:
         - username: service-account-netbird-backend
@@ -94,6 +100,10 @@ realms:
             zot:
               - admin
             niks3:
+              - admin
+            hubble:
+              - viewer
+            tekton:
               - admin
     clients:
       netbird-client:
@@ -227,6 +237,52 @@ realms:
             protocolMapper: oidc-usermodel-client-role-mapper
             config:
               usermodel.clientRoleMapping.clientId: zot
+              claim.name: groups
+              jsonType.label: String
+              multivalued: "true"
+              id.token.claim: "true"
+              access.token.claim: "true"
+              userinfo.token.claim: "true"
+      hubble:
+        name: Hubble
+        enabled: true
+        publicClient: false
+        clientAuthenticatorType: client-secret
+        standardFlowEnabled: true
+        directAccessGrantsEnabled: false
+        redirectUris:
+          - https://hubble.ovy.sinanmohd.com/oauth2/callback
+        attributes:
+          pkce.code.challenge.method: S256
+        protocolMappers:
+          - name: groups
+            protocol: openid-connect
+            protocolMapper: oidc-usermodel-client-role-mapper
+            config:
+              usermodel.clientRoleMapping.clientId: hubble
+              claim.name: groups
+              jsonType.label: String
+              multivalued: "true"
+              id.token.claim: "true"
+              access.token.claim: "true"
+              userinfo.token.claim: "true"
+      tekton:
+        name: Tekton
+        enabled: true
+        publicClient: false
+        clientAuthenticatorType: client-secret
+        standardFlowEnabled: true
+        directAccessGrantsEnabled: false
+        redirectUris:
+          - https://tekton.sinanmohd.com/oauth2/callback
+        attributes:
+          pkce.code.challenge.method: S256
+        protocolMappers:
+          - name: groups
+            protocol: openid-connect
+            protocolMapper: oidc-usermodel-client-role-mapper
+            config:
+              usermodel.clientRoleMapping.clientId: tekton
               claim.name: groups
               jsonType.label: String
               multivalued: "true"

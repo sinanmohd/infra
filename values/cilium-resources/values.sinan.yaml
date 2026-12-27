@@ -14,5 +14,5 @@ resources:
         - hubble.ovy.sinanmohd.com
       rules:
         - backendRefs:
-            - name: hubble-ui
+            - name: hubble-oauth2-proxy
               port: 80
