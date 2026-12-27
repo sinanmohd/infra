@@ -6,7 +6,7 @@
 let
   tekton-logs = buildGoModule {
     pname = "tekton-logs";
-    version = "0.1.1";
+    version = "0.1.2";
     src = lib.fileset.toSource {
       root = ./.;
       fileset = lib.fileset.unions [
@@ -16,7 +16,7 @@ let
       ];
     };
 
-    vendorHash = "sha256-PNBcbXRmLWu2bidvgdXxmypdf8jfcL5rN2suitLjzJg=";
+    vendorHash = "sha256-nUZV+42tXE+FwmRgEoy3tT/q2TvQe9j0kYuBC1p4138=";
     env.CGO_ENABLED = 0;
     ldflags = [ "-s" ];
 
