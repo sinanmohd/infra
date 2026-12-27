@@ -6,7 +6,7 @@
 let
   tekton-logs = buildGoModule {
     pname = "tekton-logs";
-    version = "0.1.0";
+    version = "0.1.1";
     src = lib.fileset.toSource {
       root = ./.;
       fileset = lib.fileset.unions [
@@ -29,7 +29,7 @@ mkOciImage {
   tagCommitTime = false;
   root = tekton-logs;
   config = {
-    entrypoint = [ (lib.getExe tekton-logs) ];
+    entrypoint = [ "/bin/tekton-logs" ];
     user = "65532:65532";
   };
 }

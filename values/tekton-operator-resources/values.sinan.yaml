@@ -18,6 +18,10 @@ resources:
         watcher:
           # NOTE: deletes runs when victorialogs gc the logs
           completed_run_grace_period: 336h
+      dashboard:
+        readonly: false
+        # NOTE: where the logs come from when the pod of a run is gone
+        external-logs: http://tekton-logs.tekton-pipelines/logs
       pipeline:
         default-pod-template: |
           priorityClassName: ci
@@ -73,6 +77,57 @@ resources:
         - backendRefs:
             - name: tekton-oauth2-proxy
               port: 80
+  # NOTE: read logs from victorialogs once k8s gc the pods
+  tekton-logs-deployment:
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: tekton-logs
+    spec:
+      selector:
+        matchLabels:
+          app.kubernetes.io/name: tekton-logs
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: tekton-logs
+        spec:
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: tekton-logs
+              # yamllint disable-line rule:line-length
+              image: "registry.sinanmohd.com/public/tekton-logs:0.1.0@sha256:1910000c2ae37a7208b02faf924ea6ef9c5edb950d9d9cbdda8343e26fe095f7"
+              args:
+                - -victorialogs-url=http://vlsingle-victoria-metrics.monitoring:9428
+              ports:
+                - name: http
+                  containerPort: 8080
+              readinessProbe:
+                httpGet:
+                  path: /healthz
+                  port: http
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+  tekton-logs-service:
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: tekton-logs
+    spec:
+      selector:
+        app.kubernetes.io/name: tekton-logs
+      ports:
+        - name: http
+          port: 80
+          targetPort: http
   # NOTE: the operator only ships monitors for openshift
   tekton-controllers-monitor:
     apiVersion: monitoring.coreos.com/v1
