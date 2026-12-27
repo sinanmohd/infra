@@ -17,10 +17,8 @@ httpRoute:
   enabled: true
 
 # NOTE: built from nix/pkgs/com.sinanmohd.keycloakify-shadcn.nix
-# TODO: use the first <commit time> tag and its digest that image-push pushes,
-# renovate only bumps it from then on
 # yamllint disable-line rule:line-length
-providersImage: "registry.sinanmohd.com/public/keycloakify-shadcn:250005.0.0-11.16.8"
+providersImage: "registry.sinanmohd.com/public/keycloakify-shadcn:20261227012722-250005.0.0-11.16.8@sha256:4e973b37f3d0cc8dd12e6868876675ac0fdc9951186ededc5567194bbb2fb32e"
 
 realms:
   core:
