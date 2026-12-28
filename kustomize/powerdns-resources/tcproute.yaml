@@ -1,0 +1,14 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: powerdns
+spec:
+  parentRefs:
+    - name: gateway-system-public
+      namespace: gateway-system
+      sectionName: dns-tcp
+  rules:
+    - backendRefs:
+        - name: powerdns
+          port: 53
