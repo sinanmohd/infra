@@ -425,7 +425,7 @@ spec:
             sources:
               - repoURL: https://docs.renovatebot.com/helm-charts
                 chart: renovate
-                targetRevision: 47.50.1
+                targetRevision: 47.50.2
                 helm:
                   releaseName: renovate
                   valueFiles:
