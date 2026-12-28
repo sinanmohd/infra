@@ -31,6 +31,18 @@ gateways:
           allowedRoutes:
             namespaces:
               from: All
+        - name: dns-udp
+          protocol: UDP
+          port: 53
+          allowedRoutes:
+            namespaces:
+              from: All
+        - name: dns-tcp
+          protocol: TCP
+          port: 53
+          allowedRoutes:
+            namespaces:
+              from: All
   private:
     spec:
       gatewayClassName: cilium
