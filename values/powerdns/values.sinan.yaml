@@ -1,10 +1,6 @@
 ---
 imageProvider: upstream
 
-# NOTE: lands on the service, it picks the cilium address pool
-commonLabels:
-  lb-pool: public
-
 backend:
   type: gpgsql
   gpgsql:
@@ -13,17 +9,5 @@ backend:
     user: powerdns
 
 config:
-  # NOTE: the chart only listens on ipv4, but its service is dual stack, so
-  # half of the requests through the gateway failed
+  # NOTE: the chart only listens on ipv4 by default
   webserver-address: "::"
-
-service:
-  type: LoadBalancer
-  # NOTE: cilium only shares the addresses with the public gateway while both
-  # services have the same policy
-  externalTrafficPolicy: Cluster
-  ipFamilyPolicy: RequireDualStack
-  annotations:
-    lbipam.cilium.io/ips: 51.83.237.125,2001:41d0:602:347d::ffff:0
-    lbipam.cilium.io/sharing-key: public
-    lbipam.cilium.io/sharing-cross-namespace: "*"

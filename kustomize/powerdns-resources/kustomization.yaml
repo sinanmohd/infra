@@ -5,3 +5,5 @@ resources:
   - servicemonitor.yaml
   - alerts.yaml
   - httproute.yaml
+  - udproute.yaml
+  - tcproute.yaml
