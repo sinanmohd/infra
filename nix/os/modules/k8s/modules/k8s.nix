@@ -869,44 +869,48 @@ in
       variables.KUBECONFIG = lib.mkIf isMaster (lib.mkDefault "/etc/kubernetes/cluster-admin.kubeconfig");
     };
 
-    # NOTE:
-    # apiserver.securePort (6443): apiserver, kubelet, kube-vip, pods
-    # 2379: etcd client, kube-apiserver dials it
-    # 2380: etcd peer, etcd dials the other members
-    # kubelet.port (10250): kubelet, kube-apiserver dials it for logs, exec
-    # and port-forward, and metrics-server dials it for metrics
-    networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall (
-      lib.optionals isMaster [
-        k8sCfg.apiserver.securePort
-        # NOTE: etcd client and peer
-        2379
-        2380
-      ]
-      ++ lib.optional k8sCfg.kubelet.enable k8sCfg.kubelet.port
-    );
+    networking = {
+      nftables.enable = true;
+
+      # NOTE:
+      # apiserver.securePort (6443): apiserver, kubelet, kube-vip, pods
+      # 2379: etcd client, kube-apiserver dials it
+      # 2380: etcd peer, etcd dials the other members
+      # kubelet.port (10250): kubelet, kube-apiserver dials it for logs, exec
+      # and port-forward, and metrics-server dials it for metrics
+      firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall (
+        lib.optionals isMaster [
+          k8sCfg.apiserver.securePort
+          # NOTE: etcd client and peer
+          2379
+          2380
+        ]
+        ++ lib.optional k8sCfg.kubelet.enable k8sCfg.kubelet.port
+      );
+
+      # NOTE: kubelet hands /run/systemd/resolve/resolv.conf to coredns,
+      # resolved leaves FallbackDNS out of it as soon as any link (tailscale0)
+      # has dns of its own, so coredns fails
+      nameservers = lib.mkIf (k8sCfg.kubelet.enable && config.services.resolved.enable) (
+        lib.mkDefault [
+          "1.1.1.1#one.one.one.one"
+          "8.8.8.8#dns.google"
+          "9.9.9.9#dns.quad9.net"
+          "1.0.0.1#one.one.one.one"
+          "8.8.4.4#dns.google"
+          "149.112.112.112#dns.quad9.net"
+          "2606:4700:4700::1111#one.one.one.one"
+          "2001:4860:4860::8888#dns.google"
+          "2620:fe::fe#dns.quad9.net"
+          "2606:4700:4700::1001#one.one.one.one"
+          "2001:4860:4860::8844#dns.google"
+          "2620:fe::9#dns.quad9.net"
+        ]
+      );
+    };
 
     # NOTE: the upstream kubelet module only sets net.ipv4.ip_forward, pods and
     # LoadBalancers need it for ipv6 too
     boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = lib.mkIf cfg.ipv6.enable (lib.mkDefault 1);
-
-    # NOTE: kubelet hands /run/systemd/resolve/resolv.conf to coredns,
-    # resolved leaves FallbackDNS out of it as soon as any link (tailscale0)
-    # has dns of its own, so coredns fails
-    networking.nameservers = lib.mkIf (k8sCfg.kubelet.enable && config.services.resolved.enable) (
-      lib.mkDefault [
-        "1.1.1.1#one.one.one.one"
-        "8.8.8.8#dns.google"
-        "9.9.9.9#dns.quad9.net"
-        "1.0.0.1#one.one.one.one"
-        "8.8.4.4#dns.google"
-        "149.112.112.112#dns.quad9.net"
-        "2606:4700:4700::1111#one.one.one.one"
-        "2001:4860:4860::8888#dns.google"
-        "2620:fe::fe#dns.quad9.net"
-        "2606:4700:4700::1001#one.one.one.one"
-        "2001:4860:4860::8844#dns.google"
-        "2620:fe::9#dns.quad9.net"
-      ]
-    );
   };
 }
