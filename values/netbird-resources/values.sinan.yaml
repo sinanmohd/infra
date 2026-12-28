@@ -93,7 +93,7 @@ resources:
           initContainers:
             - name: config
               # renovate: datasource=docker depName=netbirdio/netbird
-              image: "netbirdio/netbird:0.86.0"
+              image: "netbirdio/netbird:0.86.1"
               command: [cp, /config/default.json, /var/lib/netbird/default.json]
               volumeMounts:
                 - name: config
@@ -131,7 +131,7 @@ resources:
           containers:
             - name: netbird
               # renovate: datasource=docker depName=netbirdio/netbird
-              image: "netbirdio/netbird:0.86.0"
+              image: "netbirdio/netbird:0.86.1"
               env:
                 - name: NB_MANAGEMENT_URL
                   value: https://netbird.sinanmohd.com
