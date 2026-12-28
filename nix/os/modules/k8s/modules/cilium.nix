@@ -353,15 +353,10 @@ in
       # established rule. Only cilium sets the mark, so this opens no host
       # port
       (lib.mkIf k8sCfg.kubelet.enable {
-        extraCommands = lib.mkIf (!config.networking.nftables.enable) ''
-          ip46tables -t mangle -I nixos-fw-rpfilter \
-            -m mark --mark 0x200/0xf00 -j RETURN 2> /dev/null || true
-          ip46tables -A nixos-fw -m mark --mark 0x200/0xf00 -j nixos-fw-accept
-        '';
-        extraReversePathFilterRules = lib.mkIf config.networking.nftables.enable ''
+        extraReversePathFilterRules = ''
           meta mark & 0xf00 == 0x200 accept comment "cilium l7 proxy"
         '';
-        extraInputRules = lib.mkIf config.networking.nftables.enable ''
+        extraInputRules = ''
           meta mark & 0xf00 == 0x200 accept comment "cilium l7 proxy"
         '';
       })

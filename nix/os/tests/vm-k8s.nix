@@ -80,10 +80,7 @@ let
         clusterFrom = lib.mkIf (config.networking.hostName != "master1") nodes.master1.sinan.certToolkit;
       };
 
-      networking = {
-        useDHCP = false;
-        nftables.enable = true;
-      };
+      networking.useDHCP = false;
       systemd.network = {
         enable = true;
         wait-online.enable = false;

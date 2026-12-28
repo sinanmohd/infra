@@ -66,7 +66,7 @@ in
     enableZshIntegration = false;
   };
 
-  networking.nftables.enable = lib.mkDefault true;
+  networking.nftables.enable = true;
 
   boot = {
     loader.timeout = 0;
