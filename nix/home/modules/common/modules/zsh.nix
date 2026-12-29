@@ -22,7 +22,18 @@
       zstyle ':completion:*' group-name ""
       zstyle ':completion:*:descriptions' format '%F{yellow}%d%f'
 
-      source ${pkgs.gitstatus}/share/gitstatus/gitstatus.prompt.zsh
+      source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
+      source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/config/p10k-lean.zsh
+
+      POWERLEVEL9K_MODE=nerdfont-v3
+      POWERLEVEL9K_PROMPT_ADD_NEWLINE=false
+      POWERLEVEL9K_VCS_GIT_ICON=$'\uE725'
+      # NOTE: smaller dir icons
+      POWERLEVEL9K_HOME_ICON=$'\UF10B5'
+      POWERLEVEL9K_HOME_SUB_ICON=$'\UF024B'
+      POWERLEVEL9K_FOLDER_ICON=$'\UF024B'
+      POWERLEVEL9K_ETC_ICON=$'\UF107F'
+      POWERLEVEL9K_LOCK_ICON=$'\UF0250'
     '';
   };
 

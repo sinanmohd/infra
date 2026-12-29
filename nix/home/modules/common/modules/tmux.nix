@@ -1,5 +1,12 @@
-{ pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
+  dir = "#{?#{==:#{pane_current_path},${config.home.homeDirectory}},~,#{b:pane_current_path}}";
+
   # TODO: drop once merged to nixpkgs, fix for sixel err
   tmux = pkgs.tmux.overrideAttrs {
     version = "next-3.9";
@@ -96,8 +103,8 @@ in
     set -g status-left ""
     set -g status-right ""
     set -g status-justify right
-    set -g window-status-current-format '#{window_index}:#(basename #{pane_current_path})(#{pane_current_command})'
-    set -g window-status-format '#{window_index}:#(basename #{pane_current_path})(#{pane_current_command})'
+    set -g window-status-current-format '#{window_index}:${dir}(#{pane_current_command})'
+    set -g window-status-format '#{window_index}:${dir}(#{pane_current_command})'
 
     # nvim.checkhealth: without this |'autoread'| may not work
     set-option -g focus-events on
