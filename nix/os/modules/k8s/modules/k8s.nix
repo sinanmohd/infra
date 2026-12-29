@@ -906,21 +906,29 @@ in
     networking = {
       nftables.enable = true;
 
-      # NOTE:
-      # apiserver.securePort (6443): apiserver, kubelet, kube-vip, pods
-      # 2379: etcd client, kube-apiserver dials it
-      # 2380: etcd peer, etcd dials the other members
-      # kubelet.port (10250): kubelet, kube-apiserver dials it for logs, exec
-      # and port-forward, and metrics-server dials it for metrics
-      firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall (
-        lib.optionals isMaster [
-          k8sCfg.apiserver.securePort
-          # NOTE: etcd client and peer
-          2379
-          2380
-        ]
-        ++ lib.optional k8sCfg.kubelet.enable k8sCfg.kubelet.port
-      );
+      firewall = {
+        # NOTE:
+        # apiserver.securePort (6443): apiserver, kubelet, kube-vip, pods
+        # 2379: etcd client, kube-apiserver dials it
+        # 2380: etcd peer, etcd dials the other members
+        # kubelet.port (10250): kubelet, kube-apiserver dials it for logs, exec
+        # and port-forward, and metrics-server dials it for metrics
+        allowedTCPPorts = lib.mkIf cfg.openFirewall (
+          lib.optionals isMaster [
+            k8sCfg.apiserver.securePort
+            # NOTE: etcd client and peer
+            2379
+            2380
+          ]
+          ++ lib.optional k8sCfg.kubelet.enable k8sCfg.kubelet.port
+        );
+        extraInputRules = lib.mkIf hostDnsUsed ''
+          iifname { "lxc*", "cilium_*" } \
+            ip daddr ${nodeIpv4} \
+            meta l4proto { tcp, udp } th dport 53 \
+            accept comment "pods to resolved"
+        '';
+      };
 
       # NOTE: without the host dns, kubelet hands resolved's resolv.conf to
       # coredns. resolved leaves FallbackDNS out of it as soon as any link
@@ -942,14 +950,6 @@ in
         ]
       );
     };
-
-    # NOTE: only pods are let in
-    networking.firewall.extraInputRules = lib.mkIf hostDnsUsed ''
-      iifname { "lxc*", "cilium_*" } \
-        ip daddr ${nodeIpv4} \
-        meta l4proto { tcp, udp } th dport 53 \
-        accept comment "pods to resolved"
-    '';
 
     # NOTE: the upstream kubelet module only sets net.ipv4.ip_forward, pods and
     # LoadBalancers need it for ipv6 too
