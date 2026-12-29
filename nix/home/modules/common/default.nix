@@ -25,6 +25,7 @@ in
     ./modules/git.nix
     ./modules/tmux.nix
     ./modules/shell.nix
+    ./modules/zsh.nix
     ./modules/xdgdirs.nix
     ./modules/mimeapps.nix
     ./modules/xdg_ninja.nix

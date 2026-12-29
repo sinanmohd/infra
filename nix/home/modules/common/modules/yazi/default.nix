@@ -5,6 +5,7 @@
   programs.yazi = {
     enable = true;
     enableBashIntegration = true;
+    enableZshIntegration = true;
     package = pkgs.yazi.override {
       yazi-unwrapped = pkgs.yazi-unwrapped.overrideAttrs (oldAttrs: {
         patches = (oldAttrs.patches or [ ]) ++ [

@@ -10,6 +10,7 @@
     ];
 
     shellAliases = {
+      ls = "eza --group-directories-first --icons=auto";
       l = "eza -l --group-directories-first --icons=auto";
       grep = "grep --color=auto";
       lt = "eza --tree --level=2 --long --icons --git";

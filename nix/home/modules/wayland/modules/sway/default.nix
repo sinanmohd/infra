@@ -140,7 +140,7 @@ in
     ./swaylock.nix
   ];
 
-  programs.bash.profileExtra = ''
+  programs.zsh.profileExtra = ''
     case "$(tty)" in
     */tty1) exec sway --unsupported-gpu ;;
     esac

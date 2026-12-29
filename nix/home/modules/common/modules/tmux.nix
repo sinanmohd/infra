@@ -47,7 +47,7 @@ in
   home.packages = [ tmux ];
 
   home.sessionVariables.TMUX_TMPDIR = ''''${XDG_RUNTIME_DIR:-"/run/user/$(id -u)"}'';
-  programs.bash.initExtra = lib.mkOrder 2000 ''
+  programs.zsh.initContent = lib.mkOrder 500 ''
     if [ -z "$TMUX" ] &&
       { [ -n "$WAYLAND_DISPLAY" ] || [ -n "$SSH_TTY" ]; }; then
         exec tmux new-session -A -s root > /dev/null 2>&1
@@ -57,7 +57,8 @@ in
       __tmux_sync_env() {
         eval "$(tmux show-environment -s 2> /dev/null)"
       }
-      PS0="''${PS0}\''${ __tmux_sync_env; }"
+      autoload -Uz add-zsh-hook
+      add-zsh-hook preexec __tmux_sync_env
     fi
   '';
 

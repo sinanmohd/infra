@@ -1,4 +1,7 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
+let
+  user = config.global.userdata.name;
+in
 {
   environment = {
     systemPackages = with pkgs; [ vim ];
@@ -7,6 +10,14 @@
       EDITOR = "vim";
       VISUAL = "vim";
     };
+  };
+
+  users.users.${user}.shell = pkgs.zsh;
+  programs.zsh = {
+    enable = true;
+    # NOTE: home manager sets up both, do not do it twice
+    enableGlobalCompInit = false;
+    promptInit = "";
   };
 
   programs.bash.promptInit = ''
