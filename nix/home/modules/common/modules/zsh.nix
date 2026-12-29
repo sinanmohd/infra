@@ -30,10 +30,26 @@
       POWERLEVEL9K_VCS_GIT_ICON=$'\uE725'
       # NOTE: smaller dir icons
       POWERLEVEL9K_HOME_ICON=$'\UF10B5'
-      POWERLEVEL9K_HOME_SUB_ICON=$'\UF024B'
+      POWERLEVEL9K_HOME_SUB_ICON=$'\UF0770'
       POWERLEVEL9K_FOLDER_ICON=$'\UF024B'
       POWERLEVEL9K_ETC_ICON=$'\UF107F'
       POWERLEVEL9K_LOCK_ICON=$'\UF0250'
+
+      # NOTE: blank line after a command instead of before the prompt
+      __blank_line_preexec() {
+        if [[ "$1" != clear ]]; then
+          __blank_line=1
+        fi
+      }
+      __blank_line_precmd() {
+        if [[ -n "$__blank_line" ]]; then
+          print
+        fi
+        __blank_line=
+      }
+      autoload -Uz add-zsh-hook
+      add-zsh-hook preexec __blank_line_preexec
+      add-zsh-hook precmd __blank_line_precmd
     '';
   };
 
