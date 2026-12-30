@@ -37,6 +37,10 @@
         POWERLEVEL9K_LOCK_ICON=$'\UF0250'
         POWERLEVEL9K_TIME_ICON=$'\uE385'
 
+        # NOTE: nix develop always shows impure by default
+        POWERLEVEL9K_NIX_SHELL_CONTENT_EXPANSION=
+        POWERLEVEL9K_NIX_SHELL_ICON=$'\uF313 '
+
         __right_segments=(''${POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS:#newline} time)
         POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(
           $__right_segments
