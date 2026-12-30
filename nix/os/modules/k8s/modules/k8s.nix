@@ -22,6 +22,8 @@ let
   kubectl = lib.getExe' k8sCfg.package "kubectl";
   mkDefaultPriority = (lib.mkDefault null).priority;
   corednsMetricsPort = 9153;
+  kubeletResolvConf = "/run/kubelet-resolv-conf/resolv.conf";
+  hostDnsUsed = k8sCfg.kubelet.enable && nodeIpv4 != null;
   controlPlaneLabel = "node-role.kubernetes.io/control-plane";
   nodeIpv4 =
     if k8sCfg.kubelet.nodeIp != null then
@@ -698,10 +700,8 @@ in
         extraConfig = {
           shutdownGracePeriod = lib.mkDefault (if isSingleNode then "0s" else "30s");
           shutdownGracePeriodCriticalPods = lib.mkDefault (if isSingleNode then "0s" else "10s");
-          # NOTE: /etc/resolv.conf points at the systemd-resolved stub on
-          # 127.0.0.53, which inside a pod is the pod's own loopback
-          resolvConf = lib.mkIf config.services.resolved.enable (
-            lib.mkDefault "/run/systemd/resolve/resolv.conf"
+          resolvConf = lib.mkDefault (
+            if hostDnsUsed then kubeletResolvConf else "/run/systemd/resolve/resolv.conf"
           );
           # NOTE: kernel quirk, pods inherit ipv4 forwarding from the node,
           # ipv6 from the kernel defaults instead (off)
@@ -722,18 +722,27 @@ in
       addons.dns.replicas = lib.mkIf (lib.length cfg.etcdMembers == 1) (lib.mkDefault 1);
     };
 
-    services.etcd = lib.mkIf isMaster {
-      name = config.networking.hostName;
-      advertiseClientUrls = [ (libSinan.hostToUrl config.networking.hostName 2379) ];
-      initialAdvertisePeerUrls = [ (libSinan.hostToUrl config.networking.hostName 2380) ];
-      initialCluster = map (member: "${member}=${libSinan.hostToUrl member 2380}") cfg.etcdMembers;
-      certFile = lib.mkDefault etcdCa.leaves.server.certPath;
-      keyFile = lib.mkDefault etcdCa.leaves.server.keyPath;
-      trustedCaFile = lib.mkDefault etcdCa.root.certPath;
-      peerCertFile = lib.mkDefault etcdCa.leaves.server.certPath;
-      peerKeyFile = lib.mkDefault etcdCa.leaves.server.keyPath;
-      peerTrustedCaFile = lib.mkDefault etcdCa.root.certPath;
-      extraConf.LISTEN_METRICS_URLS = lib.mkIf (nodeIpv4 != null) "http://${nodeIpv4}:2381";
+    services = {
+      etcd = lib.mkIf isMaster {
+        name = config.networking.hostName;
+        advertiseClientUrls = [ (libSinan.hostToUrl config.networking.hostName 2379) ];
+        initialAdvertisePeerUrls = [ (libSinan.hostToUrl config.networking.hostName 2380) ];
+        initialCluster = map (member: "${member}=${libSinan.hostToUrl member 2380}") cfg.etcdMembers;
+        certFile = lib.mkDefault etcdCa.leaves.server.certPath;
+        keyFile = lib.mkDefault etcdCa.leaves.server.keyPath;
+        trustedCaFile = lib.mkDefault etcdCa.root.certPath;
+        peerCertFile = lib.mkDefault etcdCa.leaves.server.certPath;
+        peerKeyFile = lib.mkDefault etcdCa.leaves.server.keyPath;
+        peerTrustedCaFile = lib.mkDefault etcdCa.root.certPath;
+        extraConf.LISTEN_METRICS_URLS = lib.mkIf (nodeIpv4 != null) "http://${nodeIpv4}:2381";
+      };
+
+      resolved = {
+        enable = true;
+        settings.Resolve.DNSStubListenerExtra = lib.mkIf hostDnsUsed [
+          nodeIpv4
+        ];
+      };
     };
 
     sinan.k8s.seedImages = lib.concatLists options.services.kubernetes.kubelet.seedDockerImages.definitions;
@@ -774,6 +783,25 @@ in
               printf '%s\n' ${lib.escapeShellArgs cfg.seedImages} |
                 xargs --max-procs="$(nproc)" --max-args=1 ${seedImage}
             '';
+        };
+
+        kubelet-resolv-conf = lib.mkIf hostDnsUsed {
+          description = "Write the resolv.conf of the kubelet";
+          after = [ "systemd-resolved.service" ];
+          wants = [ "systemd-resolved.service" ];
+          requiredBy = [ "kubelet.service" ];
+          before = [ "kubelet.service" ];
+          startLimitIntervalSec = 0;
+          serviceConfig = {
+            Type = "oneshot";
+            RuntimeDirectory = "kubelet-resolv-conf";
+            RuntimeDirectoryPreserve = true;
+          };
+          script = ''
+            sed 's/^nameserver 127\.0\.0\.53$/nameserver ${nodeIpv4}/' \
+              /run/systemd/resolve/stub-resolv.conf > ${kubeletResolvConf}.tmp
+            mv ${kubeletResolvConf}.tmp ${kubeletResolvConf}
+          '';
         };
 
         # NOTE: UPSTREAM: etcd is Type=notify, wait for it
@@ -855,6 +883,12 @@ in
           '';
         };
       };
+      # NOTE: the search domains change when a link (eg: tailscale0) comes up
+      # WARN: new resolvcof only picked up at pod start
+      paths.kubelet-resolv-conf = lib.mkIf hostDnsUsed {
+        wantedBy = [ "multi-user.target" ];
+        pathConfig.PathChanged = "/run/systemd/resolve/stub-resolv.conf";
+      };
       tmpfiles.rules = lib.mkIf isMaster [
         "L+ /root/.kube/config - - - - /etc/kubernetes/cluster-admin.kubeconfig"
       ];
@@ -872,26 +906,34 @@ in
     networking = {
       nftables.enable = true;
 
-      # NOTE:
-      # apiserver.securePort (6443): apiserver, kubelet, kube-vip, pods
-      # 2379: etcd client, kube-apiserver dials it
-      # 2380: etcd peer, etcd dials the other members
-      # kubelet.port (10250): kubelet, kube-apiserver dials it for logs, exec
-      # and port-forward, and metrics-server dials it for metrics
-      firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall (
-        lib.optionals isMaster [
-          k8sCfg.apiserver.securePort
-          # NOTE: etcd client and peer
-          2379
-          2380
-        ]
-        ++ lib.optional k8sCfg.kubelet.enable k8sCfg.kubelet.port
-      );
+      firewall = {
+        # NOTE:
+        # apiserver.securePort (6443): apiserver, kubelet, kube-vip, pods
+        # 2379: etcd client, kube-apiserver dials it
+        # 2380: etcd peer, etcd dials the other members
+        # kubelet.port (10250): kubelet, kube-apiserver dials it for logs, exec
+        # and port-forward, and metrics-server dials it for metrics
+        allowedTCPPorts = lib.mkIf cfg.openFirewall (
+          lib.optionals isMaster [
+            k8sCfg.apiserver.securePort
+            # NOTE: etcd client and peer
+            2379
+            2380
+          ]
+          ++ lib.optional k8sCfg.kubelet.enable k8sCfg.kubelet.port
+        );
+        extraInputRules = lib.mkIf hostDnsUsed ''
+          iifname { "lxc*", "cilium_*" } \
+            ip daddr ${nodeIpv4} \
+            meta l4proto { tcp, udp } th dport 53 \
+            accept comment "pods to resolved"
+        '';
+      };
 
-      # NOTE: kubelet hands /run/systemd/resolve/resolv.conf to coredns,
-      # resolved leaves FallbackDNS out of it as soon as any link (tailscale0)
-      # has dns of its own, so coredns fails
-      nameservers = lib.mkIf (k8sCfg.kubelet.enable && config.services.resolved.enable) (
+      # NOTE: without the host dns, kubelet hands resolved's resolv.conf to
+      # coredns. resolved leaves FallbackDNS out of it as soon as any link
+      # (eg: tailscale0) has dns of its own, so coredns fails
+      nameservers = lib.mkIf (k8sCfg.kubelet.enable && !hostDnsUsed) (
         lib.mkDefault [
           "1.1.1.1#one.one.one.one"
           "8.8.8.8#dns.google"
