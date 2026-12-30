@@ -3,8 +3,8 @@ let
   font =
     config.global.font.sans.name
     + lib.optionalString (
-      config.global.font.sans.sizePx != null
-    ) " ${lib.toString config.global.font.sans.sizePx}px";
+      config.global.font.sans.sizePt != null
+    ) " ${lib.toString config.global.font.sans.sizePt}";
 in
 {
   programs.zathura = {
