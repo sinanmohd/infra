@@ -34,6 +34,21 @@
       POWERLEVEL9K_FOLDER_ICON=$'\UF024B'
       POWERLEVEL9K_ETC_ICON=$'\UF107F'
       POWERLEVEL9K_LOCK_ICON=$'\UF0250'
+
+      __right_segments=(''${POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS:#newline})
+      POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(
+        $__right_segments
+        newline
+        $__right_segments
+      )
+      unset __right_segments
+      p10k-on-pre-prompt() {
+        if [[ "$PWD" == "$HOME" ]]; then
+          p10k display 1=hide 2/right=show
+        else
+          p10k display 1=show 2/right=hide
+        fi
+      }
     '';
   };
 
