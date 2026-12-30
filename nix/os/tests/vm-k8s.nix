@@ -212,7 +212,7 @@ let
                     repo = "https://argoproj.github.io/argo-helm";
                     chart = "argo-cd";
                     # renovate: datasource=helm depName=argo-cd registryUrl=https://argoproj.github.io/argo-helm
-                    version = "10.20.15";
+                    version = "10.21.1";
                     dependsOn = [
                       "cert-manager"
                     ];
