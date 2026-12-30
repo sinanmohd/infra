@@ -12,12 +12,26 @@ in
     };
   };
 
-  users.users.${user}.shell = pkgs.zsh;
+  users.users = {
+    ${user}.shell = pkgs.zsh;
+    root.shell = pkgs.zsh;
+  };
+  home-manager.users.root = {
+    imports = [ ../../../../home/modules/common/modules/zsh.nix ];
+    home.stateVersion = "26.05";
+  };
+
   programs.zsh = {
     enable = true;
     # NOTE: home manager sets up both, do not do it twice
     enableGlobalCompInit = false;
     promptInit = "";
+    # NOTE: without root loads the user's zshrc and write to user's history
+    shellInit = ''
+      if [ "$UID" -eq 0 ]; then
+        unset ZDOTDIR
+      fi
+    '';
   };
 
   programs.bash.promptInit = ''
