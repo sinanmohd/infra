@@ -22,6 +22,10 @@ spec:
           value: "{{ repo_url }}"
         - name: revision
           value: "{{ revision }}"
+        # NOTE: the 3 and 5 node vm tests are left out in this ci, ci don't
+        # have the resources for them yet. run them manually when needed.
+        # private projects that import this repo run them, but they update
+        # weekly instead of following master, so fixes trickle down eventually
         - name: script
           value: |
             nix eval .#checks.x86_64-linux \
