@@ -27,3 +27,14 @@ deploy to a local machine
 deploy to a remote server
 
     deploy .#kay
+
+## about
+
+the k8s clusters here are single node to optimize cost for personal use, so
+services without HA are expected. the stack itself, everything in this repo
+from nixos to helm charts and tekton, is also used to serve multi node HA
+production k8s workloads. data on the clusters still has off site backups.
+
+it's mostly just me maintaining this, for my own use, and things change
+constantly, so there are no docs beyond this readme. feel free to lurk
+around and take inspiration.
