@@ -14,7 +14,13 @@
         ignoreAllDups = true;
       };
 
-      autosuggestion.enable = true;
+      autosuggestion = {
+        enable = true;
+        strategy = [
+          "history"
+          "completion"
+        ];
+      };
       syntaxHighlighting.enable = true;
 
       initContent = ''
