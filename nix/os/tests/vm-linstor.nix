@@ -27,7 +27,10 @@ let
 
       sinan.k8s = {
         enable = true;
-        openFirewall = true;
+        firewall.nodeToNode.addresses = lib.concatMap (node: [
+          node.networking.primaryIPAddress
+          node.networking.primaryIPv6Address
+        ]) (lib.filter (node: node.sinan.k8s.enable or false) (lib.attrValues nodes));
         linstor.enable = true;
         bootstrap.charts = {
           piraeus-operator = {

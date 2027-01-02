@@ -12,6 +12,7 @@ let
   kubeVipCfg = config.sinan.k8s.kubeVip;
   hasPrometheusOperatorCrds = config.sinan.k8s.prometheusOperatorCrds.enable;
   isSingleNode = lib.elem "master" k8sCfg.roles && lib.length config.sinan.k8s.etcdMembers == 1;
+  isNativeRouting = cfg.values.routingMode or null == "native";
 
   # NOTE: the kubelet empties /opt/cni/bin on every start and only links its cni
   # packages back, so cilium-cni comes from the agent image as a package instead
@@ -334,32 +335,45 @@ in
       lib.mkDefault "10min"
     );
 
-    networking.firewall = lib.mkMerge [
-      # NOTE: no rule for the NodePort range, cilium handles NodePorts in ebpf
-      # 4240: cilium health, cilium-agent on other nodes and pods probes it
-      # 4244: hubble, hubble-relay pulls flows from it
-      # 8472/udp is cilium vxlan encapsulation between nodes
-      (lib.mkIf (config.sinan.k8s.openFirewall && k8sCfg.kubelet.enable) {
-        allowedTCPPorts = [
-          4240
-          4244
-        ];
-        allowedUDPPorts = [ 8472 ];
-      })
+    # NOTE: no rule for the NodePort range, cilium handles NodePorts in ebpf
+    sinan.k8s.firewall = lib.mkIf k8sCfg.kubelet.enable {
+      # NOTE: node -> node
+      # - 4240 cilium health, cilium/cilium-agent probes the other agents
+      # - 8472/udp cilium vxlan, pod traffic between the nodes
+      nodeToNode = {
+        tcpPorts = [ 4240 ];
+        udpPorts = lib.optional (!isNativeRouting) 8472;
+      };
 
-      # NOTE: cilium marks packets for its l7 proxy (envoy) with 0x200/0xf00.
-      # rpfilter drops them since their routing table only has a local route
-      # via lo, and input drops them since they are NOTRACK and skip the
-      # established rule. Only cilium sets the mark, so this opens no host
-      # port
-      (lib.mkIf k8sCfg.kubelet.enable {
-        extraReversePathFilterRules = ''
-          meta mark & 0xf00 == 0x200 accept comment "cilium l7 proxy"
-        '';
-        extraInputRules = ''
-          meta mark & 0xf00 == 0x200 accept comment "cilium l7 proxy"
-        '';
-      })
-    ];
+      # NOTE: pod -> node
+      # - 4240 cilium health, cilium/cilium-agent probes the nodes
+      # - 4244 hubble, hubble-relay/hubble-relay pulls flows from it
+      # - 9962 cilium agent metrics, monitoring/vmagent scrapes it
+      # - 9963 cilium operator metrics, monitoring/vmagent scrapes it
+      # - 9964 cilium envoy metrics, monitoring/vmagent scrapes it
+      # - 9965 hubble metrics, monitoring/vmagent scrapes it
+      podToNode.tcpPorts = [
+        4240
+        4244
+        9962
+        9963
+        9964
+        9965
+      ];
+    };
+
+    # NOTE: cilium marks packets for its l7 proxy (envoy) with 0x200/0xf00.
+    # rpfilter drops them since their routing table only has a local route
+    # via lo, and input drops them since they are NOTRACK and skip the
+    # established rule. Only cilium sets the mark, so this opens no host
+    # port
+    networking.firewall = lib.mkIf k8sCfg.kubelet.enable {
+      extraReversePathFilterRules = ''
+        meta mark & 0xf00 == 0x200 accept comment "cilium l7 proxy"
+      '';
+      extraInputRules = ''
+        meta mark & 0xf00 == 0x200 accept comment "cilium l7 proxy"
+      '';
+    };
   };
 }

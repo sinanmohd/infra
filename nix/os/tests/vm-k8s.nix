@@ -37,7 +37,10 @@ let
 
       sinan.k8s = {
         enable = true;
-        openFirewall = true;
+        firewall.nodeToNode.addresses = lib.concatMap (node: [
+          node.networking.primaryIPAddress
+          node.networking.primaryIPv6Address
+        ]) (lib.filter (node: node.sinan.k8s.enable or false) (lib.attrValues nodes));
         ipv6.enable = true;
         cilium = {
           loadBalancer = {
@@ -54,6 +57,7 @@ let
             ];
           };
           values = {
+            devices = [ "eth1" ];
             routingMode = "native";
             autoDirectNodeRoutes = true;
             ipv4NativeRoutingCIDR = config.sinan.k8s.ipv4.podCidr;

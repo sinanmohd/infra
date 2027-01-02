@@ -1,6 +1,5 @@
 { config, pkgs, ... }:
 let
-  k8sCfg = config.sinan.k8s;
   authConfig = pkgs.writeText "authentication-config.json" (
     builtins.toJSON {
       apiVersion = "apiserver.config.k8s.io/v1";
@@ -231,28 +230,4 @@ in
       ];
     };
   };
-
-  # NOTE: only pod -> node, single node
-  # - 3366(3367 with tls) linstor satellite, linstor-controller/linstor-controller dials it
-  # - 4240 cilium health, cilium/cilium-agent probes the nodes
-  # - 4244 hubble, hubble-relay/hubble-relay pulls flows from it
-  # - 6443 apiserver, pods dial and cilium translates it to node ip
-  # - 10250 kubelet, metrics-server/metrics-server dials it for metrics
-  # - 9100 node exporter, monitoring/vmagent scrapes it
-  # - 2381 etcd metrics, monitoring/vmagent scrapes it
-  # - 9942 drbd-reactor on the linstor satellite, monitoring/vmagent scrapes it
-  # - 9962, 9963, 9964, 9965 cilium agent, operator, envoy and hubble metrics,
-  #   monitoring/vmagent scrapes them
-  # - 10257 controller manager, monitoring/vmagent scrapes its metrics
-  # - 10259 scheduler, monitoring/vmagent scrapes its metrics
-  networking.firewall.extraInputRules = ''
-    iifname { "lxc*", "cilium_*" } \
-      ip saddr ${k8sCfg.ipv4.podCidr} \
-      tcp dport { 2381, 3366, 3367, 4240, 4244, 6443, 9100, 9942, 9962, 9963, 9964, 9965, 10250, 10257, 10259 } \
-      accept
-    iifname { "lxc*", "cilium_*" } \
-      ip6 saddr ${k8sCfg.ipv6.podCidr} \
-      tcp dport { 2381, 3366, 3367, 4240, 4244, 6443, 9100, 9942, 9962, 9963, 9964, 9965, 10250, 10257, 10259 } \
-      accept
-  '';
 }
