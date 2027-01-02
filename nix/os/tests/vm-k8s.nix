@@ -288,7 +288,7 @@ let
 
           def pod_ips() -> list[str]:
               """The addresses of a coredns pod, empty until it has them"""
-              return master1.succeed(
+              return master1.wait_until_succeeds(
                   "kubectl --namespace kube-system get pods --selector k8s-app=kube-dns"
                   " --output jsonpath='{.items[0].status.podIPs[*].ip}'"
               ).split()
