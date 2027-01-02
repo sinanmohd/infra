@@ -190,22 +190,42 @@ let
           --field-selector=status.phase!=Succeeded
       }
 
+      # NOTE: step_is_done <marker configmap name>
+      step_is_done() {
+        kubectl --namespace "$marker_configmap_namespace" \
+          get configmap "$1" > /dev/null 2>&1
+      }
+
+      # NOTE: only let one master runs this script, no functional diff, just
+      # pollutes the log with the systemd bootsreap service failure
+      is_leader() {
+        leader="$(kubectl --namespace kube-system get lease \
+          kube-controller-manager --output jsonpath='{.spec.holderIdentity}')"
+        # NOTE: the identity is <hostname>_<uuid>
+        [ "''${leader%_*}" = "$HOSTNAME" ]
+      }
+
       # NOTE: bootstrap_step <step name> <command>...
       bootstrap_step() {
         marker_configmap_name="k8s-bootstrap-$1"
         shift
 
-        if kubectl --namespace "$marker_configmap_namespace" \
-          get configmap "$marker_configmap_name" > /dev/null 2>&1; then
+        if step_is_done "$marker_configmap_name"; then
           echo "$marker_configmap_name is already done, leaving it alone"
           return
         fi
 
         cluster_wait_ready
-        "$@"
-        kubectl create configmap "$marker_configmap_name" \
-          --namespace "$marker_configmap_namespace" \
-          --from-literal=command="$*"
+        until step_is_done "$marker_configmap_name"; do
+          if is_leader; then
+            "$@"
+            kubectl create configmap "$marker_configmap_name" \
+              --namespace "$marker_configmap_namespace" \
+              --from-literal=command="$*"
+          else
+            sleep 5
+          fi
+        done
       }
 
       until kubectl cluster-info > /dev/null 2>&1; do
