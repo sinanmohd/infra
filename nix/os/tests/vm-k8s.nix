@@ -37,7 +37,10 @@ let
 
       sinan.k8s = {
         enable = true;
-        openFirewall = true;
+        firewall.nodeToNode.addresses = lib.concatMap (node: [
+          node.networking.primaryIPAddress
+          node.networking.primaryIPv6Address
+        ]) (lib.filter (node: node.sinan.k8s.enable or false) (lib.attrValues nodes));
         ipv6.enable = true;
         cilium = {
           loadBalancer = {
@@ -54,6 +57,7 @@ let
             ];
           };
           values = {
+            devices = [ "eth1" ];
             routingMode = "native";
             autoDirectNodeRoutes = true;
             ipv4NativeRoutingCIDR = config.sinan.k8s.ipv4.podCidr;
@@ -284,7 +288,7 @@ let
 
           def pod_ips() -> list[str]:
               """The addresses of a coredns pod, empty until it has them"""
-              return master1.succeed(
+              return master1.wait_until_succeeds(
                   "kubectl --namespace kube-system get pods --selector k8s-app=kube-dns"
                   " --output jsonpath='{.items[0].status.podIPs[*].ip}'"
               ).split()
